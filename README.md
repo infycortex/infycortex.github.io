@@ -78,7 +78,8 @@ infycortex-solution/
 │   │   ├── logo.png / logo.jpg # 2000px-wide horizontal exports (white background)
 │   │   ├── logo-vertical.png   # Vertical PNG export
 │   │   ├── logo-vertical.jpg   # Vertical JPG export
-│   │   └── og-image.png        # 1200×630 social-share preview
+│   │   ├── og-image-icon.png   # 1200×630 share card (navy, centered symbol)
+│   │   └── og-image.png        # Same share card (legacy filename)
 │   ├── images/
 │   │   └── founder-sushant-kakade.jpg  # Founder photo (About page)
 │   ├── fonts/                  # Self-hosted woff2 (Inter + Sora, latin subsets)

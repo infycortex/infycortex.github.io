@@ -1805,6 +1805,7 @@ main .legal a,
   background: var(--bg-soft);
 }
 .project-modal .project-prose { max-width: none; }
+.project-modal-body > * { flex-shrink: 0; }
 .project-modal .project-video { box-shadow: var(--shadow-sm); }
 .project-modal .project-actions { margin-top: 0; padding-top: 6px; }
 .project-modal-cta {

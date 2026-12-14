@@ -85,7 +85,7 @@ infycortex-solution/
 │   └── icons/                  # (icons are inline SVG in markup)
 │
 ├── robots.txt                  # Crawler policy + sitemap pointer
-├── sitemap.xml                 # All 14 indexable pages (404 and redirect stub excluded)
+├── sitemap.xml                 # All 16 indexable pages (404 and redirect stub excluded)
 ├── .gitignore                  # Keeps logs and OS noise out of git
 ├── .nojekyll                   # Bypass Jekyll processing on GitHub Pages
 └── README.md
@@ -141,7 +141,7 @@ Every indexable page ships with:
 - **Twitter card** (`summary_large_image` with per-page title/description/image)
 - `robots` (`index, follow`), `theme-color` (`#0B1F3A`), SVG + ICO + apple-touch favicons
 - **JSON-LD:** `ProfessionalService` with a `founder` `Person` on the home page, `Service` on each of the four service pages, `Person` on `about.html`, `BreadcrumbList` on every inner page, and `FAQPage` on `faq.html` plus the service pages (matching the visible questions and answers)
-- **`robots.txt`** + **`sitemap.xml`** (14 indexable pages; `404.html` and the `demos.html` redirect stub are excluded) + **`.nojekyll`** for GitHub Pages
+- **`robots.txt`** + **`sitemap.xml`** (16 indexable pages; `404.html` and the `demos.html` redirect stub are excluded) + **`.nojekyll`** for GitHub Pages
 
 ### Base URL
 

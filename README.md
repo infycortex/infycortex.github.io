@@ -38,8 +38,8 @@ infycortex-solution/
 ├── index.html                  # Home
 ├── why-us.html                 # Why InfyCortex
 ├── features.html               # Development capabilities
-├── projects.html               # Our Work — published projects grid (All / Software / Hardware / Both filters)
-├── project.html                # Project detail page (?slug=…), loaded from Supabase
+├── projects.html               # Our Work — published projects grid (All / Software / Hardware / Both filters); cards open a blurred-backdrop detail modal (?project=slug)
+├── project.html                # Project detail full page (?slug=…) — shareable link used in WhatsApp messages, loaded from Supabase
 ├── services.html               # Services overview + detail sections
 ├── websites.html               # Website development
 ├── software-development.html   # Software development

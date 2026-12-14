@@ -150,7 +150,17 @@
       </div>
     </section>
   </main>
-</main>
+
+  <!-- Project detail modal -->
+  <div class="project-modal" id="projectModal" hidden role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
+    <div class="project-modal-backdrop" data-modal-close></div>
+    <div class="project-dialog" role="document" tabindex="-1">
+      <button type="button" class="project-close" id="projectModalClose" aria-label="Close project details">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="project-modal-body" id="projectModalBody"></div>
+    </div>
+  </div>
 
   <!-- ===== Footer ===== -->
     <footer class="site-footer">
@@ -253,10 +263,294 @@
       return /^https?:\/\//i.test(url) ? url : '';
     }
 
+    var modal = document.getElementById('projectModal');
+    var modalBody = document.getElementById('projectModalBody');
+    var modalClose = document.getElementById('projectModalClose');
+    var dialog = modal.querySelector('.project-dialog');
+    var modalOpen = false;
+    var closingViaHistory = false;
+    var lastFocus = null;
+
+    function videoEmbed(url) {
+      var u;
+      try { u = new URL(url); } catch (e) { return null; }
+      var host = u.hostname.replace(/^www\./, '').toLowerCase();
+      var id = '';
+      if (host === 'youtu.be') id = u.pathname.slice(1);
+      else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com') {
+        if (u.pathname === '/watch') id = u.searchParams.get('v') || '';
+        else if (u.pathname.indexOf('/shorts/') === 0) id = u.pathname.split('/')[2] || '';
+        else if (u.pathname.indexOf('/embed/') === 0) id = u.pathname.split('/')[2] || '';
+      }
+      if (id && /^[A-Za-z0-9_-]{6,20}$/.test(id)) {
+        return { type: 'iframe', src: 'https://www.youtube-nocookie.com/embed/' + id };
+      }
+      if (/\.(mp4|webm|ogg)(\?|#|$)/i.test(url)) return { type: 'video', src: url };
+      return null;
+    }
+
+    function badgeFor(category) {
+      var badge = document.createElement('span');
+      if (category === 'hardware') {
+        badge.className = 'project-badge hardware';
+        badge.textContent = 'Hardware';
+      } else if (category === 'both') {
+        badge.className = 'project-badge both';
+        badge.textContent = 'Software + Hardware';
+      } else {
+        badge.className = 'project-badge';
+        badge.textContent = 'Software';
+      }
+      return badge;
+    }
+
+    function fineUrl(value) {
+      var url = safeUrl(value);
+      if (url) return url;
+      return '';
+    }
+
+    function buildModal(p) {
+      var frag = document.createDocumentFragment();
+      var title = p.title || 'Project';
+
+      var head = document.createElement('div');
+      head.className = 'project-modal-head';
+      var meta = document.createElement('div');
+      meta.className = 'project-meta';
+      meta.appendChild(badgeFor(p.category));
+      head.appendChild(meta);
+      var h2 = document.createElement('h2');
+      h2.id = 'projectModalTitle';
+      h2.textContent = title;
+      head.appendChild(h2);
+      if (p.summary) {
+        var sub = document.createElement('p');
+        sub.className = 'project-modal-sub';
+        sub.textContent = p.summary;
+        head.appendChild(sub);
+      }
+      frag.appendChild(head);
+
+      var cover = fineUrl(p.cover_image);
+      if (cover) {
+        var img = document.createElement('img');
+        img.className = 'project-modal-cover';
+        img.src = cover;
+        img.alt = title + ' cover image';
+        img.decoding = 'async';
+        img.addEventListener('error', function () { img.remove(); });
+        frag.appendChild(img);
+      }
+
+      var desc = String(p.description || '').trim();
+      if (desc) {
+        var prose = document.createElement('div');
+        prose.className = 'project-prose';
+        desc.split(/\n+/).forEach(function (line) {
+          var text = line.trim();
+          if (!text) return;
+          var para = document.createElement('p');
+          para.textContent = text;
+          prose.appendChild(para);
+        });
+        if (prose.children.length) frag.appendChild(prose);
+      }
+
+      var tags = Array.isArray(p.tags) ? p.tags : [];
+      var tagList = document.createElement('ul');
+      tagList.className = 'tag-list';
+      tags.forEach(function (tag) {
+        var text = String(tag || '').trim();
+        if (!text) return;
+        var li = document.createElement('li');
+        li.textContent = text;
+        tagList.appendChild(li);
+      });
+      if (tagList.children.length) frag.appendChild(tagList);
+
+      var videoUrl = fineUrl(p.video_url);
+      if (videoUrl) {
+        var embed = videoEmbed(videoUrl);
+        var box = document.createElement('div');
+        box.className = 'project-video';
+        if (embed && embed.type === 'iframe') {
+          var frame = document.createElement('iframe');
+          frame.src = embed.src;
+          frame.title = title + ' — video';
+          frame.loading = 'lazy';
+          frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+          frame.allowFullscreen = true;
+          box.appendChild(frame);
+        } else if (embed && embed.type === 'video') {
+          var video = document.createElement('video');
+          video.src = embed.src;
+          video.controls = true;
+          video.preload = 'metadata';
+          video.playsInline = true;
+          box.appendChild(video);
+        } else {
+          var watch = document.createElement('a');
+          watch.href = videoUrl;
+          watch.target = '_blank';
+          watch.rel = 'noopener noreferrer';
+          watch.textContent = 'Watch the project video';
+          watch.style.cssText = 'display:grid;place-items:center;height:100%;color:#fff;font-weight:600;';
+          box.appendChild(watch);
+        }
+        frag.appendChild(box);
+      }
+
+      var gallery = Array.isArray(p.gallery) ? p.gallery : [];
+      var gal = document.createElement('div');
+      gal.className = 'project-gallery';
+      gallery.forEach(function (item, index) {
+        var url = fineUrl(item);
+        if (!url) return;
+        var a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        var gimg = document.createElement('img');
+        gimg.src = url;
+        gimg.alt = title + ' — photo ' + (index + 1);
+        gimg.loading = 'lazy';
+        gimg.decoding = 'async';
+        a.appendChild(gimg);
+        gal.appendChild(a);
+      });
+      if (gal.children.length) frag.appendChild(gal);
+
+      var actions = document.createElement('div');
+      actions.className = 'project-actions';
+      var shareUrl = 'https://infycortex.com/project.html?slug=' + encodeURIComponent(p.slug || '');
+      var waMessage = 'Hello InfyCortex Solution, I am interested in buying this project: "' + title + '" (' + shareUrl + '). Please share the price and details.';
+      var wa = document.createElement('a');
+      wa.className = 'btn btn-primary';
+      wa.href = 'https://wa.me/919021496257?text=' + encodeURIComponent(waMessage);
+      wa.target = '_blank';
+      wa.rel = 'noopener noreferrer';
+      wa.textContent = 'Ask on WhatsApp';
+      actions.appendChild(wa);
+      var contact = document.createElement('a');
+      contact.className = 'btn btn-outline';
+      contact.href = './contact.html';
+      contact.textContent = 'Contact Us';
+      actions.appendChild(contact);
+      var demoUrl = fineUrl(p.project_url);
+      if (demoUrl) {
+        var demo = document.createElement('a');
+        demo.className = 'btn btn-outline';
+        demo.href = demoUrl;
+        demo.target = '_blank';
+        demo.rel = 'noopener noreferrer';
+        demo.textContent = 'Visit Project';
+        actions.appendChild(demo);
+      }
+      frag.appendChild(actions);
+
+      var full = document.createElement('a');
+      full.className = 'project-full-link';
+      full.href = './project.html?slug=' + encodeURIComponent(p.slug || '');
+      full.textContent = 'Open as a full page \u2197';
+      frag.appendChild(full);
+
+      return frag;
+    }
+
+    function paramProject() {
+      try { return new URLSearchParams(window.location.search).get('project') || ''; } catch (e) { return ''; }
+    }
+
+    function findProject(slug) {
+      for (var i = 0; i < projects.length; i++) {
+        if (projects[i].slug === slug) return projects[i];
+      }
+      return null;
+    }
+
+    function openModal(p, fromHistory) {
+      if (!p || modalOpen) return;
+      lastFocus = document.activeElement;
+      modalBody.innerHTML = '';
+      modalBody.appendChild(buildModal(p));
+      modalBody.scrollTop = 0;
+      modal.hidden = false;
+      modalOpen = true;
+      closingViaHistory = false;
+      document.body.classList.add('modal-open');
+      if (!fromHistory) {
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.set('project', p.slug);
+          history.pushState({ project: p.slug }, '', u.pathname + u.search + u.hash);
+        } catch (e) { /* history not available */ }
+      }
+      try { modalClose.focus(); } catch (e) { /* focus not available */ }
+    }
+
+    function hideModal() {
+      if (!modalOpen) return;
+      modalOpen = false;
+      modal.hidden = true;
+      modalBody.innerHTML = '';
+      document.body.classList.remove('modal-open');
+      if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { /* ignore */ } }
+    }
+
+    function closeModal() {
+      if (!modalOpen) return;
+      if (history.state && history.state.project) {
+        if (closingViaHistory) return;
+        closingViaHistory = true;
+        history.back();
+        return;
+      }
+      try {
+        var u = new URL(window.location.href);
+        if (u.searchParams.has('project')) {
+          u.searchParams.delete('project');
+          history.replaceState(null, '', u.pathname + u.search + u.hash);
+        }
+      } catch (e) { /* ignore */ }
+      hideModal();
+    }
+
+    modalClose.addEventListener('click', closeModal);
+    modal.querySelector('.project-modal-backdrop').addEventListener('click', closeModal);
+    window.addEventListener('popstate', function () {
+      closingViaHistory = false;
+      var slug = paramProject();
+      var p = slug ? findProject(slug) : null;
+      if (p) openModal(p, true);
+      else hideModal();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (!modalOpen) return;
+      if (event.key === 'Escape') { event.preventDefault(); closeModal(); return; }
+      if (event.key === 'Tab') {
+        var nodes = dialog.querySelectorAll('button, a[href], video[controls], iframe, [tabindex]:not([tabindex="-1"])');
+        var list = Array.prototype.filter.call(nodes, function (el) {
+          return el.offsetWidth > 0 || el.offsetHeight > 0 || el === document.activeElement;
+        });
+        if (!list.length) return;
+        var first = list[0];
+        var last = list[list.length - 1];
+        var cur = document.activeElement;
+        if (event.shiftKey && (cur === first || cur === dialog || cur === modalClose)) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && cur === last) { event.preventDefault(); first.focus(); }
+      }
+    });
+
     function makeCard(p) {
       var card = document.createElement('a');
       card.className = 'project-card';
       card.href = './project.html?slug=' + encodeURIComponent(p.slug || '');
+      card.addEventListener('click', function (event) {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        openModal(p);
+      });
 
       var thumb = document.createElement('div');
       thumb.className = 'project-thumb';
@@ -351,7 +645,7 @@
       return;
     }
 
-    fetch(backend.url + '/rest/v1/site_projects?select=slug,title,summary,category,cover_image,sort_order,created_at&status=eq.published&order=sort_order.asc,created_at.desc', {
+    fetch(backend.url + '/rest/v1/site_projects?select=slug,title,summary,description,category,tags,cover_image,gallery,video_url,project_url,sort_order,created_at&status=eq.published&order=sort_order.asc,created_at.desc', {
       headers: { apikey: backend.key, Authorization: 'Bearer ' + backend.key }
     }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -359,6 +653,11 @@
     }).then(function (data) {
       projects = Array.isArray(data) ? data : [];
       render();
+      var wanted = paramProject();
+      if (wanted) {
+        var target = findProject(wanted);
+        if (target) openModal(target, true);
+      }
     }).catch(function () {
       projects = [];
       grid.innerHTML = '';

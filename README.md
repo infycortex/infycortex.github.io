@@ -53,7 +53,7 @@ infycortex-solution/
 ├── terms.html                  # Terms of service
 ├── 404.html                    # Not-found page (noindex, excluded from sitemap)
 ├── demos.html                  # Redirect stub → services.html (noindex)
-├── icx-panel-7c3f9a2e.html     # Website admin panel — unlisted, noindex, no-referrer (Supabase Auth login); old admin.html is removed
+├── sushantakshada.html         # Website admin panel — unlisted, noindex, no-referrer (Supabase Auth login); old admin.html is removed
 │
 ├── css/
 │   └── style.css               # All styles (design tokens, layout, responsive)
@@ -190,7 +190,7 @@ Defaults in `js/script.js` (`PAYMENT_LINK`, `FEE_LABEL`, `WHATSAPP_NUMBER`) are 
 
 ## Admin Panel
 
-The admin panel (`icx-panel-7c3f9a2e.html`) is a self-contained, unlisted, no-index page (no build step, same brand styling) backed by Supabase Auth. Real protection is the login + Row Level Security; keeping the filename unguessable only stops casual discovery:
+The admin panel (`sushantakshada.html`) is a self-contained, unlisted, no-index page (no build step, same brand styling) backed by Supabase Auth. Real protection is the login + Row Level Security; keeping the filename unguessable only stops casual discovery:
 
 - Email + password login — the same account as the InfyCortex BizApp.
 - **Internship Applications** tab: stats bar (total / new / payment pending / paid), filters by status and payment, search by application no., name, email or phone. Expand a row to set status (`new`, `shortlisted`, `active`, `completed`, `rejected`), payment status (`unpaid`, `paid`, `refunded`), payment reference, and notes — or message the applicant on WhatsApp. Export CSV respects the active filters.

@@ -515,6 +515,8 @@ section { padding: 88px 0; }
 .page-hero .container { position: relative; z-index: 2; }
 .page-hero h1 { color: var(--white); margin-bottom: 0.4em; }
 .page-hero p { max-width: 680px; font-size: 1.08rem; margin: 0; }
+.page-hero .hero-actions { margin-top: 32px; }
+.page-hero .hero-actions .btn { padding: 14px 28px; }
 
 .breadcrumb {
   display: flex;

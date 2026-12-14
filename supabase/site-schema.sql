@@ -208,5 +208,83 @@ $$;
 revoke all on function public.keepalive() from public;
 grant execute on function public.keepalive() to anon, authenticated;
 
+-- 7. Our Work (portfolio projects) + photo storage ----------------------
+
+create table if not exists public.site_projects (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique
+    check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(slug) between 2 and 80),
+  title text not null check (char_length(title) between 2 and 120),
+  summary text not null check (char_length(summary) between 10 and 300),
+  description text not null check (char_length(description) between 10 and 8000),
+  category text not null check (category in ('software', 'hardware')),
+  tags text[] not null default '{}',
+  cover_image text check (cover_image is null or char_length(cover_image) <= 600),
+  gallery jsonb not null default '[]'::jsonb,
+  video_url text check (video_url is null or char_length(video_url) <= 600),
+  project_url text check (project_url is null or char_length(project_url) <= 600),
+  status text not null default 'published' check (status in ('published', 'draft')),
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists site_projects_status_idx on public.site_projects (status, sort_order, created_at desc);
+
+drop trigger if exists site_projects_touch on public.site_projects;
+create trigger site_projects_touch
+  before update on public.site_projects
+  for each row execute function public.site_touch_updated_at();
+
+alter table public.site_projects enable row level security;
+
+drop policy if exists "site_projects_public_read" on public.site_projects;
+create policy "site_projects_public_read" on public.site_projects
+  for select to anon, authenticated
+  using (status = 'published');
+
+drop policy if exists "site_projects_admin_all" on public.site_projects;
+create policy "site_projects_admin_all" on public.site_projects
+  for all to authenticated
+  using (true)
+  with check (true);
+
+revoke all on public.site_projects from anon;
+grant select on public.site_projects to anon;
+grant select, insert, update, delete on public.site_projects to authenticated;
+
+-- Photo uploads from the admin panel (cover + gallery images, compressed
+-- in the browser before upload). Public bucket = anyone can view photos;
+-- only a signed-in admin can upload, replace or delete them.
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('project-media', 'project-media', true, 5242880,
+        array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update
+  set public = true,
+      file_size_limit = 5242880,
+      allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
+
+drop policy if exists "project_media_public_read" on storage.objects;
+create policy "project_media_public_read" on storage.objects
+  for select to anon, authenticated
+  using (bucket_id = 'project-media');
+
+drop policy if exists "project_media_admin_insert" on storage.objects;
+create policy "project_media_admin_insert" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'project-media');
+
+drop policy if exists "project_media_admin_update" on storage.objects;
+create policy "project_media_admin_update" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'project-media')
+  with check (bucket_id = 'project-media');
+
+drop policy if exists "project_media_admin_delete" on storage.objects;
+create policy "project_media_admin_delete" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'project-media');
+
 -- Ask PostgREST to pick up the new tables immediately.
 notify pgrst, 'reload schema';

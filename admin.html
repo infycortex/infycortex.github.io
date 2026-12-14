@@ -229,12 +229,71 @@
     .status-line.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #A7F3D0; }
     .status-line.error { background: var(--danger-bg); color: var(--danger); border: 1px solid #FECACA; }
 
+    /* Our Work (projects) tab */
+    .project-form { max-width: 820px; }
+    .project-form h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--navy); }
+    .project-form .field { margin-bottom: 16px; }
+    .project-form .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    .project-form .form-grid .field { margin-bottom: 0; }
+    .project-form .hint { margin: 4px 0 0; font-size: 0.78rem; color: var(--muted); }
+    .file-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.86rem;
+      background: #F8FAFC;
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+    }
+    .thumb-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .thumb {
+      position: relative;
+      width: 112px;
+      height: 78px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #F1F5F9;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb button {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(11, 31, 58, 0.82);
+      color: #fff;
+      font-size: 0.82rem;
+      line-height: 1;
+      padding: 0;
+    }
+    .proj-thumb {
+      width: 64px;
+      height: 42px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: block;
+      background: #F1F5F9;
+    }
+    .row-actions-cell { display: flex; gap: 6px; flex-wrap: wrap; }
+    .row-actions-cell .btn { padding: 7px 12px; font-size: 0.8rem; }
+    .b-published { background: var(--ok-bg); color: var(--ok); }
+    .b-draft { background: var(--warn-bg); color: var(--warn); }
+    .b-software { background: #EFF6FF; color: #1D4ED8; }
+    .b-hardware { background: #ECFEFF; color: #0E7490; }
+
     [hidden] { display: none !important; }
 
     @media (max-width: 820px) {
       .stats { grid-template-columns: repeat(2, 1fr); }
       .detail-grid { grid-template-columns: 1fr; }
       .toolbar .field { flex: 1 1 100%; }
+      .project-form .form-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -266,11 +325,12 @@
 
     <section id="dashView" hidden>
       <h1 class="page-title">Website Admin</h1>
-      <p class="page-sub">Internship applications and enquiries submitted on the website, saved straight to Supabase.</p>
+      <p class="page-sub">Internship applications, enquiries and Our Work projects &mdash; saved straight to Supabase.</p>
 
       <div class="tabs" role="tablist">
         <button type="button" data-tab="apps" class="active" role="tab">Internship Applications</button>
         <button type="button" data-tab="enquiries" role="tab">Enquiries</button>
+        <button type="button" data-tab="projects" role="tab">Our Work</button>
         <button type="button" data-tab="settings" role="tab">Settings</button>
       </div>
 
@@ -390,6 +450,129 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- Our Work (projects) -->
+      <div id="panelProjects" hidden>
+        <div class="toolbar">
+          <div class="field grow">
+            <label for="projSearch">Projects</label>
+            <input type="search" id="projSearch" placeholder="Search by title or slug">
+          </div>
+          <div class="actions">
+            <button type="button" class="btn" id="projNew">+ Add new project</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cover</th>
+                  <th>Project</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Order</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="projRows"></tbody>
+            </table>
+          </div>
+          <p class="empty" id="projEmpty" hidden>No projects yet. Click &ldquo;Add new project&rdquo; to create your first one.</p>
+        </div>
+
+        <form class="settings-card project-form" id="projectForm" hidden novalidate style="margin-top: 22px;">
+          <h2 id="projectFormTitle">Add new project</h2>
+          <p class="hint" style="margin: 0 0 18px;">Saved projects appear on the website&rsquo;s Our Work page immediately when status is Published.</p>
+          <input type="hidden" id="projId">
+
+          <div class="field">
+            <label for="projTitle">Project title *</label>
+            <input type="text" id="projTitle" maxlength="120" required>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="projSlug">Web address (slug) *</label>
+              <input type="text" id="projSlug" maxlength="80" placeholder="e.g. smart-home-iot">
+              <p class="hint">Auto-filled from the title. Lowercase letters, numbers and hyphens only.</p>
+            </div>
+            <div class="field">
+              <label for="projCategory">Project type *</label>
+              <select id="projCategory">
+                <option value="software">Software</option>
+                <option value="hardware">Hardware</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="projStatus">Status</label>
+              <select id="projStatus">
+                <option value="published">Published (visible on website)</option>
+                <option value="draft">Draft (hidden)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="projOrder">Sort order</label>
+              <input type="number" id="projOrder" value="0" step="1">
+              <p class="hint">Lower numbers show first.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="projSummary">Short summary *</label>
+            <textarea id="projSummary" maxlength="300" required placeholder="1–2 lines shown on the project card."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="projDescription">Full description *</label>
+            <textarea id="projDescription" maxlength="8000" required style="min-height: 170px;" placeholder="What the project does, how it works, what was used. Leave a blank line between paragraphs."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="projTags">Technologies / tags</label>
+            <input type="text" id="projTags" placeholder="e.g. HTML, JavaScript, Supabase, ESP32 (comma separated)">
+          </div>
+
+          <div class="field">
+            <label for="projCover">Cover photo</label>
+            <input type="file" id="projCover" class="file-input" accept="image/jpeg,image/png,image/webp">
+            <p class="hint">Shown on the project card and at the top of the project page. Large images are compressed automatically.</p>
+            <div id="projCoverPreview" class="thumb-strip" hidden></div>
+          </div>
+
+          <div class="field">
+            <label for="projGallery">More photos</label>
+            <input type="file" id="projGallery" class="file-input" accept="image/jpeg,image/png,image/webp" multiple>
+            <p class="hint">Optional. Select several photos at once &mdash; they appear in a gallery on the project page.</p>
+            <div id="projGalleryPreview" class="thumb-strip" hidden></div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="projVideo">Video link (optional)</label>
+              <input type="url" id="projVideo" placeholder="https://youtube.com/watch?v=…">
+              <p class="hint">A YouTube link or a direct .mp4 / .webm link.</p>
+            </div>
+            <div class="field">
+              <label for="projLink">Live / demo link (optional)</label>
+              <input type="url" id="projLink" placeholder="https://…">
+              <p class="hint">Adds a &ldquo;Visit Project&rdquo; button on the project page.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="row-actions-cell">
+              <button type="submit" class="btn" id="projSave">Save project</button>
+              <button type="button" class="btn btn-secondary" id="projCancel">Cancel</button>
+            </div>
+          </div>
+          <p class="status-line" id="projFormStatus" role="status"></p>
+        </form>
       </div>
 
       <!-- Settings -->
@@ -516,11 +699,13 @@
       });
       $('#panelApps').hidden = tab !== 'apps';
       $('#panelEnquiries').hidden = tab !== 'enquiries';
+      $('#panelProjects').hidden = tab !== 'projects';
       $('#panelSettings').hidden = tab !== 'settings';
       clearStatus();
 
       if (tab === 'apps') loadApps();
       else if (tab === 'enquiries') loadEnquiries();
+      else if (tab === 'projects') loadProjects();
       else if (tab === 'settings') loadSettings();
     }
 
@@ -930,6 +1115,410 @@
       });
       $('#enqExport').addEventListener('click', exportEnquiries);
     }
+
+    /* ---------- Our Work (projects) ---------- */
+    var proj = {
+      items: [],
+      editing: null,
+      coverUrl: '',
+      gallery: [],
+      pendingCover: null,
+      pendingGallery: [],
+      slugTouched: false
+    };
+
+    function showProjFormStatus(message, type) {
+      var el = $('#projFormStatus');
+      el.textContent = message;
+      el.className = 'status-line show ' + (type || 'ok');
+    }
+
+    function slugify(text) {
+      return String(text || '')
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 80)
+        .replace(/-+$/g, '');
+    }
+
+    function fileToJpeg(file, maxWidth, quality) {
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        var url = URL.createObjectURL(file);
+        img.onload = function () {
+          URL.revokeObjectURL(url);
+          var w = img.naturalWidth;
+          var h = img.naturalHeight;
+          if (w > maxWidth) {
+            h = Math.round(h * maxWidth / w);
+            w = maxWidth;
+          }
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob(function (blob) {
+            if (blob) resolve(blob);
+            else reject(new Error('Could not process image: ' + file.name));
+          }, 'image/jpeg', quality || 0.82);
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          reject(new Error('Could not read image: ' + file.name));
+        };
+        img.src = url;
+      });
+    }
+
+    async function uploadProjectImage(blob, folder, slug) {
+      var rand = Math.random().toString(36).slice(2, 7);
+      var path = folder + '/' + slug + '-' + Date.now() + '-' + rand + '.jpg';
+      var res = await sb.storage.from('project-media').upload(path, blob, {
+        contentType: 'image/jpeg',
+        cacheControl: '31536000'
+      });
+      if (res.error) throw res.error;
+      return sb.storage.from('project-media').getPublicUrl(path).data.publicUrl;
+    }
+
+    function makeThumb(src, alt, onRemove) {
+      var wrap = document.createElement('div');
+      wrap.className = 'thumb';
+      var img = document.createElement('img');
+      img.src = src;
+      img.alt = alt || '';
+      wrap.appendChild(img);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', 'Remove photo');
+      btn.textContent = '\u00d7';
+      btn.addEventListener('click', onRemove);
+      wrap.appendChild(btn);
+      return wrap;
+    }
+
+    function renderCoverPreview() {
+      var box = $('#projCoverPreview');
+      box.innerHTML = '';
+      var src = '';
+      if (proj.pendingCover) src = URL.createObjectURL(proj.pendingCover);
+      else if (proj.coverUrl) src = proj.coverUrl;
+      if (src) {
+        box.appendChild(makeThumb(src, 'Cover photo', function () {
+          proj.pendingCover = null;
+          proj.coverUrl = '';
+          renderCoverPreview();
+        }));
+        box.hidden = false;
+      } else {
+        box.hidden = true;
+      }
+    }
+
+    function renderGalleryPreview() {
+      var box = $('#projGalleryPreview');
+      box.innerHTML = '';
+      proj.gallery.forEach(function (url, index) {
+        box.appendChild(makeThumb(url, 'Photo ' + (index + 1), function () {
+          proj.gallery.splice(index, 1);
+          renderGalleryPreview();
+        }));
+      });
+      proj.pendingGallery.forEach(function (file, index) {
+        box.appendChild(makeThumb(URL.createObjectURL(file), file.name, function () {
+          proj.pendingGallery.splice(index, 1);
+          renderGalleryPreview();
+        }));
+      });
+      box.hidden = box.children.length === 0;
+    }
+
+    function openProjectForm(row) {
+      proj.editing = row || null;
+      proj.coverUrl = row && row.cover_image ? row.cover_image : '';
+      proj.gallery = row && Array.isArray(row.gallery) ? row.gallery.slice() : [];
+      proj.pendingCover = null;
+      proj.pendingGallery = [];
+      proj.slugTouched = !!row;
+
+      $('#projId').value = row ? row.id : '';
+      $('#projTitle').value = row ? row.title : '';
+      $('#projSlug').value = row ? row.slug : '';
+      $('#projCategory').value = row && row.category === 'hardware' ? 'hardware' : 'software';
+      $('#projStatus').value = row && row.status === 'draft' ? 'draft' : 'published';
+      $('#projOrder').value = row ? row.sort_order : 0;
+      $('#projSummary').value = row ? row.summary : '';
+      $('#projDescription').value = row ? row.description : '';
+      $('#projTags').value = row && Array.isArray(row.tags) ? row.tags.join(', ') : '';
+      $('#projVideo').value = row && row.video_url ? row.video_url : '';
+      $('#projLink').value = row && row.project_url ? row.project_url : '';
+      $('#projCover').value = '';
+      $('#projGallery').value = '';
+      $('#projectFormTitle').textContent = row ? 'Edit project' : 'Add new project';
+      var st = $('#projFormStatus');
+      st.textContent = '';
+      st.className = 'status-line';
+      renderCoverPreview();
+      renderGalleryPreview();
+      $('#projectForm').hidden = false;
+      $('#projectForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderProjectRows() {
+      var tbody = $('#projRows');
+      tbody.innerHTML = '';
+      var term = $('#projSearch').value.trim().toLowerCase();
+      var list = proj.items.filter(function (row) {
+        if (!term) return true;
+        return String(row.title || '').toLowerCase().indexOf(term) !== -1 ||
+          String(row.slug || '').toLowerCase().indexOf(term) !== -1;
+      });
+
+      list.forEach(function (row) {
+        var tr = document.createElement('tr');
+
+        var tdCover = document.createElement('td');
+        var cover = safeUrl(row.cover_image);
+        if (cover) {
+          var img = document.createElement('img');
+          img.className = 'proj-thumb';
+          img.src = cover;
+          img.alt = '';
+          img.loading = 'lazy';
+          tdCover.appendChild(img);
+        } else {
+          var ph = document.createElement('span');
+          ph.className = 'proj-thumb';
+          tdCover.appendChild(ph);
+        }
+        tr.appendChild(tdCover);
+
+        var tdTitle = document.createElement('td');
+        var strong = document.createElement('strong');
+        strong.textContent = row.title;
+        var sub = document.createElement('span');
+        sub.className = 'sub';
+        sub.textContent = '/project.html?slug=' + row.slug;
+        tdTitle.appendChild(strong);
+        tdTitle.appendChild(sub);
+        tr.appendChild(tdTitle);
+
+        var tdType = document.createElement('td');
+        tdType.innerHTML = badge(row.category);
+        tr.appendChild(tdType);
+
+        var tdStatus = document.createElement('td');
+        tdStatus.innerHTML = badge(row.status);
+        tr.appendChild(tdStatus);
+
+        var tdOrder = document.createElement('td');
+        tdOrder.textContent = row.sort_order;
+        tr.appendChild(tdOrder);
+
+        var tdActions = document.createElement('td');
+        var wrap = document.createElement('div');
+        wrap.className = 'row-actions-cell';
+
+        var editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn btn-secondary';
+        editBtn.textContent = 'Edit';
+        editBtn.addEventListener('click', function () { openProjectForm(row); });
+        wrap.appendChild(editBtn);
+
+        if (row.status === 'published') {
+          var view = document.createElement('a');
+          view.className = 'btn btn-secondary';
+          view.href = './project.html?slug=' + encodeURIComponent(row.slug);
+          view.target = '_blank';
+          view.rel = 'noopener noreferrer';
+          view.textContent = 'View';
+          wrap.appendChild(view);
+        }
+
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn btn-danger';
+        del.textContent = 'Delete';
+        del.addEventListener('click', async function () {
+          if (!window.confirm('Delete project "' + row.title + '"? This cannot be undone.')) return;
+          del.disabled = true;
+          try {
+            var res = await sb.from('site_projects').delete().eq('id', row.id);
+            if (res.error) throw res.error;
+            showStatus('Project deleted.', 'ok');
+            if (proj.editing && proj.editing.id === row.id) {
+              $('#projectForm').hidden = true;
+              proj.editing = null;
+            }
+            await loadProjects();
+          } catch (error) {
+            handleError(error);
+            del.disabled = false;
+          }
+        });
+        wrap.appendChild(del);
+        tdActions.appendChild(wrap);
+        tr.appendChild(tdActions);
+
+        tbody.appendChild(tr);
+      });
+
+      var empty = $('#projEmpty');
+      empty.hidden = list.length > 0;
+      empty.textContent = proj.items.length
+        ? 'No projects match this search.'
+        : 'No projects yet. Click \u201cAdd new project\u201d to create your first one.';
+    }
+
+    async function loadProjects() {
+      try {
+        var res = await sb.from('site_projects').select('*')
+          .order('sort_order', { ascending: true })
+          .order('created_at', { ascending: false });
+        if (res.error) throw res.error;
+        proj.items = res.data || [];
+        renderProjectRows();
+      } catch (error) {
+        handleError(error);
+      }
+    }
+
+    $('#projSearch').addEventListener('input', renderProjectRows);
+
+    $('#projNew').addEventListener('click', function () { openProjectForm(null); });
+
+    $('#projCancel').addEventListener('click', function () {
+      $('#projectForm').hidden = true;
+      proj.editing = null;
+    });
+
+    $('#projTitle').addEventListener('input', function () {
+      if (!proj.slugTouched) $('#projSlug').value = slugify(this.value);
+    });
+
+    $('#projSlug').addEventListener('input', function () {
+      proj.slugTouched = true;
+      this.value = this.value.toLowerCase();
+    });
+
+    $('#projCover').addEventListener('change', function () {
+      var file = this.files && this.files[0];
+      this.value = '';
+      if (!file) return;
+      if (file.type && !/^image\//i.test(file.type)) {
+        showProjFormStatus('Please choose an image file (JPG, PNG or WebP).', 'error');
+        return;
+      }
+      proj.pendingCover = file;
+      var st = $('#projFormStatus');
+      st.textContent = '';
+      st.className = 'status-line';
+      renderCoverPreview();
+    });
+
+    $('#projGallery').addEventListener('change', function () {
+      var files = Array.prototype.slice.call(this.files || []);
+      this.value = '';
+      if (!files.length) return;
+      var bad = false;
+      files.forEach(function (file) {
+        if (file.type && !/^image\//i.test(file.type)) { bad = true; return; }
+        if (proj.pendingGallery.length < 12) proj.pendingGallery.push(file);
+      });
+      if (bad) showProjFormStatus('Some files were skipped — only JPG, PNG or WebP images are allowed.', 'error');
+      renderGalleryPreview();
+    });
+
+    $('#projectForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var btn = $('#projSave');
+      var title = $('#projTitle').value.trim();
+      var slug = $('#projSlug').value.trim();
+      var category = $('#projCategory').value;
+      var status = $('#projStatus').value;
+      var order = parseInt($('#projOrder').value, 10);
+      if (isNaN(order)) order = 0;
+      var summary = $('#projSummary').value.trim();
+      var description = $('#projDescription').value.trim();
+      var tags = $('#projTags').value.split(',').map(function (t) { return t.trim(); })
+        .filter(function (t) { return t.length > 0; }).slice(0, 20);
+      var videoRaw = $('#projVideo').value.trim();
+      var linkRaw = $('#projLink').value.trim();
+      var video = safeUrl(videoRaw);
+      var link = safeUrl(linkRaw);
+
+      if (title.length < 2) { showProjFormStatus('Enter a project title.', 'error'); return; }
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 80) {
+        showProjFormStatus('Web address must be lowercase letters, numbers and hyphens, e.g. smart-home-iot.', 'error');
+        return;
+      }
+      if (summary.length < 10) { showProjFormStatus('Write a short summary (at least 10 characters).', 'error'); return; }
+      if (description.length < 10) { showProjFormStatus('Write a full description (at least 10 characters).', 'error'); return; }
+      if (videoRaw && !video) { showProjFormStatus('Video link must start with http:// or https://', 'error'); return; }
+      if (linkRaw && !link) { showProjFormStatus('Live/demo link must start with http:// or https://', 'error'); return; }
+
+      btn.disabled = true;
+      btn.textContent = 'Saving\u2026';
+      try {
+        var coverUrl = proj.coverUrl || null;
+        if (proj.pendingCover) {
+          var coverBlob = await fileToJpeg(proj.pendingCover, 1400, 0.82);
+          coverUrl = await uploadProjectImage(coverBlob, 'covers', slug);
+        }
+        var galleryUrls = proj.gallery.slice();
+        for (var i = 0; i < proj.pendingGallery.length; i++) {
+          var gBlob = await fileToJpeg(proj.pendingGallery[i], 1400, 0.82);
+          galleryUrls.push(await uploadProjectImage(gBlob, 'gallery', slug));
+        }
+
+        var payload = {
+          slug: slug,
+          title: title,
+          summary: summary,
+          description: description,
+          category: category === 'hardware' ? 'hardware' : 'software',
+          tags: tags,
+          cover_image: coverUrl,
+          gallery: galleryUrls,
+          video_url: video || null,
+          project_url: link || null,
+          status: status === 'draft' ? 'draft' : 'published',
+          sort_order: order
+        };
+
+        var res;
+        if (proj.editing) {
+          res = await sb.from('site_projects').update(payload).eq('id', proj.editing.id);
+        } else {
+          res = await sb.from('site_projects').insert(payload);
+        }
+        if (res.error) {
+          if (res.error.code === '23505') throw new Error('That web address (slug) is already used by another project. Choose a different one.');
+          throw res.error;
+        }
+
+        proj.editing = null;
+        proj.pendingCover = null;
+        proj.pendingGallery = [];
+        $('#projectForm').hidden = true;
+        showStatus(payload.status === 'published'
+          ? 'Project saved \u2014 it is live on the Our Work page.'
+          : 'Project saved as a draft (hidden from the website).', 'ok');
+        await loadProjects();
+      } catch (error) {
+        showProjFormStatus((error && error.message) || 'Could not save the project.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save project';
+      }
+    });
 
     /* ---------- Settings ---------- */
     async function loadSettings() {

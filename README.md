@@ -38,6 +38,8 @@ infycortex-solution/
 ├── index.html                  # Home
 ├── why-us.html                 # Why InfyCortex
 ├── features.html               # Development capabilities
+├── projects.html               # Our Work — published projects grid (Software / Hardware filters)
+├── project.html                # Project detail page (?slug=…), loaded from Supabase
 ├── services.html               # Services overview + detail sections
 ├── websites.html               # Website development
 ├── software-development.html   # Software development
@@ -63,7 +65,7 @@ infycortex-solution/
 │       └── supabase.umd.js     # supabase-js (used only by admin.html)
 │
 ├── supabase/
-│   └── site-schema.sql         # Tables + RLS + grants (run once in Supabase SQL Editor)
+│   └── site-schema.sql         # Tables + RLS + grants + project-media storage bucket
 │
 ├── assets/
 │   ├── logo/
@@ -86,7 +88,7 @@ infycortex-solution/
 │   └── icons/                  # (icons are inline SVG in markup)
 │
 ├── robots.txt                  # Crawler policy + sitemap pointer
-├── sitemap.xml                 # All 16 indexable pages (404 and redirect stub excluded)
+├── sitemap.xml                 # All 17 indexable pages (404 and redirect stub excluded)
 ├── .gitignore                  # Keeps logs and OS noise out of git
 ├── .nojekyll                   # Bypass Jekyll processing on GitHub Pages
 └── README.md
@@ -113,13 +115,15 @@ The static pages talk directly to Supabase using the **publishable** key in `js/
 | `site_applications` | INSERT only (new + unpaid, no notes) | full read / update / delete |
 | `site_enquiries` | INSERT only (new, no notes) | full read / update / delete |
 | `site_settings` | SELECT only (fee, payment link, WhatsApp, notice, open flag) | UPDATE |
+| `site_projects` | SELECT only where `status = 'published'` | full read / insert / update / delete |
+| Storage `project-media` | public read (photos) | upload / replace / delete |
 
 Extra protection: CHECK constraints on lengths and allowed values, and a `BEFORE INSERT` trigger that rejects a second application from the same email within 12 hours (enquiries: 1 hour).
 
 ### One-time setup
 
 1. Open the Supabase project (same one as the BizApp) → **SQL Editor → New query**.
-2. Paste the contents of `supabase/site-schema.sql` → **Run**. It is safe to re-run.
+2. Paste the contents of `supabase/site-schema.sql` → **Run**. It is safe to re-run. It also creates the public `project-media` storage bucket and its upload policies.
 3. Confirm `js/config.js` has the project URL and publishable key (`sb_publishable_…`).
 4. Log in to `admin.html` with the same email and password as the BizApp.
 
@@ -142,7 +146,7 @@ Every indexable page ships with:
 - **Twitter card** (`summary_large_image` with per-page title/description/image)
 - `robots` (`index, follow`), `theme-color` (`#0B1F3A`), SVG + ICO + apple-touch favicons
 - **JSON-LD:** `ProfessionalService` with a `founder` `Person` on the home page, `Service` on each of the four service pages, `Person` on `about.html`, `BreadcrumbList` on every inner page, and `FAQPage` on `faq.html` plus the service pages (matching the visible questions and answers)
-- **`robots.txt`** + **`sitemap.xml`** (16 indexable pages; `404.html` and the `demos.html` redirect stub are excluded) + **`.nojekyll`** for GitHub Pages
+- **`robots.txt`** + **`sitemap.xml`** (17 indexable pages; `404.html` and the `demos.html` redirect stub are excluded) + **`.nojekyll`** for GitHub Pages
 
 ### Base URL
 
@@ -191,6 +195,7 @@ Defaults in `js/script.js` (`PAYMENT_LINK`, `FEE_LABEL`, `WHATSAPP_NUMBER`) are 
 - Email + password login — the same account as the InfyCortex BizApp.
 - **Internship Applications** tab: stats bar (total / new / payment pending / paid), filters by status and payment, search by application no., name, email or phone. Expand a row to set status (`new`, `shortlisted`, `active`, `completed`, `rejected`), payment status (`unpaid`, `paid`, `refunded`), payment reference, and notes — or message the applicant on WhatsApp. Export CSV respects the active filters.
 - **Enquiries** tab: contact-form enquiries with status (`new`, `replied`, `closed`), notes, WhatsApp / email links and CSV export.
+- **Our Work** tab: add, edit, publish/draft and delete projects shown on `projects.html` — title, web address (slug), type (Software / Hardware), short summary, full description, technologies, cover photo, extra photos (compressed in the browser and stored in the Supabase `project-media` bucket), YouTube or direct video link, live/demo link and sort order.
 - **Settings** tab: fee, payment link, WhatsApp number, accept-applications toggle and notice — applied on the website's next page load.
 
 ## Contact Channels & Social Links

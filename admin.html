@@ -207,6 +207,8 @@
     .controls .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn-wa { background: #25D366; color: #064E3B; text-decoration: none; }
     .btn-wa:hover { background: #1FBE5B; }
+    .btn-danger { background: #DC2626; color: #fff; }
+    .btn-danger:hover { background: #B91C1C; }
 
     .settings-card {
       background: var(--white);
@@ -640,6 +642,7 @@
             '<div class="row-actions">' +
               '<button type="button" class="btn btn-save">Save changes</button>' +
               '<a class="btn btn-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(waPhone(row.phone)) + '">Message on WhatsApp</a>' +
+              '<button type="button" class="btn btn-danger btn-delete">Delete</button>' +
             '</div>' +
           '</div>' +
         '</div></td>';
@@ -667,6 +670,21 @@
         } catch (error) {
           handleError(error);
         } finally {
+          btn.disabled = false;
+        }
+      });
+
+      detail.querySelector('.btn-delete').addEventListener('click', async function () {
+        if (!window.confirm('Delete application ' + row.public_id + ' (' + row.full_name + ')? This cannot be undone.')) return;
+        var btn = detail.querySelector('.btn-delete');
+        btn.disabled = true;
+        try {
+          var res = await sb.from('site_applications').delete().eq('id', row.id);
+          if (res.error) throw res.error;
+          showStatus('Deleted ' + row.public_id + '.', 'ok');
+          await loadApps();
+        } catch (error) {
+          handleError(error);
           btn.disabled = false;
         }
       });
@@ -802,6 +820,7 @@
               '<button type="button" class="btn btn-save">Save changes</button>' +
               '<a class="btn btn-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(waPhone(row.phone)) + '">WhatsApp</a>' +
               '<a class="btn btn-secondary" href="mailto:' + esc(row.email) + '">Email</a>' +
+              '<button type="button" class="btn btn-danger btn-delete">Delete</button>' +
             '</div>' +
           '</div>' +
         '</div></td>';
@@ -827,6 +846,21 @@
         } catch (error) {
           handleError(error);
         } finally {
+          btn.disabled = false;
+        }
+      });
+
+      detail.querySelector('.btn-delete').addEventListener('click', async function () {
+        if (!window.confirm('Delete enquiry from ' + row.full_name + '? This cannot be undone.')) return;
+        var btn = detail.querySelector('.btn-delete');
+        btn.disabled = true;
+        try {
+          var res = await sb.from('site_enquiries').delete().eq('id', row.id);
+          if (res.error) throw res.error;
+          showStatus('Enquiry deleted.', 'ok');
+          await loadEnquiries();
+        } catch (error) {
+          handleError(error);
           btn.disabled = false;
         }
       });

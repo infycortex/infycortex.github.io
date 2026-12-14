@@ -27,7 +27,7 @@ The same order is used everywhere — main nav dropdown, footer, `services.html`
 
 1. Website Development — `websites.html`
 2. Software Development — `software-development.html`
-3. Internship — `internship.html` (opens in a new tab from the nav dropdown)
+3. Internship — `internship.html`
 4. College Project Development — `college-projects.html` (also covers AI/ML and IoT projects)
 
 ## Project Structure

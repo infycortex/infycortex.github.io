@@ -1807,13 +1807,22 @@ main .legal a,
 .project-modal .project-prose { max-width: none; }
 .project-modal .project-video { box-shadow: var(--shadow-sm); }
 .project-modal .project-actions { margin-top: 0; padding-top: 6px; }
-.project-full-link {
-  align-self: center;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--slate);
+.project-modal-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 28px 24px;
+  text-align: center;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
-.project-full-link:hover { color: var(--blue); }
+.project-modal-cta .eyebrow { margin-bottom: 0; }
+.project-modal-cta h3 { margin: 0; font-size: 1.4rem; }
+.project-modal-cta p { margin: 0; max-width: 600px; color: var(--slate); }
+.project-modal-cta .project-actions { margin-top: 8px; justify-content: center; }
 body.modal-open { overflow: hidden; }
 @keyframes projectFadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes projectPopIn {
@@ -1833,6 +1842,10 @@ body.modal-open { overflow: hidden; }
   .project-modal-body { padding: 24px 18px 22px; gap: 18px; }
   .project-close { top: 10px; right: 10px; width: 36px; height: 36px; }
   .project-modal-head { padding-right: 40px; }
+  .project-modal-cta { padding: 22px 16px; }
+  .project-modal-cta .eyebrow { font-size: 0.68rem; letter-spacing: 1.6px; padding: 5px 12px; white-space: nowrap; }
+  .project-modal-cta .project-actions { flex-direction: column; width: 100%; }
+  .project-modal-cta .project-actions .btn { width: 100%; flex: none; }
 }
 
 /* ---------- 21. Reduced motion ---------- */

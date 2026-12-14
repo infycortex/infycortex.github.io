@@ -421,39 +421,50 @@
       });
       if (gal.children.length) frag.appendChild(gal);
 
-      var actions = document.createElement('div');
-      actions.className = 'project-actions';
-      var shareUrl = 'https://infycortex.com/project.html?slug=' + encodeURIComponent(p.slug || '');
-      var waMessage = 'Hello InfyCortex Solution, I am interested in buying this project: "' + title + '" (' + shareUrl + '). Please share the price and details.';
-      var wa = document.createElement('a');
-      wa.className = 'btn btn-primary';
-      wa.href = 'https://wa.me/919021496257?text=' + encodeURIComponent(waMessage);
-      wa.target = '_blank';
-      wa.rel = 'noopener noreferrer';
-      wa.textContent = 'Ask on WhatsApp';
-      actions.appendChild(wa);
-      var contact = document.createElement('a');
-      contact.className = 'btn btn-outline';
-      contact.href = './contact.html';
-      contact.textContent = 'Contact Us';
-      actions.appendChild(contact);
       var demoUrl = fineUrl(p.project_url);
       if (demoUrl) {
+        var linkRow = document.createElement('div');
+        linkRow.className = 'project-actions';
         var demo = document.createElement('a');
-        demo.className = 'btn btn-outline';
+        demo.className = 'btn btn-primary';
         demo.href = demoUrl;
         demo.target = '_blank';
         demo.rel = 'noopener noreferrer';
         demo.textContent = 'Visit Project';
-        actions.appendChild(demo);
+        linkRow.appendChild(demo);
+        frag.appendChild(linkRow);
       }
-      frag.appendChild(actions);
 
-      var full = document.createElement('a');
-      full.className = 'project-full-link';
-      full.href = './project.html?slug=' + encodeURIComponent(p.slug || '');
-      full.textContent = 'Open as a full page \u2197';
-      frag.appendChild(full);
+      var cta = document.createElement('div');
+      cta.className = 'project-modal-cta';
+      var eyebrow = document.createElement('span');
+      eyebrow.className = 'eyebrow';
+      eyebrow.textContent = 'Interested in This Project?';
+      cta.appendChild(eyebrow);
+      var ctaH = document.createElement('h3');
+      ctaH.textContent = 'Want to Buy This Project or Get Something Similar?';
+      cta.appendChild(ctaH);
+      var ctaP = document.createElement('p');
+      ctaP.textContent = 'Send us the project name on WhatsApp or through the contact form — we will share the price, delivery time and what is included.';
+      cta.appendChild(ctaP);
+      var ctaActions = document.createElement('div');
+      ctaActions.className = 'project-actions';
+      var contact = document.createElement('a');
+      contact.className = 'btn btn-primary';
+      contact.href = './contact.html';
+      contact.textContent = 'Contact Us';
+      ctaActions.appendChild(contact);
+      var shareUrl = 'https://infycortex.com/projects.html?project=' + encodeURIComponent(p.slug || '');
+      var waMessage = 'Hello InfyCortex Solution, I am interested in buying this project: "' + title + '" (' + shareUrl + '). Please share the price and details.';
+      var wa = document.createElement('a');
+      wa.className = 'btn btn-outline';
+      wa.href = 'https://wa.me/919021496257?text=' + encodeURIComponent(waMessage);
+      wa.target = '_blank';
+      wa.rel = 'noopener noreferrer';
+      wa.textContent = 'Ask on WhatsApp';
+      ctaActions.appendChild(wa);
+      cta.appendChild(ctaActions);
+      frag.appendChild(cta);
 
       return frag;
     }
@@ -545,7 +556,7 @@
     function makeCard(p) {
       var card = document.createElement('a');
       card.className = 'project-card';
-      card.href = './project.html?slug=' + encodeURIComponent(p.slug || '');
+      card.href = './projects.html?project=' + encodeURIComponent(p.slug || '');
       card.addEventListener('click', function (event) {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();

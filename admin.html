@@ -1382,7 +1382,7 @@
         strong.textContent = row.title;
         var sub = document.createElement('span');
         sub.className = 'sub';
-        sub.textContent = '/project.html?slug=' + row.slug;
+        sub.textContent = '/projects.html?project=' + row.slug;
         tdTitle.appendChild(strong);
         tdTitle.appendChild(sub);
         tr.appendChild(tdTitle);
@@ -1414,7 +1414,7 @@
         if (row.status === 'published') {
           var view = document.createElement('a');
           view.className = 'btn btn-secondary';
-          view.href = './project.html?slug=' + encodeURIComponent(row.slug);
+          view.href = './projects.html?project=' + encodeURIComponent(row.slug);
           view.target = '_blank';
           view.rel = 'noopener noreferrer';
           view.textContent = 'View';

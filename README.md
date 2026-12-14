@@ -4,7 +4,7 @@
 
 InfyCortex Solution builds professional websites, custom software and college projects — including AI/ML and IoT projects — and runs a student internship program, for businesses and students across India.
 
-The site is pure HTML5, CSS3 and vanilla JavaScript and runs on any static host (GitHub Pages). Internship applications and contact enquiries are saved to **Supabase** (Postgres with Row Level Security, using the same free project as the InfyCortex BizApp), and `admin.html` manages them from any browser.
+The site is pure HTML5, CSS3 and vanilla JavaScript and runs on any static host (GitHub Pages). Internship applications and contact enquiries are saved to **Supabase** (Postgres with Row Level Security, using the same free project as the InfyCortex BizApp), and a private, unlisted admin panel page (not linked from the website; login required) manages them from any browser.
 
 ---
 
@@ -39,6 +39,7 @@ infycortex-solution/
 ├── why-us.html                 # Why InfyCortex
 ├── features.html               # Development capabilities
 ├── projects.html               # Our Work — published projects grid (All / Software / Hardware / Both filters); clicking a card opens a blurred-backdrop detail modal (?project=slug) with full details, photos, video and buy/contact CTA
+├── project.html                # Tiny redirect for old links → projects.html?project=slug (noindex)
 ├── services.html               # Services overview + detail sections
 ├── websites.html               # Website development
 ├── software-development.html   # Software development
@@ -52,7 +53,7 @@ infycortex-solution/
 ├── terms.html                  # Terms of service
 ├── 404.html                    # Not-found page (noindex, excluded from sitemap)
 ├── demos.html                  # Redirect stub → services.html (noindex)
-├── admin.html                  # Website admin panel — noindex (Supabase Auth login)
+├── icx-panel-7c3f9a2e.html     # Website admin panel — unlisted, noindex, no-referrer (Supabase Auth login); old admin.html is removed
 │
 ├── css/
 │   └── style.css               # All styles (design tokens, layout, responsive)
@@ -61,7 +62,7 @@ infycortex-solution/
 │   ├── config.js               # Supabase URL + publishable key (public, RLS-safe)
 │   ├── script.js               # Nav, scroll reveal, hero canvas, forms, back-to-top
 │   └── vendor/
-│       └── supabase.umd.js     # supabase-js (used only by admin.html)
+│       └── supabase.umd.js     # supabase-js (used only by the admin panel)
 │
 ├── supabase/
 │   └── site-schema.sql         # Tables + RLS + grants + project-media storage bucket
@@ -124,7 +125,7 @@ Extra protection: CHECK constraints on lengths and allowed values, and a `BEFORE
 1. Open the Supabase project (same one as the BizApp) → **SQL Editor → New query**.
 2. Paste the contents of `supabase/site-schema.sql` → **Run**. It is safe to re-run. It also creates the public `project-media` storage bucket (images + MP4/WebM video up to 50 MB per file) and its upload policies.
 3. Confirm `js/config.js` has the project URL and publishable key (`sb_publishable_…`).
-4. Log in to `admin.html` with the same email and password as the BizApp.
+4. Log in to the admin panel with the same email and password as the BizApp. The panel lives at an unlisted URL (saved privately, not linked anywhere on the website).
 
 Never put the `service_role` / `sb_secret_…` key in this repository.
 
@@ -185,11 +186,11 @@ Live values come from the `site_settings` row, edited in the admin panel:
 | `internship_open` | When unchecked, the form refuses new applications and shows `notice` |
 | `notice` | Optional notice shown above the form |
 
-Defaults in `js/script.js` (`PAYMENT_LINK`, `FEE_LABEL`, `WHATSAPP_NUMBER`) are used only when the settings cannot be loaded. Payment is verified manually in `admin.html` (set payment status and reference) until a gateway with automatic confirmation is connected.
+Defaults in `js/script.js` (`PAYMENT_LINK`, `FEE_LABEL`, `WHATSAPP_NUMBER`) are used only when the settings cannot be loaded. Payment is verified manually in the admin panel (set payment status and reference) until a gateway with automatic confirmation is connected.
 
 ## Admin Panel
 
-`admin.html` is a self-contained, no-index page (no build step, same brand styling) backed by Supabase Auth:
+The admin panel (`icx-panel-7c3f9a2e.html`) is a self-contained, unlisted, no-index page (no build step, same brand styling) backed by Supabase Auth. Real protection is the login + Row Level Security; keeping the filename unguessable only stops casual discovery:
 
 - Email + password login — the same account as the InfyCortex BizApp.
 - **Internship Applications** tab: stats bar (total / new / payment pending / paid), filters by status and payment, search by application no., name, email or phone. Expand a row to set status (`new`, `shortlisted`, `active`, `completed`, `rejected`), payment status (`unpaid`, `paid`, `refunded`), payment reference, and notes — or message the applicant on WhatsApp. Export CSV respects the active filters.
@@ -230,8 +231,8 @@ The founder photo lives at `assets/images/founder-sushant-kakade.jpg` and is ren
 ## Owner Actions Before Publishing
 
 1. **Supabase schema** — run `supabase/site-schema.sql` once in the website's own Supabase project (`infycortex-website`) SQL Editor. Confirm `js/config.js` has that project's URL + publishable key, and that public signups are turned OFF.
-2. **Admin user** — create the admin user in Supabase Authentication → Users (auto-confirm), then log in at `admin.html`.
-3. **Payment link** — when the gateway is chosen, put its payment link URL in `admin.html → Settings → Payment link`. Automatic confirmation via gateway webhook is the next step after that.
+2. **Admin user** — create the admin user in Supabase Authentication → Users (auto-confirm), then log in at the admin panel URL.
+3. **Payment link** — when the gateway is chosen, put its payment link URL in the admin panel → Settings → Payment link. Automatic confirmation via gateway webhook is the next step after that.
 4. **Founder bio review** — the bio, focus areas and title were drafted from the service list and owner inputs; confirm the wording.
 5. **Legal review** — `privacy.html` and `terms.html` are plain-language statements (last updated 14 December 2026) based on the stated business policies. Have both reviewed before relying on them as formal statements.
 6. **No published prices by design** — service pricing is quote-based; `pricing.html` explains what shapes each quote and links to the contact form. The internship fee (₹199) is the one fixed price.

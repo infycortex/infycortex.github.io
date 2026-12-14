@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Opening project… | InfyCortex Solution</title>
+  <script>
+    (function () {
+      var slug = '';
+      try { slug = new URLSearchParams(window.location.search).get('slug') || ''; } catch (e) {}
+      window.location.replace('./projects.html' + (slug ? '?project=' + encodeURIComponent(slug) : ''));
+    })();
+  </script>
+</head>
+<body>
+  <p>Opening project… <a href="./projects.html">Go to Our Work</a></p>
+</body>
+</html>

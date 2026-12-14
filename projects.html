@@ -131,6 +131,7 @@
           <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All projects</button>
           <button type="button" class="filter-btn" data-filter="software" aria-pressed="false">Software</button>
           <button type="button" class="filter-btn" data-filter="hardware" aria-pressed="false">Hardware</button>
+          <button type="button" class="filter-btn" data-filter="both" aria-pressed="false">Both</button>
         </div>
         <div class="projects-grid" id="projectsGrid" aria-live="polite"></div>
         <p class="projects-empty" id="projectsEmpty" hidden>Loading projects&hellip;</p>
@@ -282,8 +283,8 @@
       var meta = document.createElement('div');
       meta.className = 'project-meta';
       var badge = document.createElement('span');
-      badge.className = 'project-badge' + (p.category === 'hardware' ? ' hardware' : '');
-      badge.textContent = p.category === 'hardware' ? 'Hardware' : 'Software';
+      badge.className = 'project-badge' + (p.category === 'hardware' ? ' hardware' : p.category === 'both' ? ' both' : '');
+      badge.textContent = p.category === 'hardware' ? 'Hardware' : p.category === 'both' ? 'Software + Hardware' : 'Software';
       meta.appendChild(badge);
       body.appendChild(meta);
 
@@ -309,13 +310,16 @@
     function render() {
       grid.innerHTML = '';
       var list = projects.filter(function (p) {
-        return active === 'all' || p.category === active;
+        if (active === 'all') return true;
+        if (active === 'both') return p.category === 'both';
+        return p.category === active || p.category === 'both';
       });
       list.forEach(function (p) { grid.appendChild(makeCard(p)); });
       empty.hidden = list.length > 0;
       if (!list.length) {
+        var label = active === 'both' ? 'software + hardware' : active;
         empty.textContent = projects.length
-          ? 'No ' + active + ' projects yet — check back soon.'
+          ? 'No ' + label + ' projects yet — check back soon.'
           : 'Projects are being added — check back soon, or contact us to see our latest work.';
       }
     }
@@ -334,7 +338,7 @@
 
     var initial = '';
     try { initial = (new URLSearchParams(window.location.search).get('type') || '').toLowerCase(); } catch (e) {}
-    if (initial === 'software' || initial === 'hardware') {
+    if (initial === 'software' || initial === 'hardware' || initial === 'both') {
       buttons.forEach(function (btn) {
         btn.setAttribute('aria-pressed', String(btn.dataset.filter === initial));
       });

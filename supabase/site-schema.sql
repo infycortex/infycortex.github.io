@@ -217,7 +217,7 @@ create table if not exists public.site_projects (
   title text not null check (char_length(title) between 2 and 120),
   summary text not null check (char_length(summary) between 10 and 300),
   description text not null check (char_length(description) between 10 and 8000),
-  category text not null check (category in ('software', 'hardware')),
+  category text not null check (category in ('software', 'hardware', 'both')),
   tags text[] not null default '{}',
   cover_image text check (cover_image is null or char_length(cover_image) <= 600),
   gallery jsonb not null default '[]'::jsonb,
@@ -230,6 +230,11 @@ create table if not exists public.site_projects (
 );
 
 create index if not exists site_projects_status_idx on public.site_projects (status, sort_order, created_at desc);
+
+-- Allow the new 'both' type on tables created before this update.
+alter table public.site_projects drop constraint if exists site_projects_category_check;
+alter table public.site_projects add constraint site_projects_category_check
+  check (category in ('software', 'hardware', 'both'));
 
 drop trigger if exists site_projects_touch on public.site_projects;
 create trigger site_projects_touch
@@ -258,12 +263,12 @@ grant select, insert, update, delete on public.site_projects to authenticated;
 -- only a signed-in admin can upload, replace or delete them.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('project-media', 'project-media', true, 5242880,
-        array['image/jpeg', 'image/png', 'image/webp'])
+values ('project-media', 'project-media', true, 52428800,
+        array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'])
 on conflict (id) do update
   set public = true,
-      file_size_limit = 5242880,
-      allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
+      file_size_limit = 52428800,
+      allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'];
 
 drop policy if exists "project_media_public_read" on storage.objects;
 create policy "project_media_public_read" on storage.objects

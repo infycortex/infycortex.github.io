@@ -286,6 +286,19 @@
     .b-draft { background: var(--warn-bg); color: var(--warn); }
     .b-software { background: #EFF6FF; color: #1D4ED8; }
     .b-hardware { background: #ECFEFF; color: #0E7490; }
+    .b-both { background: #F5F3FF; color: #6D28D9; }
+    .video-pick {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #F8FAFC;
+      font-size: 0.85rem;
+    }
+    .video-pick span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     [hidden] { display: none !important; }
 
@@ -504,6 +517,7 @@
               <select id="projCategory">
                 <option value="software">Software</option>
                 <option value="hardware">Hardware</option>
+                <option value="both">Both (Software + Hardware)</option>
               </select>
             </div>
           </div>
@@ -563,6 +577,13 @@
               <input type="url" id="projLink" placeholder="https://…">
               <p class="hint">Adds a &ldquo;Visit Project&rdquo; button on the project page.</p>
             </div>
+          </div>
+
+          <div class="field">
+            <label for="projVideoFile">Or upload a video (optional)</label>
+            <input type="file" id="projVideoFile" class="file-input" accept="video/mp4,video/webm,.mp4,.webm">
+            <p class="hint">MP4 or WebM, up to 50&nbsp;MB. A short clip works best &mdash; keep it under 1&ndash;2 minutes. If a file is chosen, it is used instead of the video link above.</p>
+            <div id="projVideoPreview" class="video-pick" hidden></div>
           </div>
 
           <div class="field">
@@ -1124,6 +1145,7 @@
       gallery: [],
       pendingCover: null,
       pendingGallery: [],
+      pendingVideo: null,
       slugTouched: false
     };
 
@@ -1187,6 +1209,58 @@
       return sb.storage.from('project-media').getPublicUrl(path).data.publicUrl;
     }
 
+    var VIDEO_MAX_BYTES = 50 * 1024 * 1024;
+
+    function videoFileKind(file) {
+      if (!file) return '';
+      var name = String(file.name || '').toLowerCase();
+      var type = String(file.type || '').toLowerCase();
+      if (type === 'video/mp4' || (!type && /\.mp4$/.test(name)) || /\.mp4$/.test(name)) return 'mp4';
+      if (type === 'video/webm' || (!type && /\.webm$/.test(name)) || /\.webm$/.test(name)) return 'webm';
+      return '';
+    }
+
+    function formatSize(bytes) {
+      if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + ' MB';
+      return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    }
+
+    async function uploadProjectVideo(file, slug) {
+      var kind = videoFileKind(file);
+      var rand = Math.random().toString(36).slice(2, 7);
+      var path = 'videos/' + slug + '-' + Date.now() + '-' + rand + '.' + kind;
+      var res = await sb.storage.from('project-media').upload(path, file, {
+        contentType: kind === 'webm' ? 'video/webm' : 'video/mp4',
+        cacheControl: '31536000'
+      });
+      if (res.error) throw res.error;
+      return sb.storage.from('project-media').getPublicUrl(path).data.publicUrl;
+    }
+
+    function renderVideoPreview() {
+      var box = $('#projVideoPreview');
+      box.innerHTML = '';
+      if (!proj.pendingVideo) {
+        box.hidden = true;
+        return;
+      }
+      var label = document.createElement('span');
+      label.textContent = proj.pendingVideo.name + ' (' + formatSize(proj.pendingVideo.size) + ')';
+      box.appendChild(label);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-secondary';
+      btn.style.cssText = 'padding: 5px 10px; font-size: 0.78rem;';
+      btn.textContent = 'Remove';
+      btn.addEventListener('click', function () {
+        proj.pendingVideo = null;
+        $('#projVideoFile').value = '';
+        renderVideoPreview();
+      });
+      box.appendChild(btn);
+      box.hidden = false;
+    }
+
     function makeThumb(src, alt, onRemove) {
       var wrap = document.createElement('div');
       wrap.className = 'thumb';
@@ -1245,12 +1319,14 @@
       proj.gallery = row && Array.isArray(row.gallery) ? row.gallery.slice() : [];
       proj.pendingCover = null;
       proj.pendingGallery = [];
+      proj.pendingVideo = null;
       proj.slugTouched = !!row;
 
       $('#projId').value = row ? row.id : '';
       $('#projTitle').value = row ? row.title : '';
       $('#projSlug').value = row ? row.slug : '';
-      $('#projCategory').value = row && row.category === 'hardware' ? 'hardware' : 'software';
+      var cat = row && row.category ? row.category : 'software';
+      $('#projCategory').value = (cat === 'hardware' || cat === 'both') ? cat : 'software';
       $('#projStatus').value = row && row.status === 'draft' ? 'draft' : 'published';
       $('#projOrder').value = row ? row.sort_order : 0;
       $('#projSummary').value = row ? row.summary : '';
@@ -1260,12 +1336,14 @@
       $('#projLink').value = row && row.project_url ? row.project_url : '';
       $('#projCover').value = '';
       $('#projGallery').value = '';
+      $('#projVideoFile').value = '';
       $('#projectFormTitle').textContent = row ? 'Edit project' : 'Add new project';
       var st = $('#projFormStatus');
       st.textContent = '';
       st.className = 'status-line';
       renderCoverPreview();
       renderGalleryPreview();
+      renderVideoPreview();
       $('#projectForm').hidden = false;
       $('#projectForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -1310,7 +1388,8 @@
         tr.appendChild(tdTitle);
 
         var tdType = document.createElement('td');
-        tdType.innerHTML = badge(row.category);
+        var catLabel = row.category === 'both' ? 'Software + Hardware' : row.category;
+        tdType.innerHTML = '<span class="badge b-' + esc(row.category) + '">' + esc(catLabel) + '</span>';
         tr.appendChild(tdType);
 
         var tdStatus = document.createElement('td');
@@ -1436,6 +1515,32 @@
       renderGalleryPreview();
     });
 
+    $('#projVideoFile').addEventListener('change', function () {
+      var file = this.files && this.files[0];
+      this.value = '';
+      if (!file) return;
+      if (!videoFileKind(file)) {
+        showProjFormStatus('Choose an MP4 or WebM video file.', 'error');
+        return;
+      }
+      if (file.size > VIDEO_MAX_BYTES) {
+        showProjFormStatus('Video is too large (' + formatSize(file.size) + ') — maximum 50 MB. Use a shorter clip or paste a YouTube link instead.', 'error');
+        return;
+      }
+      proj.pendingVideo = file;
+      var st = $('#projFormStatus');
+      st.textContent = '';
+      st.className = 'status-line';
+      renderVideoPreview();
+    });
+
+    $('#projVideo').addEventListener('input', function () {
+      if (proj.pendingVideo) {
+        proj.pendingVideo = null;
+        renderVideoPreview();
+      }
+    });
+
     $('#projectForm').addEventListener('submit', async function (event) {
       event.preventDefault();
       var btn = $('#projSave');
@@ -1478,16 +1583,22 @@
           galleryUrls.push(await uploadProjectImage(gBlob, 'gallery', slug));
         }
 
+        var videoFinal = video || null;
+        if (proj.pendingVideo) {
+          btn.textContent = 'Uploading video\u2026';
+          videoFinal = await uploadProjectVideo(proj.pendingVideo, slug);
+        }
+
         var payload = {
           slug: slug,
           title: title,
           summary: summary,
           description: description,
-          category: category === 'hardware' ? 'hardware' : 'software',
+          category: (category === 'hardware' || category === 'both') ? category : 'software',
           tags: tags,
           cover_image: coverUrl,
           gallery: galleryUrls,
-          video_url: video || null,
+          video_url: videoFinal,
           project_url: link || null,
           status: status === 'draft' ? 'draft' : 'published',
           sort_order: order
@@ -1507,6 +1618,8 @@
         proj.editing = null;
         proj.pendingCover = null;
         proj.pendingGallery = [];
+        proj.pendingVideo = null;
+        $('#projVideoFile').value = '';
         $('#projectForm').hidden = true;
         showStatus(payload.status === 'published'
           ? 'Project saved \u2014 it is live on the Our Work page.'

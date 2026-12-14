@@ -323,8 +323,8 @@
       var meta = $('heroMeta');
       meta.innerHTML = '';
       var badge = document.createElement('span');
-      badge.className = 'project-badge' + (p.category === 'hardware' ? ' hardware' : '');
-      badge.textContent = p.category === 'hardware' ? 'Hardware' : 'Software';
+      badge.className = 'project-badge' + (p.category === 'hardware' ? ' hardware' : p.category === 'both' ? ' both' : '');
+      badge.textContent = p.category === 'hardware' ? 'Hardware' : p.category === 'both' ? 'Software + Hardware' : 'Software';
       meta.appendChild(badge);
 
       if (coverUrl) {

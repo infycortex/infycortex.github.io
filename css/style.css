@@ -1613,6 +1613,7 @@ main .legal a,
   color: var(--blue-dark);
 }
 .project-badge.hardware { background: var(--cyan-soft); color: #0E7490; }
+.project-badge.both { background: #F5F3FF; color: #6D28D9; }
 .project-body h3 { margin: 0; font-size: 1.15rem; color: var(--navy); }
 .project-body p { margin: 0; font-size: 0.92rem; color: var(--text-muted); }
 .project-body .card-link { margin-top: auto; padding-top: 6px; }

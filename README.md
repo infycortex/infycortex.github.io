@@ -135,7 +135,7 @@ Because every path is relative (`./css/style.css`, `./js/script.js`, `./assets/.
 
 Every indexable page ships with:
 
-- **Canonical URL** and matching `og:url` (the home page canonical is the bare base URL, `https://infycortex.github.io/`)
+- **Canonical URL** and matching `og:url` (the home page canonical is the bare base URL, `https://infycortex.com/`)
 - **Open Graph** full set (`og:title`, `og:description`, `og:type`, `og:image` with 1200×630 dimensions, `og:locale`)
 - **Twitter card** (`summary_large_image` with per-page title/description/image)
 - `robots` (`index, follow`), `theme-color` (`#0B1F3A`), SVG + ICO + apple-touch favicons
@@ -147,7 +147,7 @@ Every indexable page ships with:
 All absolute URLs (canonical, `og:url`, `og:image`, sitemap, robots.txt) use this base:
 
 ```text
-https://infycortex.github.io/
+https://infycortex.com/
 ```
 
 If the site ever moves to a different domain or repository name, find-and-replace this base URL across all `*.html` heads, `robots.txt`, `sitemap.xml` and `README.md` — then push.
@@ -223,13 +223,13 @@ The founder photo lives at `assets/images/founder-sushant-kakade.jpg` and is ren
 
 ## Owner Actions Before Publishing
 
-1. **Supabase schema** — run `supabase/site-schema.sql` once in the Supabase SQL Editor (same project as BizApp). Confirm `js/config.js` has the project URL + publishable key.
-2. **Admin check** — log in at `admin.html` with the BizApp email/password, submit a test application and enquiry, confirm they appear, then delete the test rows.
+1. **Supabase schema** — run `supabase/site-schema.sql` once in the website's own Supabase project (`infycortex-website`) SQL Editor. Confirm `js/config.js` has that project's URL + publishable key, and that public signups are turned OFF.
+2. **Admin user** — create the admin user in Supabase Authentication → Users (auto-confirm), then log in at `admin.html`.
 3. **Payment link** — when the gateway is chosen, put its payment link URL in `admin.html → Settings → Payment link`. Automatic confirmation via gateway webhook is the next step after that.
 4. **Founder bio review** — the bio, focus areas and title were drafted from the service list and owner inputs; confirm the wording.
-5. **Legal review** — `privacy.html` and `terms.html` are plain-language statements (last updated 14 November 2026) based on the stated business policies. Have both reviewed before relying on them as formal statements. The privacy policy mentions applications are stored — it should name Supabase as the database provider.
-6. **Domain URLs** — canonical/OG/sitemap URLs currently point to `https://infycortex.github.io/`. Update them to `https://infycortex.com/` when the domain is wired.
-7. **No published prices by design** — service pricing is quote-based; `pricing.html` explains what shapes each quote and links to the contact form. The internship fee (₹199) is the one fixed price.
+5. **Legal review** — `privacy.html` and `terms.html` are plain-language statements (last updated 14 December 2026) based on the stated business policies. Have both reviewed before relying on them as formal statements.
+6. **No published prices by design** — service pricing is quote-based; `pricing.html` explains what shapes each quote and links to the contact form. The internship fee (₹199) is the one fixed price.
+7. **SEO after domain move** — canonical/OG/sitemap URLs now point to `https://infycortex.com/`. Submit the sitemap in Google Search Console once the domain is live.
 
 ## Accessibility & Performance Notes
 

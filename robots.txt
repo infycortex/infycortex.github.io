@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 
-Sitemap: https://infycortex.github.io/sitemap.xml
+Sitemap: https://infycortex.com/sitemap.xml

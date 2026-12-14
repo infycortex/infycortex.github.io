@@ -2,7 +2,7 @@
    InfyCortex Solution — script.js
    Mobile menu, scroll effects, reveal animations, back-to-top,
    hero neural-network canvas, footer year and the contact form
-   (fetch submission with mailto fallback).
+   (Supabase insert with mailto fallback).
    ============================================================ */
 (function () {
   'use strict';
@@ -262,9 +262,8 @@
   }
 
   /* ---------- Contact form ---------- */
-  // Form endpoint — set your Formspree (or similar) URL here.
-  // While it is empty, the form falls back to a pre-filled email.
-  var FORM_ENDPOINT = '';
+  // Enquiries are saved to Supabase (site_enquiries). If the backend is not
+  // configured or unreachable, the form falls back to a pre-filled email.
 
   // Maps ?service= query values to the dropdown options.
   var SERVICE_ALIASES = {
@@ -384,9 +383,8 @@
     var honeypot = form.querySelector('[name="_gotcha"]');
     if (honeypot && honeypot.value.trim()) return;
 
-    var endpoint = FORM_ENDPOINT.trim();
-    if (!endpoint) {
-      console.warn('InfyCortex: contact form endpoint is not configured yet — falling back to a pre-filled email. Set FORM_ENDPOINT in js/script.js.');
+    var backend = window.ICX_SUPABASE;
+    if (!backend) {
       openMailto();
       setStatus('Your email app is opening with the enquiry filled in. If nothing happens, email infycortex@gmail.com or message us on WhatsApp at +91 90214 96257.', 'pending');
       return;
@@ -395,16 +393,339 @@
     setSending(true);
     setStatus('Sending your enquiry…', 'pending');
 
-    fetch(endpoint, {
+    fetch(backend.url + '/rest/v1/site_enquiries', {
       method: 'POST',
-      body: new FormData(form),
-      headers: { 'Accept': 'application/json' }
+      headers: {
+        'apikey': backend.key,
+        'Authorization': 'Bearer ' + backend.key,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({
+        full_name: form.querySelector('#name').value.trim(),
+        email: form.querySelector('#email').value.trim(),
+        phone: form.querySelector('#phone').value.trim(),
+        service: form.querySelector('#service').value,
+        message: form.querySelector('#message').value.trim()
+      })
     }).then(function (response) {
       if (!response.ok) throw new Error('HTTP ' + response.status);
       form.reset();
       setStatus('Thank you. We have received your enquiry and will reply within 24 hours.', 'success');
     }).catch(function () {
       setStatus('Sorry — your enquiry could not be sent. Please email infycortex@gmail.com or message us on WhatsApp at +91 90214 96257.', 'error');
+    }).then(function () {
+      setSending(false);
+    });
+  });
+})();
+
+/* ---------- Internship application form ---------- */
+(function () {
+  'use strict';
+
+  // Defaults; the live values are loaded from site_settings (admin panel).
+  var PAYMENT_LINK = '';
+  var FEE_LABEL = '₹199';
+  var FEE_AMOUNT = 199;
+  var WHATSAPP_NUMBER = '919021496257';
+  var INTERNSHIP_OPEN = true;
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-intern-fee]'), function (el) {
+    el.textContent = FEE_LABEL;
+  });
+
+  var form = document.getElementById('internForm');
+  if (!form) return;
+
+  function field(id) { return document.getElementById(id); }
+  function trimValue(id) {
+    var el = field(id);
+    return el ? el.value.trim() : '';
+  }
+
+  var statusBox = form.querySelector('.form-status');
+  var payWrap = form.querySelector('#internPayWrap');
+  var payBtn = form.querySelector('#internPayBtn');
+  var payNote = form.querySelector('#internPayNote');
+  var appIdWrap = form.querySelector('#internAppId');
+  var appIdValue = form.querySelector('#internAppIdValue');
+  var submitBtn = form.querySelector('#internSubmit');
+  var submitLabel = submitBtn ? submitBtn.querySelector('.btn-label') : null;
+
+  (function fillStartMonths() {
+    var select = field('startMonth');
+    if (!select) return;
+    var now = new Date();
+    for (var i = 0; i < 6; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+      var label = d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+      var opt = document.createElement('option');
+      opt.value = label;
+      opt.textContent = label;
+      select.appendChild(opt);
+    }
+  })();
+
+  function setError(input, message) {
+    var errorEl = form.querySelector('[data-error-for="' + input.id + '"]');
+    if (message) {
+      input.classList.add('error');
+      input.setAttribute('aria-invalid', 'true');
+      if (errorEl) errorEl.textContent = message;
+      return false;
+    }
+    input.classList.remove('error');
+    input.removeAttribute('aria-invalid');
+    if (errorEl) errorEl.textContent = '';
+    return true;
+  }
+
+  function validate() {
+    var ok = true;
+    var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    ok = setError(field('fullName'), trimValue('fullName').length >= 2 ? '' : 'Please enter your full name.') && ok;
+    ok = setError(field('internEmail'), emailRe.test(trimValue('internEmail')) ? '' : 'Please enter a valid email address.') && ok;
+
+    var digits = trimValue('internPhone').replace(/\D/g, '');
+    ok = setError(field('internPhone'), digits.length >= 10 && digits.length <= 15 ? '' : 'Please enter a valid WhatsApp number.') && ok;
+
+    ok = setError(field('city'), trimValue('city').length >= 2 ? '' : 'Please enter your city.') && ok;
+    ok = setError(field('college'), trimValue('college').length >= 2 ? '' : 'Please enter your college or institute.') && ok;
+    ok = setError(field('course'), trimValue('course').length >= 2 ? '' : 'Please enter your course and year.') && ok;
+    ok = setError(field('domain'), trimValue('domain') ? '' : 'Please select a domain.') && ok;
+    ok = setError(field('startMonth'), trimValue('startMonth') ? '' : 'Please select a start month.') && ok;
+    ok = setError(field('commitment'), trimValue('commitment') ? '' : 'Please select your daily commitment.') && ok;
+    ok = setError(field('skills'), trimValue('skills').length >= 2 ? '' : 'Please list your skills, or write "none yet".') && ok;
+    ok = setError(field('why'), trimValue('why').length >= 20 ? '' : 'Please write at least a couple of sentences (20+ characters).') && ok;
+
+    var link = trimValue('portfolio');
+    ok = setError(field('portfolio'), !link || /^https?:\/\/[^\s]+\.[^\s]+$/i.test(link) ? '' : 'Enter a full link starting with https://') && ok;
+
+    var declare = field('declare');
+    ok = setError(declare, declare.checked ? '' : 'Please confirm the declaration to continue.') && ok;
+
+    return ok;
+  }
+
+  var attempted = false;
+  function onFieldEdit(event) {
+    if (attempted || event.target.classList.contains('error')) validate();
+  }
+  form.addEventListener('input', onFieldEdit);
+  form.addEventListener('change', onFieldEdit);
+
+  function setStatus(message, type) {
+    if (!statusBox) return;
+    statusBox.textContent = message;
+    statusBox.className = 'form-status ' + type;
+    statusBox.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  }
+
+  function collectPayload() {
+    var honeypot = form.querySelector('[name="_gotcha"]');
+    return {
+      name: trimValue('fullName'),
+      email: trimValue('internEmail'),
+      phone: trimValue('internPhone'),
+      city: trimValue('city'),
+      college: trimValue('college'),
+      course: trimValue('course'),
+      domain: trimValue('domain'),
+      start: trimValue('startMonth'),
+      commitment: trimValue('commitment'),
+      skills: trimValue('skills'),
+      why: trimValue('why'),
+      portfolio: trimValue('portfolio'),
+      declare: field('declare').checked,
+      _gotcha: honeypot ? honeypot.value : ''
+    };
+  }
+
+  function buildMessage(applicationId) {
+    var lines = ['Internship Application — InfyCortex Solution', ''];
+    if (applicationId) lines.push('Application No: ' + applicationId);
+    lines.push(
+      'Name: ' + trimValue('fullName'),
+      'Email: ' + trimValue('internEmail'),
+      'WhatsApp: ' + trimValue('internPhone'),
+      'City: ' + trimValue('city'),
+      'College / Institute: ' + trimValue('college'),
+      'Course & Year: ' + trimValue('course'),
+      'Domain: ' + trimValue('domain'),
+      'Preferred Start: ' + trimValue('startMonth'),
+      'Daily Commitment: ' + trimValue('commitment'),
+      'Skills / Tools: ' + trimValue('skills'),
+      'Portfolio / GitHub / LinkedIn: ' + (trimValue('portfolio') || 'Not provided'),
+      'Fee: ' + FEE_LABEL + ' (payment link after confirmation)',
+      '',
+      'Why this domain:',
+      trimValue('why'),
+      '',
+      'Sent from the InfyCortex Solution website'
+    );
+    return lines.join('\n');
+  }
+
+  function openWhatsApp(url) {
+    var opened = window.open(url, '_blank', 'noopener');
+    if (!opened) window.location.href = url;
+  }
+
+  function whatsAppUrl(message) {
+    return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message);
+  }
+
+  function setSending(sending) {
+    if (!submitBtn) return;
+    submitBtn.disabled = sending;
+    submitBtn.setAttribute('aria-busy', String(sending));
+    if (submitLabel) submitLabel.textContent = sending ? 'Submitting…' : 'Send Application on WhatsApp';
+  }
+
+  function showApplicationId(id) {
+    if (!appIdWrap || !appIdValue) return;
+    appIdValue.textContent = id;
+    appIdWrap.hidden = false;
+  }
+
+  function showPaymentStep(payment) {
+    if (!payWrap) return;
+    payment = payment || { configured: !!PAYMENT_LINK, link: PAYMENT_LINK };
+    payWrap.hidden = false;
+    if (payment.configured && (payment.link || PAYMENT_LINK)) {
+      payBtn.href = payment.link || PAYMENT_LINK;
+      payBtn.hidden = false;
+      payNote.textContent = 'Complete the secure online payment to confirm your seat. Use only this link.';
+    } else {
+      payBtn.hidden = true;
+      payNote.textContent = 'Payment link will be shared on WhatsApp after we confirm your application.';
+    }
+  }
+
+  function applyFee(amount) {
+    var value = parseInt(amount, 10);
+    FEE_AMOUNT = isNaN(value) || value < 0 ? 199 : value;
+    FEE_LABEL = '₹' + FEE_AMOUNT;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-intern-fee]'), function (el) {
+      el.textContent = FEE_LABEL;
+    });
+  }
+
+  function randomAppId() {
+    var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var out = [];
+    if (window.crypto && window.crypto.getRandomValues) {
+      var buf = new Uint8Array(6);
+      window.crypto.getRandomValues(buf);
+      for (var i = 0; i < 6; i++) out.push(alphabet[buf[i] % alphabet.length]);
+    } else {
+      for (var j = 0; j < 6; j++) out.push(alphabet[Math.floor(Math.random() * alphabet.length)]);
+    }
+    return 'ICX-' + out.join('');
+  }
+
+  function toRow(payload, applicationId) {
+    return {
+      public_id: applicationId,
+      full_name: payload.name,
+      email: payload.email,
+      phone: payload.phone,
+      city: payload.city,
+      college: payload.college,
+      course: payload.course,
+      domain: payload.domain,
+      start_month: payload.start,
+      commitment: payload.commitment,
+      skills: payload.skills,
+      why_text: payload.why,
+      portfolio: payload.portfolio || null,
+      fee_amount: FEE_AMOUNT
+    };
+  }
+
+  function loadSettings() {
+    var backend = window.ICX_SUPABASE;
+    if (!backend) return;
+    fetch(backend.url + '/rest/v1/site_settings?id=eq.1&select=fee_amount,payment_link,whatsapp,internship_open,notice', {
+      headers: { 'apikey': backend.key, 'Authorization': 'Bearer ' + backend.key }
+    }).then(function (response) {
+      return response.ok ? response.json() : null;
+    }).then(function (rows) {
+      var s = Array.isArray(rows) ? rows[0] : null;
+      if (!s) return;
+      if (s.fee_amount != null) applyFee(s.fee_amount);
+      PAYMENT_LINK = String(s.payment_link || '').trim();
+      var wa = String(s.whatsapp || '').replace(/\D/g, '');
+      if (wa) WHATSAPP_NUMBER = wa;
+      INTERNSHIP_OPEN = s.internship_open !== false;
+      if (!INTERNSHIP_OPEN) {
+        if (submitBtn) submitBtn.disabled = true;
+        setStatus(s.notice ? String(s.notice) : 'Applications are closed right now. Message us on WhatsApp for the next batch.', 'pending');
+      } else if (s.notice) {
+        setStatus(String(s.notice), 'pending');
+      }
+    }).catch(function () {
+      // Offline or backend not set up yet: keep the defaults.
+    });
+  }
+
+  loadSettings();
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    attempted = true;
+
+    if (!INTERNSHIP_OPEN) {
+      setStatus('Applications are closed right now. Message us on WhatsApp for the next batch.', 'pending');
+      return;
+    }
+
+    if (!validate()) {
+      var invalidField = form.querySelector('.error');
+      if (invalidField) invalidField.focus();
+      return;
+    }
+
+    var payload = collectPayload();
+    if (payload._gotcha) return;
+
+    var backend = window.ICX_SUPABASE;
+    if (!backend) {
+      openWhatsApp(whatsAppUrl(buildMessage('')));
+      showPaymentStep(null);
+      setStatus('The application could not be stored online right now, so WhatsApp is opening with everything filled in. Press Send there and we will take it from there.', 'pending');
+      return;
+    }
+
+    var applicationId = randomAppId();
+    setSending(true);
+    setStatus('Submitting your application…', 'pending');
+
+    fetch(backend.url + '/rest/v1/site_applications', {
+      method: 'POST',
+      headers: {
+        'apikey': backend.key,
+        'Authorization': 'Bearer ' + backend.key,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(toRow(payload, applicationId))
+    }).then(function (response) {
+      if (response.ok) {
+        showApplicationId(applicationId);
+        showPaymentStep(null);
+        openWhatsApp(whatsAppUrl(buildMessage(applicationId)));
+        setStatus('Application ' + applicationId + ' is saved. WhatsApp is opening with your details — press Send there. We will reply within 24 hours.', 'success');
+        return;
+      }
+      throw new Error('server-' + response.status);
+    }).catch(function () {
+      // Backend unreachable or failing: never lose the application.
+      openWhatsApp(whatsAppUrl(buildMessage('')));
+      showPaymentStep(null);
+      setStatus('The application could not be stored online right now, so WhatsApp is opening with everything filled in. Press Send there and we will take it from there.', 'pending');
     }).then(function () {
       setSending(false);
     });

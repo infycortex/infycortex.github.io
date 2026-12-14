@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0B1F3A">
+  <title>Website Admin — InfyCortex</title>
+  <link rel="icon" href="./assets/logo/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0B1F3A;
+      --navy-2: #123256;
+      --blue: #2563EB;
+      --cyan: #00B8D9;
+      --bg: #F4F6FB;
+      --white: #fff;
+      --text: #1F2937;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --ok: #047857;
+      --ok-bg: #ECFDF5;
+      --warn: #B45309;
+      --warn-bg: #FFFBEB;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(11, 31, 58, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    a { color: var(--blue); }
+    button { font-family: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 0;
+    }
+    .topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { font-weight: 700; letter-spacing: 0.3px; }
+    .brand span { color: var(--cyan); }
+    .brand small { display: block; font-weight: 500; font-size: 0.72rem; color: #A9BAD3; letter-spacing: 1.4px; text-transform: uppercase; }
+    .topbar button {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .topbar button:hover { background: rgba(255, 255, 255, 0.1); }
+
+    .wrap { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+
+    .login-card {
+      max-width: 400px;
+      margin: 12vh auto 40px;
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 28px;
+    }
+    .login-card h1 { font-size: 1.25rem; margin: 0 0 6px; color: var(--navy); }
+    .login-card p { margin: 0 0 20px; color: var(--muted); font-size: 0.9rem; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+    input[type="password"], input[type="text"], input[type="email"], input[type="url"], input[type="number"], input[type="search"], select, textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      background: #fff;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .login-card .field { margin-bottom: 14px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--blue);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+    .btn:hover { background: #1D4ED8; }
+    .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+    .btn-secondary:hover { background: #F1F5F9; }
+
+    main { padding: 30px 0 60px; }
+    h1.page-title { color: var(--navy); font-size: 1.35rem; margin: 0 0 4px; }
+    .page-sub { color: var(--muted); margin: 0 0 22px; font-size: 0.9rem; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tabs button {
+      background: var(--white);
+      color: var(--navy);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .tabs button.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+    .stat {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+    }
+    .stat b { display: block; font-size: 1.6rem; color: var(--navy); line-height: 1.2; }
+    .stat span { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: end;
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .toolbar .field { flex: 0 1 170px; }
+    .toolbar .field.grow { flex: 1 1 220px; }
+    .toolbar .actions { display: flex; gap: 8px; }
+
+    .table-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    thead th {
+      text-align: left;
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #F8FAFC;
+      white-space: nowrap;
+    }
+    tbody td { padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr.main { cursor: pointer; }
+    tr.main:hover td { background: #F8FAFC; }
+    tr.main .sub { display: block; font-size: 0.78rem; color: var(--muted); }
+    .mono { font-variant-numeric: tabular-nums; font-size: 0.82rem; color: var(--navy); white-space: nowrap; }
+    .chev { text-align: center; color: var(--muted); font-weight: 700; width: 34px; }
+    tr.open .chev { color: var(--blue); }
+    .msg-cell { max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: capitalize;
+      white-space: nowrap;
+    }
+    .b-paid, .b-completed, .b-replied { background: var(--ok-bg); color: var(--ok); }
+    .b-unpaid, .b-new { background: var(--warn-bg); color: var(--warn); }
+    .b-refunded, .b-rejected { background: var(--danger-bg); color: var(--danger); }
+    .b-shortlisted, .b-active { background: #EFF6FF; color: #1D4ED8; }
+    .b-closed { background: #F1F5F9; color: #475569; }
+
+    tr.detail > td { background: #FAFBFD; padding: 20px 16px; }
+    tr.detail[hidden] { display: none; }
+    .detail-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; }
+    .info p { margin: 0 0 10px; font-size: 0.88rem; }
+    .info p > span { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
+    .info .why { white-space: pre-wrap; }
+    .controls { display: grid; gap: 12px; }
+    .controls .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-wa { background: #25D366; color: #064E3B; text-decoration: none; }
+    .btn-wa:hover { background: #1FBE5B; }
+
+    .settings-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      max-width: 640px;
+    }
+    .settings-card .field { margin-bottom: 16px; }
+    .settings-card .hint { margin: 4px 0 0; font-size: 0.8rem; color: var(--muted); }
+    .check-row { display: flex; align-items: center; gap: 10px; }
+    .check-row input[type="checkbox"] { width: 20px; height: 20px; }
+    .check-row label { margin: 0; }
+
+    .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; color: var(--muted); font-size: 0.85rem; }
+    .pager .actions { display: flex; gap: 8px; }
+    .empty { padding: 42px 20px; text-align: center; color: var(--muted); }
+
+    .status-line { margin-top: 16px; padding: 12px 16px; border-radius: 10px; font-size: 0.88rem; display: none; }
+    .status-line.show { display: block; }
+    .status-line.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #A7F3D0; }
+    .status-line.error { background: var(--danger-bg); color: var(--danger); border: 1px solid #FECACA; }
+
+    [hidden] { display: none !important; }
+
+    @media (max-width: 820px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .detail-grid { grid-template-columns: 1fr; }
+      .toolbar .field { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand">Infy<span>Cortex</span><small>Website Admin</small></div>
+      <button type="button" id="logoutBtn" hidden>Log out</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="loginView" hidden>
+      <form class="login-card" id="loginForm" novalidate>
+        <h1>Admin Login</h1>
+        <p>Sign in with your Supabase admin account (the same email and password as the InfyCortex BizApp).</p>
+        <div class="field">
+          <label for="adminEmail">Email</label>
+          <input type="email" id="adminEmail" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="adminPassword">Password</label>
+          <input type="password" id="adminPassword" name="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn" id="loginBtn" style="width: 100%;">Log in</button>
+        <p class="status-line" id="loginStatus" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="dashView" hidden>
+      <h1 class="page-title">Website Admin</h1>
+      <p class="page-sub">Internship applications and enquiries submitted on the website, saved straight to Supabase.</p>
+
+      <div class="tabs" role="tablist">
+        <button type="button" data-tab="apps" class="active" role="tab">Internship Applications</button>
+        <button type="button" data-tab="enquiries" role="tab">Enquiries</button>
+        <button type="button" data-tab="settings" role="tab">Settings</button>
+      </div>
+
+      <!-- Applications -->
+      <div id="panelApps">
+        <div class="stats">
+          <div class="stat"><span>Total</span><b id="statTotal">0</b></div>
+          <div class="stat"><span>New</span><b id="statNew">0</b></div>
+          <div class="stat"><span>Payment pending</span><b id="statUnpaid">0</b></div>
+          <div class="stat"><span>Paid</span><b id="statPaid">0</b></div>
+        </div>
+
+        <div class="toolbar">
+          <div class="field">
+            <label for="appFilterStatus">Status</label>
+            <select id="appFilterStatus">
+              <option value="">All statuses</option>
+              <option value="new">New</option>
+              <option value="shortlisted">Shortlisted</option>
+              <option value="active">Active</option>
+              <option value="completed">Completed</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="appFilterPayment">Payment</label>
+            <select id="appFilterPayment">
+              <option value="">All payments</option>
+              <option value="unpaid">Unpaid</option>
+              <option value="paid">Paid</option>
+              <option value="refunded">Refunded</option>
+            </select>
+          </div>
+          <div class="field grow">
+            <label for="appFilterSearch">Search</label>
+            <input type="search" id="appFilterSearch" placeholder="Application no, name, email or phone">
+          </div>
+          <div class="actions">
+            <button type="button" class="btn" id="appApplyFilters">Search</button>
+            <button type="button" class="btn btn-secondary" id="appExport">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Application</th>
+                  <th>Student</th>
+                  <th>Domain</th>
+                  <th>Start</th>
+                  <th>Applied</th>
+                  <th>Payment</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="appRows"></tbody>
+            </table>
+          </div>
+          <p class="empty" id="appEmpty" hidden>No applications match these filters.</p>
+          <div class="pager">
+            <span id="appPageInfo"></span>
+            <div class="actions">
+              <button type="button" class="btn btn-secondary" id="appPrev" disabled>Previous</button>
+              <button type="button" class="btn btn-secondary" id="appNext" disabled>Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Enquiries -->
+      <div id="panelEnquiries" hidden>
+        <div class="toolbar">
+          <div class="field">
+            <label for="enqFilterStatus">Status</label>
+            <select id="enqFilterStatus">
+              <option value="">All statuses</option>
+              <option value="new">New</option>
+              <option value="replied">Replied</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+          <div class="field grow">
+            <label for="enqFilterSearch">Search</label>
+            <input type="search" id="enqFilterSearch" placeholder="Name, email, phone, service or message">
+          </div>
+          <div class="actions">
+            <button type="button" class="btn" id="enqApplyFilters">Search</button>
+            <button type="button" class="btn btn-secondary" id="enqExport">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Received</th>
+                  <th>Person</th>
+                  <th>Service</th>
+                  <th>Message</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="enqRows"></tbody>
+            </table>
+          </div>
+          <p class="empty" id="enqEmpty" hidden>No enquiries match these filters.</p>
+          <div class="pager">
+            <span id="enqPageInfo"></span>
+            <div class="actions">
+              <button type="button" class="btn btn-secondary" id="enqPrev" disabled>Previous</button>
+              <button type="button" class="btn btn-secondary" id="enqNext" disabled>Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div id="panelSettings" hidden>
+        <form class="settings-card" id="settingsForm" novalidate>
+          <div class="field">
+            <label for="setFee">Internship fee (₹)</label>
+            <input type="number" id="setFee" min="0" max="100000" step="1" required>
+            <p class="hint">Shown on the website and saved with every new application.</p>
+          </div>
+          <div class="field">
+            <label for="setPaymentLink">Payment link (UPI / Razorpay)</label>
+            <input type="url" id="setPaymentLink" placeholder="https://… (leave empty to share on WhatsApp)">
+            <p class="hint">Shown to students right after they apply. Leave empty to say the link arrives on WhatsApp.</p>
+          </div>
+          <div class="field">
+            <label for="setWhatsapp">WhatsApp number (with country code, digits only)</label>
+            <input type="text" id="setWhatsapp" inputmode="numeric" placeholder="919021496257">
+          </div>
+          <div class="field check-row">
+            <input type="checkbox" id="setOpen">
+            <label for="setOpen">Accept new internship applications</label>
+          </div>
+          <div class="field">
+            <label for="setNotice">Notice shown above the application form (optional)</label>
+            <textarea id="setNotice" maxlength="500" placeholder="e.g. Next batch starts 1 January 2027."></textarea>
+          </div>
+          <button type="submit" class="btn" id="settingsSave">Save settings</button>
+          <p class="status-line" id="settingsStatus" role="status"></p>
+        </form>
+      </div>
+
+      <p class="status-line" id="statusLine" role="status"></p>
+    </section>
+  </main>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/vendor/supabase.umd.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var cfg = window.ICX_SUPABASE;
+    if (!cfg || !window.supabase) return;
+    var sb = window.supabase.createClient(cfg.url, cfg.key);
+
+    var statusNames = ['new', 'shortlisted', 'active', 'completed', 'rejected'];
+    var paymentNames = ['unpaid', 'paid', 'refunded'];
+    var enqStatusNames = ['new', 'replied', 'closed'];
+
+    var state = {
+      tab: 'apps',
+      apps: { page: 1, limit: 50, total: 0, status: '', payment: '', q: '' },
+      enq: { page: 1, limit: 50, total: 0, status: '', q: '' },
+      settings: null,
+      loaded: { apps: false, enq: false, settings: false }
+    };
+
+    function $(sel) { return document.querySelector(sel); }
+
+    function esc(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+      });
+    }
+
+    function showStatus(message, type) {
+      var el = $('#statusLine');
+      el.textContent = message;
+      el.className = 'status-line show ' + (type || 'ok');
+    }
+
+    function clearStatus() {
+      var el = $('#statusLine');
+      el.className = 'status-line';
+    }
+
+    function showLogin(message) {
+      $('#dashView').hidden = true;
+      $('#loginView').hidden = false;
+      $('#logoutBtn').hidden = true;
+      var el = $('#loginStatus');
+      if (message) {
+        el.textContent = message;
+        el.className = 'status-line show error';
+      } else {
+        el.className = 'status-line';
+      }
+      $('#adminEmail').focus();
+    }
+
+    function showDash() {
+      $('#loginView').hidden = true;
+      $('#dashView').hidden = false;
+      $('#logoutBtn').hidden = false;
+      setTab(state.tab);
+    }
+
+    function authErrorText(error) {
+      var msg = String((error && error.message) || error || '').toLowerCase();
+      if (msg.indexOf('invalid login') !== -1 || msg.indexOf('invalid credentials') !== -1) {
+        return 'Wrong email or password.';
+      }
+      if (msg.indexOf('failed to fetch') !== -1 || msg.indexOf('network') !== -1) {
+        return 'No internet connection.';
+      }
+      return (error && error.message) || 'Could not sign in.';
+    }
+
+    function handleError(error) {
+      var msg = String((error && error.message) || error || '');
+      if (/jwt|token|refresh|not authenticated/i.test(msg)) {
+        showLogin('Your session expired. Please log in again.');
+        return;
+      }
+      showStatus(msg || 'Something went wrong.', 'error');
+    }
+
+    /* ---------- Tabs ---------- */
+    function setTab(tab) {
+      state.tab = tab;
+      Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (btn) {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      $('#panelApps').hidden = tab !== 'apps';
+      $('#panelEnquiries').hidden = tab !== 'enquiries';
+      $('#panelSettings').hidden = tab !== 'settings';
+      clearStatus();
+
+      if (tab === 'apps') loadApps();
+      else if (tab === 'enquiries') loadEnquiries();
+      else if (tab === 'settings') loadSettings();
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (btn) {
+      btn.addEventListener('click', function () { setTab(btn.dataset.tab); });
+    });
+
+    /* ---------- Shared helpers ---------- */
+    function badge(value) {
+      return '<span class="badge b-' + esc(value) + '">' + esc(value) + '</span>';
+    }
+
+    function safeUrl(value) {
+      var url = String(value || '').trim();
+      return /^https?:\/\//i.test(url) ? url : '';
+    }
+
+    function waPhone(phone) {
+      var digits = String(phone || '').replace(/\D/g, '');
+      if (digits.length === 12 && digits.indexOf('91') === 0) digits = digits.slice(2);
+      return digits.length === 10 ? '91' + digits : digits;
+    }
+
+    function cleanSearch(term) {
+      return String(term || '').replace(/[,()"']/g, ' ').trim();
+    }
+
+    function formatDate(value) {
+      if (!value) return '';
+      var d = new Date(value);
+      return isNaN(d.getTime()) ? String(value).slice(0, 10) : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function csvCell(value) {
+      var s = value == null ? '' : String(value);
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+
+    function downloadCsv(filename, headers, rows) {
+      var lines = [headers.map(csvCell).join(',')];
+      rows.forEach(function (row) { lines.push(row.map(csvCell).join(',')); });
+      var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    }
+
+    function todayStamp() {
+      var d = new Date();
+      var p = function (n) { return String(n).padStart(2, '0'); };
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    }
+
+    /* ---------- Applications ---------- */
+    function appQuery(select, opts) {
+      opts = opts || {};
+      var q = sb.from('site_applications').select(select, opts.count ? { count: 'exact' } : undefined);
+      if (state.apps.status) q = q.eq('status', state.apps.status);
+      if (state.apps.payment) q = q.eq('payment_status', state.apps.payment);
+      var term = cleanSearch(state.apps.q);
+      if (term) {
+        q = q.or('public_id.ilike.%' + term + '%,full_name.ilike.%' + term + '%,email.ilike.%' + term + '%,phone.ilike.%' + term + '%');
+      }
+      return q;
+    }
+
+    function buildAppRow(row) {
+      var main = document.createElement('tr');
+      main.className = 'main';
+      main.innerHTML =
+        '<td class="mono">' + esc(row.public_id) + '</td>' +
+        '<td><strong>' + esc(row.full_name) + '</strong><span class="sub">' + esc(row.email) + ' · ' + esc(row.phone) + '</span></td>' +
+        '<td>' + esc(row.domain) + '</td>' +
+        '<td>' + esc(row.start_month) + '</td>' +
+        '<td>' + esc(formatDate(row.created_at)) + '</td>' +
+        '<td>' + badge(row.payment_status) + '</td>' +
+        '<td>' + badge(row.status) + '</td>' +
+        '<td class="chev" aria-hidden="true">+</td>';
+
+      var detail = document.createElement('tr');
+      detail.className = 'detail';
+      detail.hidden = true;
+
+      var statusOptions = statusNames.map(function (name) {
+        return '<option value="' + name + '"' + (row.status === name ? ' selected' : '') + '>' + name + '</option>';
+      }).join('');
+      var paymentOptions = paymentNames.map(function (name) {
+        return '<option value="' + name + '"' + (row.payment_status === name ? ' selected' : '') + '>' + name + '</option>';
+      }).join('');
+
+      var portfolioUrl = safeUrl(row.portfolio);
+      var portfolio = portfolioUrl
+        ? '<a href="' + esc(portfolioUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(portfolioUrl) + '</a>'
+        : esc(row.portfolio || '—');
+
+      detail.innerHTML =
+        '<td colspan="8"><div class="detail-grid">' +
+          '<div class="info">' +
+            '<p><span>City</span>' + esc(row.city) + '</p>' +
+            '<p><span>College</span>' + esc(row.college) + '</p>' +
+            '<p><span>Course &amp; Year</span>' + esc(row.course) + '</p>' +
+            '<p><span>Commitment</span>' + esc(row.commitment) + '</p>' +
+            '<p><span>Skills</span>' + esc(row.skills) + '</p>' +
+            '<p><span>Portfolio</span>' + portfolio + '</p>' +
+            '<p><span>Fee</span>₹' + esc(row.fee_amount) + '</p>' +
+            '<p class="why"><span>Why this domain</span>' + esc(row.why_text) + '</p>' +
+          '</div>' +
+          '<div class="controls">' +
+            '<div><label>Status</label><select data-f="status">' + statusOptions + '</select></div>' +
+            '<div><label>Payment</label><select data-f="payment_status">' + paymentOptions + '</select></div>' +
+            '<div><label>Payment reference / UTR</label><input type="text" maxlength="120" data-f="payment_ref" value="' + esc(row.payment_ref || '') + '"></div>' +
+            '<div><label>Internal notes</label><textarea maxlength="3000" data-f="notes">' + esc(row.notes || '') + '</textarea></div>' +
+            '<div class="row-actions">' +
+              '<button type="button" class="btn btn-save">Save changes</button>' +
+              '<a class="btn btn-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(waPhone(row.phone)) + '">Message on WhatsApp</a>' +
+            '</div>' +
+          '</div>' +
+        '</div></td>';
+
+      main.addEventListener('click', function (event) {
+        if (event.target.closest('a, button, select, input, textarea')) return;
+        detail.hidden = !detail.hidden;
+        main.classList.toggle('open', !detail.hidden);
+        main.querySelector('.chev').textContent = detail.hidden ? '+' : '−';
+      });
+
+      detail.querySelector('.btn-save').addEventListener('click', async function () {
+        var btn = detail.querySelector('.btn-save');
+        btn.disabled = true;
+        try {
+          var res = await sb.from('site_applications').update({
+            status: detail.querySelector('[data-f="status"]').value,
+            payment_status: detail.querySelector('[data-f="payment_status"]').value,
+            payment_ref: detail.querySelector('[data-f="payment_ref"]').value.trim() || null,
+            notes: detail.querySelector('[data-f="notes"]').value.trim() || null
+          }).eq('id', row.id);
+          if (res.error) throw res.error;
+          showStatus('Saved ' + row.public_id + '.', 'ok');
+          await loadApps();
+        } catch (error) {
+          handleError(error);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      return { main: main, detail: detail };
+    }
+
+    async function loadAppStats() {
+      var results = await Promise.all([
+        sb.from('site_applications').select('*', { count: 'exact', head: true }),
+        sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('status', 'new'),
+        sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('payment_status', 'unpaid'),
+        sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('payment_status', 'paid')
+      ]);
+      var counts = results.map(function (r) { return r.count || 0; });
+      $('#statTotal').textContent = counts[0];
+      $('#statNew').textContent = counts[1];
+      $('#statUnpaid').textContent = counts[2];
+      $('#statPaid').textContent = counts[3];
+    }
+
+    async function loadApps() {
+      try {
+        var from = (state.apps.page - 1) * state.apps.limit;
+        var res = await appQuery('*', { count: true })
+          .order('created_at', { ascending: false })
+          .range(from, from + state.apps.limit - 1);
+        if (res.error) throw res.error;
+
+        state.apps.total = res.count || 0;
+        var tbody = $('#appRows');
+        tbody.innerHTML = '';
+        (res.data || []).forEach(function (row) {
+          var parts = buildAppRow(row);
+          tbody.appendChild(parts.main);
+          tbody.appendChild(parts.detail);
+        });
+
+        $('#appEmpty').hidden = (res.data || []).length > 0;
+        var total = state.apps.total;
+        var to = Math.min(from + state.apps.limit, total);
+        $('#appPageInfo').textContent = 'Showing ' + (total ? from + 1 : 0) + '–' + to + ' of ' + total;
+        $('#appPrev').disabled = state.apps.page <= 1;
+        $('#appNext').disabled = from + state.apps.limit >= total;
+
+        loadAppStats().catch(function () {});
+      } catch (error) {
+        handleError(error);
+      }
+    }
+
+    async function exportApps() {
+      try {
+        var res = await appQuery('public_id,full_name,email,phone,city,college,course,domain,start_month,commitment,skills,why_text,portfolio,fee_amount,payment_status,payment_ref,status,notes,created_at')
+          .order('created_at', { ascending: false })
+          .limit(5000);
+        if (res.error) throw res.error;
+        var headers = ['Application No', 'Full Name', 'Email', 'Phone', 'City', 'College', 'Course', 'Domain', 'Start Month', 'Commitment', 'Skills', 'Why', 'Portfolio', 'Fee', 'Payment', 'Payment Ref', 'Status', 'Notes', 'Applied On'];
+        var rows = (res.data || []).map(function (r) {
+          return [r.public_id, r.full_name, r.email, r.phone, r.city, r.college, r.course, r.domain, r.start_month, r.commitment, r.skills, r.why_text, r.portfolio || '', r.fee_amount, r.payment_status, r.payment_ref || '', r.status, r.notes || '', r.created_at];
+        });
+        downloadCsv('infycortex-internship-applications-' + todayStamp() + '.csv', headers, rows);
+        showStatus('Exported ' + rows.length + ' application(s).', 'ok');
+      } catch (error) {
+        handleError(error);
+      }
+    }
+
+    function wireAppFilters() {
+      var apply = function () {
+        state.apps.status = $('#appFilterStatus').value;
+        state.apps.payment = $('#appFilterPayment').value;
+        state.apps.q = $('#appFilterSearch').value.trim();
+        state.apps.page = 1;
+        loadApps();
+      };
+      $('#appApplyFilters').addEventListener('click', apply);
+      $('#appFilterStatus').addEventListener('change', apply);
+      $('#appFilterPayment').addEventListener('change', apply);
+      $('#appFilterSearch').addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') { event.preventDefault(); apply(); }
+      });
+      $('#appPrev').addEventListener('click', function () {
+        if (state.apps.page > 1) { state.apps.page--; loadApps(); }
+      });
+      $('#appNext').addEventListener('click', function () {
+        if (state.apps.page * state.apps.limit < state.apps.total) { state.apps.page++; loadApps(); }
+      });
+      $('#appExport').addEventListener('click', exportApps);
+    }
+
+    /* ---------- Enquiries ---------- */
+    function enqQuery(select, opts) {
+      opts = opts || {};
+      var q = sb.from('site_enquiries').select(select, opts.count ? { count: 'exact' } : undefined);
+      if (state.enq.status) q = q.eq('status', state.enq.status);
+      var term = cleanSearch(state.enq.q);
+      if (term) {
+        q = q.or('full_name.ilike.%' + term + '%,email.ilike.%' + term + '%,phone.ilike.%' + term + '%,service.ilike.%' + term + '%,message.ilike.%' + term + '%');
+      }
+      return q;
+    }
+
+    function buildEnqRow(row) {
+      var main = document.createElement('tr');
+      main.className = 'main';
+      main.innerHTML =
+        '<td>' + esc(formatDate(row.created_at)) + '</td>' +
+        '<td><strong>' + esc(row.full_name) + '</strong><span class="sub">' + esc(row.email) + ' · ' + esc(row.phone) + '</span></td>' +
+        '<td>' + esc(row.service) + '</td>' +
+        '<td class="msg-cell">' + esc(row.message) + '</td>' +
+        '<td>' + badge(row.status) + '</td>' +
+        '<td class="chev" aria-hidden="true">+</td>';
+
+      var detail = document.createElement('tr');
+      detail.className = 'detail';
+      detail.hidden = true;
+
+      var statusOptions = enqStatusNames.map(function (name) {
+        return '<option value="' + name + '"' + (row.status === name ? ' selected' : '') + '>' + name + '</option>';
+      }).join('');
+
+      detail.innerHTML =
+        '<td colspan="6"><div class="detail-grid">' +
+          '<div class="info">' +
+            '<p class="why"><span>Message</span>' + esc(row.message) + '</p>' +
+            '<p><span>Received</span>' + esc(new Date(row.created_at).toLocaleString('en-IN')) + '</p>' +
+          '</div>' +
+          '<div class="controls">' +
+            '<div><label>Status</label><select data-f="status">' + statusOptions + '</select></div>' +
+            '<div><label>Internal notes</label><textarea maxlength="3000" data-f="notes">' + esc(row.notes || '') + '</textarea></div>' +
+            '<div class="row-actions">' +
+              '<button type="button" class="btn btn-save">Save changes</button>' +
+              '<a class="btn btn-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(waPhone(row.phone)) + '">WhatsApp</a>' +
+              '<a class="btn btn-secondary" href="mailto:' + esc(row.email) + '">Email</a>' +
+            '</div>' +
+          '</div>' +
+        '</div></td>';
+
+      main.addEventListener('click', function (event) {
+        if (event.target.closest('a, button, select, input, textarea')) return;
+        detail.hidden = !detail.hidden;
+        main.classList.toggle('open', !detail.hidden);
+        main.querySelector('.chev').textContent = detail.hidden ? '+' : '−';
+      });
+
+      detail.querySelector('.btn-save').addEventListener('click', async function () {
+        var btn = detail.querySelector('.btn-save');
+        btn.disabled = true;
+        try {
+          var res = await sb.from('site_enquiries').update({
+            status: detail.querySelector('[data-f="status"]').value,
+            notes: detail.querySelector('[data-f="notes"]').value.trim() || null
+          }).eq('id', row.id);
+          if (res.error) throw res.error;
+          showStatus('Enquiry saved.', 'ok');
+          await loadEnquiries();
+        } catch (error) {
+          handleError(error);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      return { main: main, detail: detail };
+    }
+
+    async function loadEnquiries() {
+      try {
+        var from = (state.enq.page - 1) * state.enq.limit;
+        var res = await enqQuery('*', { count: true })
+          .order('created_at', { ascending: false })
+          .range(from, from + state.enq.limit - 1);
+        if (res.error) throw res.error;
+
+        state.enq.total = res.count || 0;
+        var tbody = $('#enqRows');
+        tbody.innerHTML = '';
+        (res.data || []).forEach(function (row) {
+          var parts = buildEnqRow(row);
+          tbody.appendChild(parts.main);
+          tbody.appendChild(parts.detail);
+        });
+
+        $('#enqEmpty').hidden = (res.data || []).length > 0;
+        var total = state.enq.total;
+        var to = Math.min(from + state.enq.limit, total);
+        $('#enqPageInfo').textContent = 'Showing ' + (total ? from + 1 : 0) + '–' + to + ' of ' + total;
+        $('#enqPrev').disabled = state.enq.page <= 1;
+        $('#enqNext').disabled = from + state.enq.limit >= total;
+      } catch (error) {
+        handleError(error);
+      }
+    }
+
+    async function exportEnquiries() {
+      try {
+        var res = await enqQuery('full_name,email,phone,service,message,status,notes,created_at')
+          .order('created_at', { ascending: false })
+          .limit(5000);
+        if (res.error) throw res.error;
+        var headers = ['Name', 'Email', 'Phone', 'Service', 'Message', 'Status', 'Notes', 'Received On'];
+        var rows = (res.data || []).map(function (r) {
+          return [r.full_name, r.email, r.phone, r.service, r.message, r.status, r.notes || '', r.created_at];
+        });
+        downloadCsv('infycortex-enquiries-' + todayStamp() + '.csv', headers, rows);
+        showStatus('Exported ' + rows.length + ' enquiry(ies).', 'ok');
+      } catch (error) {
+        handleError(error);
+      }
+    }
+
+    function wireEnqFilters() {
+      var apply = function () {
+        state.enq.status = $('#enqFilterStatus').value;
+        state.enq.q = $('#enqFilterSearch').value.trim();
+        state.enq.page = 1;
+        loadEnquiries();
+      };
+      $('#enqApplyFilters').addEventListener('click', apply);
+      $('#enqFilterStatus').addEventListener('change', apply);
+      $('#enqFilterSearch').addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') { event.preventDefault(); apply(); }
+      });
+      $('#enqPrev').addEventListener('click', function () {
+        if (state.enq.page > 1) { state.enq.page--; loadEnquiries(); }
+      });
+      $('#enqNext').addEventListener('click', function () {
+        if (state.enq.page * state.enq.limit < state.enq.total) { state.enq.page++; loadEnquiries(); }
+      });
+      $('#enqExport').addEventListener('click', exportEnquiries);
+    }
+
+    /* ---------- Settings ---------- */
+    async function loadSettings() {
+      try {
+        var res = await sb.from('site_settings').select('*').eq('id', 1).maybeSingle();
+        if (res.error) throw res.error;
+        state.settings = res.data || null;
+        if (state.settings) {
+          $('#setFee').value = state.settings.fee_amount;
+          $('#setPaymentLink').value = state.settings.payment_link || '';
+          $('#setWhatsapp').value = state.settings.whatsapp || '';
+          $('#setOpen').checked = state.settings.internship_open !== false;
+          $('#setNotice').value = state.settings.notice || '';
+        }
+      } catch (error) {
+        handleError(error);
+      }
+    }
+
+    function setSettingsStatus(message, type) {
+      var el = $('#settingsStatus');
+      el.textContent = message;
+      el.className = 'status-line show ' + (type || 'ok');
+    }
+
+    $('#settingsForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var btn = $('#settingsSave');
+      var fee = parseInt($('#setFee').value, 10);
+      var link = $('#setPaymentLink').value.trim();
+      var whatsapp = $('#setWhatsapp').value.replace(/\D/g, '');
+
+      if (isNaN(fee) || fee < 0) {
+        setSettingsStatus('Enter a valid fee amount.', 'error');
+        return;
+      }
+      if (link && !/^https?:\/\/[^\s]+$/i.test(link)) {
+        setSettingsStatus('Payment link must start with https://', 'error');
+        return;
+      }
+      if (whatsapp.length < 10 || whatsapp.length > 15) {
+        setSettingsStatus('WhatsApp number must be 10–15 digits with country code.', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        var res = await sb.from('site_settings').update({
+          fee_amount: fee,
+          payment_link: link,
+          whatsapp: whatsapp,
+          internship_open: $('#setOpen').checked,
+          notice: $('#setNotice').value.trim()
+        }).eq('id', 1);
+        if (res.error) throw res.error;
+        setSettingsStatus('Settings saved. The website picks them up on the next page load.', 'ok');
+      } catch (error) {
+        setSettingsStatus((error && error.message) || 'Could not save settings.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    /* ---------- Auth ---------- */
+    $('#loginForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var btn = $('#loginBtn');
+      var status = $('#loginStatus');
+      var email = $('#adminEmail').value.trim();
+      var password = $('#adminPassword').value;
+      status.className = 'status-line';
+
+      if (!email || !password) {
+        status.textContent = 'Enter your email and password.';
+        status.className = 'status-line show error';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Logging in…';
+      try {
+        var res = await sb.auth.signInWithPassword({ email: email, password: password });
+        if (res.error) throw res.error;
+        $('#adminPassword').value = '';
+        showDash();
+      } catch (error) {
+        status.textContent = authErrorText(error);
+        status.className = 'status-line show error';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Log in';
+      }
+    });
+
+    $('#logoutBtn').addEventListener('click', async function () {
+      try { await sb.auth.signOut(); } catch (error) { /* already signed out */ }
+      state.loaded = { apps: false, enq: false, settings: false };
+      showLogin('');
+    });
+
+    wireAppFilters();
+    wireEnqFilters();
+
+    sb.auth.getSession().then(function (res) {
+      if (res && res.data && res.data.session) showDash();
+      else showLogin('');
+    }).catch(function () {
+      showLogin('Could not reach Supabase. Check your internet connection.');
+    });
+
+    sb.auth.onAuthStateChange(function (event) {
+      if (event === 'SIGNED_OUT') showLogin('');
+    });
+  })();
+  </script>
+</body>
+</html>

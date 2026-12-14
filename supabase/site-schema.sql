@@ -1,0 +1,212 @@
+-- InfyCortex Solution website backend (Supabase / Postgres)
+-- Run once in: Supabase Dashboard -> SQL Editor -> New query -> paste -> Run.
+-- Safe to re-run. Uses the same project as the InfyCortex BizApp.
+-- Public site can only INSERT applications/enquiries and READ settings.
+-- Only signed-in admin users can read or change anything else.
+
+-- 1. Tables -----------------------------------------------------------
+
+create table if not exists public.site_applications (
+  id uuid primary key default gen_random_uuid(),
+  public_id text not null unique,
+  full_name text not null check (char_length(full_name) between 2 and 120),
+  email text not null check (char_length(email) between 5 and 190),
+  phone text not null check (char_length(phone) between 10 and 20),
+  city text not null check (char_length(city) between 2 and 100),
+  college text not null check (char_length(college) between 2 and 190),
+  course text not null check (char_length(course) between 2 and 160),
+  domain text not null check (char_length(domain) between 2 and 60),
+  start_month text not null check (char_length(start_month) between 2 and 40),
+  commitment text not null check (char_length(commitment) between 2 and 60),
+  skills text not null check (char_length(skills) between 1 and 500),
+  why_text text not null check (char_length(why_text) between 20 and 4000),
+  portfolio text check (portfolio is null or char_length(portfolio) <= 300),
+  fee_amount integer not null default 199 check (fee_amount >= 0),
+  payment_status text not null default 'unpaid'
+    check (payment_status in ('unpaid', 'paid', 'refunded')),
+  payment_ref text check (payment_ref is null or char_length(payment_ref) <= 120),
+  status text not null default 'new'
+    check (status in ('new', 'shortlisted', 'active', 'completed', 'rejected')),
+  notes text check (notes is null or char_length(notes) <= 3000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists site_applications_created_idx on public.site_applications (created_at desc);
+create index if not exists site_applications_email_idx on public.site_applications (lower(email));
+create index if not exists site_applications_status_idx on public.site_applications (status);
+create index if not exists site_applications_payment_idx on public.site_applications (payment_status);
+
+create table if not exists public.site_enquiries (
+  id uuid primary key default gen_random_uuid(),
+  full_name text not null check (char_length(full_name) between 2 and 120),
+  email text not null check (char_length(email) between 5 and 190),
+  phone text not null check (char_length(phone) between 10 and 20),
+  service text not null check (char_length(service) between 2 and 80),
+  message text not null check (char_length(message) between 10 and 4000),
+  status text not null default 'new'
+    check (status in ('new', 'replied', 'closed')),
+  notes text check (notes is null or char_length(notes) <= 3000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists site_enquiries_created_idx on public.site_enquiries (created_at desc);
+
+create table if not exists public.site_settings (
+  id integer primary key default 1 check (id = 1),
+  fee_amount integer not null default 199 check (fee_amount >= 0),
+  payment_link text not null default '',
+  whatsapp text not null default '919021496257',
+  internship_open boolean not null default true,
+  notice text not null default '',
+  updated_at timestamptz not null default now()
+);
+
+insert into public.site_settings (id) values (1) on conflict (id) do nothing;
+
+-- 2. updated_at trigger ------------------------------------------------
+
+create or replace function public.site_touch_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end $$;
+
+drop trigger if exists site_applications_touch on public.site_applications;
+create trigger site_applications_touch
+  before update on public.site_applications
+  for each row execute function public.site_touch_updated_at();
+
+drop trigger if exists site_enquiries_touch on public.site_enquiries;
+create trigger site_enquiries_touch
+  before update on public.site_enquiries
+  for each row execute function public.site_touch_updated_at();
+
+drop trigger if exists site_settings_touch on public.site_settings;
+create trigger site_settings_touch
+  before update on public.site_settings
+  for each row execute function public.site_touch_updated_at();
+
+-- 3. Duplicate guard (light anti-spam on public inserts) ---------------
+
+create or replace function public.site_block_duplicate()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if tg_table_name = 'site_applications' then
+    if exists (
+      select 1 from public.site_applications
+      where lower(email) = lower(new.email)
+        and created_at > now() - interval '12 hours'
+    ) then
+      raise exception 'An application from this email was already received.';
+    end if;
+  elsif tg_table_name = 'site_enquiries' then
+    if exists (
+      select 1 from public.site_enquiries
+      where lower(email) = lower(new.email)
+        and created_at > now() - interval '1 hour'
+    ) then
+      raise exception 'An enquiry from this email was already received.';
+    end if;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists site_applications_guard on public.site_applications;
+create trigger site_applications_guard
+  before insert on public.site_applications
+  for each row execute function public.site_block_duplicate();
+
+drop trigger if exists site_enquiries_guard on public.site_enquiries;
+create trigger site_enquiries_guard
+  before insert on public.site_enquiries
+  for each row execute function public.site_block_duplicate();
+
+-- 4. Row Level Security ------------------------------------------------
+
+alter table public.site_applications enable row level security;
+alter table public.site_enquiries enable row level security;
+alter table public.site_settings enable row level security;
+
+drop policy if exists "site_apps_anon_insert" on public.site_applications;
+create policy "site_apps_anon_insert" on public.site_applications
+  for insert to anon
+  with check (
+    status = 'new'
+    and payment_status = 'unpaid'
+    and payment_ref is null
+    and notes is null
+  );
+
+drop policy if exists "site_apps_admin_all" on public.site_applications;
+create policy "site_apps_admin_all" on public.site_applications
+  for all to authenticated
+  using (true)
+  with check (true);
+
+drop policy if exists "site_enq_anon_insert" on public.site_enquiries;
+create policy "site_enq_anon_insert" on public.site_enquiries
+  for insert to anon
+  with check (status = 'new' and notes is null);
+
+drop policy if exists "site_enq_admin_all" on public.site_enquiries;
+create policy "site_enq_admin_all" on public.site_enquiries
+  for all to authenticated
+  using (true)
+  with check (true);
+
+drop policy if exists "site_settings_public_read" on public.site_settings;
+create policy "site_settings_public_read" on public.site_settings
+  for select to anon, authenticated
+  using (true);
+
+drop policy if exists "site_settings_admin_write" on public.site_settings;
+create policy "site_settings_admin_write" on public.site_settings
+  for update to authenticated
+  using (true)
+  with check (true);
+
+-- 5. Grants ------------------------------------------------------------
+
+revoke all on public.site_applications from anon;
+revoke all on public.site_enquiries from anon;
+revoke all on public.site_settings from anon;
+
+grant insert on public.site_applications to anon;
+grant insert on public.site_enquiries to anon;
+grant select on public.site_settings to anon;
+
+grant select, insert, update, delete on public.site_applications to authenticated;
+grant select, insert, update, delete on public.site_enquiries to authenticated;
+grant select, insert, update, delete on public.site_settings to authenticated;
+
+-- 6. Keep-alive RPC (the Cloudflare Worker cron calls this every 3 days
+--    so the free Supabase project is not paused after 7 inactive days) --
+
+create or replace function public.keepalive()
+returns timestamptz
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_now timestamptz := now();
+begin
+  perform count(*) from public.site_settings;
+  return v_now;
+end;
+$$;
+
+revoke all on function public.keepalive() from public;
+grant execute on function public.keepalive() to anon, authenticated;
+
+-- Ask PostgREST to pick up the new tables immediately.
+notify pgrst, 'reload schema';

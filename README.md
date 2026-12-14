@@ -4,20 +4,22 @@
 
 InfyCortex Solution builds professional websites, custom software and college projects — including AI/ML and IoT projects — and runs a student internship program, for businesses and students across India.
 
-This is the complete static website for InfyCortex Solution — pure HTML5, CSS3 and vanilla JavaScript, ready for GitHub Pages.
+The site is pure HTML5, CSS3 and vanilla JavaScript and runs on any static host (GitHub Pages). Internship applications and contact enquiries are saved to **Supabase** (Postgres with Row Level Security, using the same free project as the InfyCortex BizApp), and `admin.html` manages them from any browser.
 
 ---
 
 ## Tech Stack
 
-| Layer      | Technology                        |
-| ---------- | --------------------------------- |
-| Markup     | HTML5 (semantic, accessible)      |
-| Styling    | CSS3 (Grid, Flexbox, animations)  |
-| Scripting  | Vanilla JavaScript (no libraries) |
-| Hosting    | GitHub Pages                      |
+| Layer      | Technology                                             |
+| ---------- | ------------------------------------------------------ |
+| Markup     | HTML5 (semantic, accessible)                           |
+| Styling    | CSS3 (Grid, Flexbox, animations)                       |
+| Scripting  | Vanilla JavaScript (no frameworks, no build step)      |
+| Backend    | Supabase — PostgREST API + Auth (`supabase/site-schema.sql`) |
+| Database   | Supabase Postgres (three `site_*` tables)              |
+| Hosting    | GitHub Pages (static) — or any static host             |
 
-No frameworks, no build step, no backend, no database.
+No frameworks, no build step, no Composer or npm install.
 
 ## The four services
 
@@ -39,7 +41,7 @@ infycortex-solution/
 ├── services.html               # Services overview + detail sections
 ├── websites.html               # Website development
 ├── software-development.html   # Software development
-├── internship.html             # Internship program (coming soon)
+├── internship.html             # One-month internship program + application form
 ├── college-projects.html       # College project development (incl. AI/ML and IoT)
 ├── pricing.html                # How pricing works, per service
 ├── faq.html                    # Frequently asked questions
@@ -49,12 +51,19 @@ infycortex-solution/
 ├── terms.html                  # Terms of service
 ├── 404.html                    # Not-found page (noindex, excluded from sitemap)
 ├── demos.html                  # Redirect stub → services.html (noindex)
+├── admin.html                  # Website admin panel — noindex (Supabase Auth login)
 │
 ├── css/
 │   └── style.css               # All styles (design tokens, layout, responsive)
 │
 ├── js/
-│   └── script.js               # Nav, scroll reveal, hero canvas, form, back-to-top
+│   ├── config.js               # Supabase URL + publishable key (public, RLS-safe)
+│   ├── script.js               # Nav, scroll reveal, hero canvas, forms, back-to-top
+│   └── vendor/
+│       └── supabase.umd.js     # supabase-js (used only by admin.html)
+│
+├── supabase/
+│   └── site-schema.sql         # Tables + RLS + grants (run once in Supabase SQL Editor)
 │
 ├── assets/
 │   ├── logo/
@@ -76,17 +85,14 @@ infycortex-solution/
 │
 ├── robots.txt                  # Crawler policy + sitemap pointer
 ├── sitemap.xml                 # All 14 indexable pages (404 and redirect stub excluded)
+├── .gitignore                  # Keeps logs and OS noise out of git
 ├── .nojekyll                   # Bypass Jekyll processing on GitHub Pages
 └── README.md
 ```
 
 ## Running Locally
 
-The site is fully static — no install, no build.
-
-**Option 1:** Open `index.html` directly in any browser.
-
-**Option 2 (recommended):** Serve it with any static server so relative paths and SVG favicons behave exactly like production:
+No install or build step. Pages run from any static server:
 
 ```bash
 npx serve .
@@ -94,23 +100,34 @@ npx serve .
 python -m http.server 8000
 ```
 
-Then visit the printed local URL.
+Then open `http://localhost:8000/`. The forms save straight to the live Supabase project (configured in `js/config.js`); if the network or backend is unavailable they fall back to WhatsApp / email so nothing is lost.
 
-## Deploying to GitHub Pages
+## Backend (Supabase)
 
-1. Create a new repository on GitHub (e.g. `infycortex-solution`).
-2. Push this folder's contents to the repository root:
+The static pages talk directly to Supabase using the **publishable** key in `js/config.js`. That key is public by design — Row Level Security decides what it may do:
 
-```bash
-git init
-git add .
-git commit -m "InfyCortex Solution website"
-git remote add origin https://github.com/<your-username>/infycortex-solution.git
-git push -u origin main
-```
+| Table | Public (anon) | Signed-in admin |
+| ----- | ------------- | --------------- |
+| `site_applications` | INSERT only (new + unpaid, no notes) | full read / update / delete |
+| `site_enquiries` | INSERT only (new, no notes) | full read / update / delete |
+| `site_settings` | SELECT only (fee, payment link, WhatsApp, notice, open flag) | UPDATE |
 
-3. On GitHub: **Settings → Pages → Source → Deploy from a branch → `main` / `(root)` → Save**.
-4. Wait a minute, then the site is live at `https://<your-username>.github.io/<repo-name>/`.
+Extra protection: CHECK constraints on lengths and allowed values, and a `BEFORE INSERT` trigger that rejects a second application from the same email within 12 hours (enquiries: 1 hour).
+
+### One-time setup
+
+1. Open the Supabase project (same one as the BizApp) → **SQL Editor → New query**.
+2. Paste the contents of `supabase/site-schema.sql` → **Run**. It is safe to re-run.
+3. Confirm `js/config.js` has the project URL and publishable key (`sb_publishable_…`).
+4. Log in to `admin.html` with the same email and password as the BizApp.
+
+Never put the `service_role` / `sb_secret_…` key in this repository.
+
+### Deploying to GitHub Pages
+
+1. Push this folder's contents to the repository root (branch `main`).
+2. On GitHub: **Settings → Pages → Source → Deploy from a branch → `main` / `(root)` → Save**.
+3. Custom domain: add `infycortex.com` under Settings → Pages → Custom domain (DNS records first), then enable **Enforce HTTPS**.
 
 Because every path is relative (`./css/style.css`, `./js/script.js`, `./assets/...`), the site works from any subpath without configuration.
 
@@ -137,13 +154,42 @@ If the site ever moves to a different domain or repository name, find-and-replac
 
 ## Contact Form
 
-The site stays backend-free. The enquiry form on `contact.html` validates in the browser, then posts to a static-form service (Formspree or similar) configured through `FORM_ENDPOINT` at the top of the form section in `js/script.js`.
+The enquiry form on `contact.html` validates in the browser, then inserts the enquiry into the `site_enquiries` table in Supabase (publishable key from `js/config.js`, no library needed).
 
-`FORM_ENDPOINT` is currently empty. While it is empty, the form falls back to a **mailto:** flow — it opens the visitor's email app with the enquiry pre-filled and addressed to `infycortex@gmail.com`, so no enquiry is silently lost. Set the endpoint URL and the fetch path activates automatically; no markup changes are needed.
+If the backend is not configured or unreachable, the form falls back to a **mailto:** flow — it opens the visitor's email app with the enquiry pre-filled and addressed to `infycortex@gmail.com`, so no enquiry is silently lost.
 
 Service links use `?service=` slugs (`website`, `software`, `internship`, `college`) and the contact form preselects the matching option.
 
 The form also carries a honeypot field and an inline status line (`role="status"` for progress/success, `role="alert"` for errors).
+
+## Internship Application Form
+
+`internship.html` has its own form (`#internForm`) handled by a separate block at the bottom of `js/script.js`. On submit:
+
+1. The form validates in the browser, then inserts the application into `site_applications` in Supabase with a generated application number (`ICX-XXXXXX`). A database trigger rejects a second application from the same email within 12 hours.
+2. The page shows the application number, opens WhatsApp so the applicant also messages the office, and reveals a "Pay Program Fee" button if a payment link is configured.
+3. If the backend is unreachable (offline / file://), the form falls back to opening WhatsApp with the full application — nothing is lost, the application just isn't stored.
+
+Live values come from the `site_settings` row, edited in the admin panel:
+
+| Setting | Purpose |
+| ------- | ------- |
+| `fee_amount` | Fee shown on the page and stored with each application (default `199`) |
+| `payment_link` | Gateway/payment URL. Empty = "payment link will be shared on WhatsApp" |
+| `whatsapp` | WhatsApp number used for the fallback message (`919021496257`) |
+| `internship_open` | When unchecked, the form refuses new applications and shows `notice` |
+| `notice` | Optional notice shown above the form |
+
+Defaults in `js/script.js` (`PAYMENT_LINK`, `FEE_LABEL`, `WHATSAPP_NUMBER`) are used only when the settings cannot be loaded. Payment is verified manually in `admin.html` (set payment status and reference) until a gateway with automatic confirmation is connected.
+
+## Admin Panel
+
+`admin.html` is a self-contained, no-index page (no build step, same brand styling) backed by Supabase Auth:
+
+- Email + password login — the same account as the InfyCortex BizApp.
+- **Internship Applications** tab: stats bar (total / new / payment pending / paid), filters by status and payment, search by application no., name, email or phone. Expand a row to set status (`new`, `shortlisted`, `active`, `completed`, `rejected`), payment status (`unpaid`, `paid`, `refunded`), payment reference, and notes — or message the applicant on WhatsApp. Export CSV respects the active filters.
+- **Enquiries** tab: contact-form enquiries with status (`new`, `replied`, `closed`), notes, WhatsApp / email links and CSV export.
+- **Settings** tab: fee, payment link, WhatsApp number, accept-applications toggle and notice — applied on the website's next page load.
 
 ## Contact Channels & Social Links
 
@@ -177,11 +223,13 @@ The founder photo lives at `assets/images/founder-sushant-kakade.jpg` and is ren
 
 ## Owner Actions Before Publishing
 
-1. **Formspree endpoint** — set `FORM_ENDPOINT` in `js/script.js` to the project's Formspree URL so submissions arrive without opening an email app.
-2. **Founder bio review** — the bio, focus areas and title were drafted from the service list and owner inputs; confirm the wording.
-3. **Legal review** — `privacy.html` and `terms.html` are plain-language statements (last updated 14 November 2026) based on the stated business policies. Have both reviewed before relying on them as formal statements.
-4. **Internship program** — `internship.html` and the pricing section are "coming soon" placeholders; publish the real program details when the model is finalised.
-5. **No published prices by design** — pricing is quote-based; `pricing.html` explains what shapes each quote and links to the contact form.
+1. **Supabase schema** — run `supabase/site-schema.sql` once in the Supabase SQL Editor (same project as BizApp). Confirm `js/config.js` has the project URL + publishable key.
+2. **Admin check** — log in at `admin.html` with the BizApp email/password, submit a test application and enquiry, confirm they appear, then delete the test rows.
+3. **Payment link** — when the gateway is chosen, put its payment link URL in `admin.html → Settings → Payment link`. Automatic confirmation via gateway webhook is the next step after that.
+4. **Founder bio review** — the bio, focus areas and title were drafted from the service list and owner inputs; confirm the wording.
+5. **Legal review** — `privacy.html` and `terms.html` are plain-language statements (last updated 14 November 2026) based on the stated business policies. Have both reviewed before relying on them as formal statements. The privacy policy mentions applications are stored — it should name Supabase as the database provider.
+6. **Domain URLs** — canonical/OG/sitemap URLs currently point to `https://infycortex.github.io/`. Update them to `https://infycortex.com/` when the domain is wired.
+7. **No published prices by design** — service pricing is quote-based; `pricing.html` explains what shapes each quote and links to the contact form. The internship fee (₹199) is the one fixed price.
 
 ## Accessibility & Performance Notes
 

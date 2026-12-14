@@ -330,6 +330,8 @@
     }
     if (service) ok = setError(service, service.value ? '' : 'Please select a service.') && ok;
     if (message) ok = setError(message, message.value.trim().length >= 10 ? '' : 'Please write a short message (at least 10 characters).') && ok;
+    var consent = form.querySelector('#consent');
+    if (consent) ok = setError(consent, consent.checked ? '' : 'Please tick the consent box to send your enquiry.') && ok;
     return ok;
   }
 
@@ -505,6 +507,12 @@
 
     var declare = field('declare');
     ok = setError(declare, declare.checked ? '' : 'Please confirm the declaration to continue.') && ok;
+
+    var consent = field('consent');
+    ok = setError(consent, consent.checked ? '' : 'Please agree to your details being used to process this application.') && ok;
+
+    var guardian = field('guardian');
+    ok = setError(guardian, guardian.checked ? '' : 'Please confirm the age or parent/guardian consent to continue.') && ok;
 
     return ok;
   }

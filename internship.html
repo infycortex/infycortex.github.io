@@ -26,9 +26,6 @@
   <link rel="alternate icon" href="./assets/logo/favicon.ico" sizes="32x32">
   <link rel="icon" href="./assets/logo/favicon.ico" sizes="32x32">
   <link rel="apple-touch-icon" href="./assets/logo/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/style.css">
   <script type="application/ld+json">
     {
@@ -564,6 +561,22 @@
               <label for="declare">I confirm the information above is correct and I can commit the time for the full four-week program. <span class="required" aria-hidden="true">*</span></label>
             </div>
             <span class="field-error" data-error-for="declare" aria-live="polite"></span>
+
+            <div class="checkbox-field">
+              <input type="checkbox" id="consent" name="consent" required>
+              <label for="consent">I agree to my details being used to process this application, as described in the <a href="./privacy.html">Privacy Policy</a>. <span class="required" aria-hidden="true">*</span></label>
+            </div>
+            <span class="field-error" data-error-for="consent" aria-live="polite"></span>
+
+            <div class="checkbox-field">
+              <input type="checkbox" id="guardian" name="guardian" required>
+              <label for="guardian">I am 18 or older — or, if I am under 18, my parent or guardian will confirm their consent on WhatsApp before the application is processed. <span class="required" aria-hidden="true">*</span></label>
+            </div>
+            <span class="field-error" data-error-for="guardian" aria-live="polite"></span>
+
+            <div class="consent-note">
+              <p><strong>What we collect:</strong> the details in this form. <strong>Why:</strong> only to review your application, contact you and run the program if you are selected. <strong>Withdraw consent or exercise your rights:</strong> email <a href="mailto:infycortex@gmail.com">infycortex@gmail.com</a> or call <a href="tel:+919021496257">+91 90214 96257</a> — we respond within 7 working days. <strong>Complaints:</strong> contact our grievance officer (details in the <a href="./privacy.html#grievance">Privacy Policy</a>).</p>
+            </div>
 
             <button type="submit" class="btn btn-primary" id="internSubmit"><span class="btn-label">Send Application on WhatsApp</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>

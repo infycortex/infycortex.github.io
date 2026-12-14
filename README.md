@@ -81,6 +81,7 @@ infycortex-solution/
 │   │   └── og-image.png        # 1200×630 social-share preview
 │   ├── images/
 │   │   └── founder-sushant-kakade.jpg  # Founder photo (About page)
+│   ├── fonts/                  # Self-hosted woff2 (Inter + Sora, latin subsets)
 │   └── icons/                  # (icons are inline SVG in markup)
 │
 ├── robots.txt                  # Crawler policy + sitemap pointer

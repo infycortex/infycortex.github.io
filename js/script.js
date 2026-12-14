@@ -739,3 +739,54 @@
     });
   });
 })();
+
+/* ---------- Internship sample documents lightbox ---------- */
+(function () {
+  var modal = document.getElementById('docModal');
+  if (!modal) return;
+  var img = document.getElementById('docModalImg');
+  var title = document.getElementById('docModalTitle');
+  var sub = document.getElementById('docModalSub');
+  var pdf = document.getElementById('docModalPdf');
+  var closeBtn = modal.querySelector('.project-close');
+  var lastFocus = null;
+
+  function openModal(card) {
+    var d = card.dataset;
+    if (title) title.textContent = d.docTitle || 'Sample Document';
+    if (sub) {
+      sub.textContent = d.docSub || '';
+      sub.hidden = !d.docSub;
+    }
+    if (img) {
+      img.src = d.docImg || '';
+      img.alt = (d.docTitle || 'Sample document') + ' — demo preview with placeholder student details';
+    }
+    if (pdf) {
+      if (d.docPdf) { pdf.href = d.docPdf; pdf.hidden = false; }
+      else { pdf.hidden = true; }
+    }
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    if (closeBtn) closeBtn.focus();
+  }
+  function closeModal() {
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (img) img.removeAttribute('src');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.addEventListener('click', function (event) {
+    var opener = event.target.closest ? event.target.closest('[data-doc-open]') : null;
+    if (opener) {
+      var card = opener.closest('[data-doc]');
+      if (card) openModal(card);
+      return;
+    }
+    if (!modal.hidden && event.target.closest && event.target.closest('[data-doc-close]')) closeModal();
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !modal.hidden) closeModal();
+  });
+})();

@@ -114,16 +114,16 @@ The static pages talk directly to Supabase using the **publishable** key in `js/
 | ----- | ------------- | --------------- |
 | `site_applications` | INSERT only (new + unpaid, no notes) | full read / update / delete |
 | `site_enquiries` | INSERT only (new, no notes) | full read / update / delete |
-| `site_settings` | SELECT only (fee, payment link, WhatsApp, notice, open flag) | UPDATE |
+| `site_settings` | SELECT only (fee, payment link, WhatsApp, notice, open flag, sample document URLs) | UPDATE |
 | `site_projects` | SELECT only where `status = 'published'` | full read / insert / update / delete |
-| Storage `project-media` | public read (photos + videos) | upload / replace / delete |
+| Storage `project-media` | public read (photos, videos, sample PDFs) | upload / replace / delete |
 
 Extra protection: CHECK constraints on lengths and allowed values, and a `BEFORE INSERT` trigger that rejects a second application from the same email within 12 hours (enquiries: 1 hour).
 
 ### One-time setup
 
 1. Open the Supabase project (same one as the BizApp) → **SQL Editor → New query**.
-2. Paste the contents of `supabase/site-schema.sql` → **Run**. It is safe to re-run. It also creates the public `project-media` storage bucket (images + MP4/WebM video up to 50 MB per file) and its upload policies.
+2. Paste the contents of `supabase/site-schema.sql` → **Run**. It is safe to re-run. It also creates the public `project-media` storage bucket (images, MP4/WebM video up to 50 MB per file, PDFs) and its upload policies.
 3. Confirm `js/config.js` has the project URL and publishable key (`sb_publishable_…`).
 4. Log in to the admin panel with the same email and password as the BizApp. The panel lives at an unlisted URL (saved privately, not linked anywhere on the website).
 
@@ -196,7 +196,7 @@ The admin panel (`sushantakshada.html`) is a self-contained, unlisted, no-index 
 - **Internship Applications** tab: stats bar (total / new / payment pending / paid), filters by status and payment, search by application no., name, email or phone. Expand a row to set status (`new`, `shortlisted`, `active`, `completed`, `rejected`), payment status (`unpaid`, `paid`, `refunded`), payment reference, and notes — or message the applicant on WhatsApp. Export CSV respects the active filters.
 - **Enquiries** tab: contact-form enquiries with status (`new`, `replied`, `closed`), notes, WhatsApp / email links and CSV export.
 - **Our Work** tab: add, edit, publish/draft and delete projects shown on `projects.html` — title, web address (slug), type (Software / Hardware / Both), short summary, full description, technologies, cover photo, extra photos (compressed in the browser and stored in the Supabase `project-media` bucket), video (upload an MP4 / WebM clip up to 50 MB or paste a YouTube / direct video link), live/demo link and sort order.
-- **Settings** tab: fee, payment link, WhatsApp number, accept-applications toggle and notice — applied on the website's next page load.
+- **Settings** tab: fee, payment link, WhatsApp number, accept-applications toggle and notice — applied on the website's next page load. Also two sample-document uploads (Offer Letter and Completion Certificate) for the internship page: upload a PDF (first page is rendered automatically with the bundled pdf.js as the website preview image) or a JPG / PNG / WebP image; files go to `project-media/samples/` and the URLs are stored in `site_settings` (`sample_offer_pdf`, `sample_offer_img`, `sample_cert_pdf`, `sample_cert_img`). Leaving them empty (or "Use website default instead") keeps the built-in files in `assets/samples/`. Requires section 8 of `supabase/site-schema.sql` once.
 
 ## Contact Channels & Social Links
 

@@ -264,11 +264,11 @@ grant select, insert, update, delete on public.site_projects to authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('project-media', 'project-media', true, 52428800,
-        array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'])
+        array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm', 'application/pdf'])
 on conflict (id) do update
   set public = true,
       file_size_limit = 52428800,
-      allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'];
+      allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm', 'application/pdf'];
 
 drop policy if exists "project_media_public_read" on storage.objects;
 create policy "project_media_public_read" on storage.objects
@@ -290,6 +290,20 @@ drop policy if exists "project_media_admin_delete" on storage.objects;
 create policy "project_media_admin_delete" on storage.objects
   for delete to authenticated
   using (bucket_id = 'project-media');
+
+-- 8. Internship sample documents (offer letter + certificate) -----------
+-- Uploaded from admin panel -> Settings. Empty string = the website shows
+-- its built-in sample files from assets/samples/.
+
+alter table public.site_settings
+  add column if not exists sample_offer_pdf text not null default '',
+  add column if not exists sample_offer_img text not null default '',
+  add column if not exists sample_cert_pdf text not null default '',
+  add column if not exists sample_cert_img text not null default '';
+
+update storage.buckets
+  set allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm', 'application/pdf']
+  where id = 'project-media';
 
 -- Ask PostgREST to pick up the new tables immediately.
 notify pgrst, 'reload schema';

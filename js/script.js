@@ -789,4 +789,59 @@
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && !modal.hidden) closeModal();
   });
+
+  /* Live sample documents uploaded from admin -> Settings (site_settings). */
+  function safeDocUrl(url) {
+    var u = String(url || '').trim();
+    return /^https:\/\//i.test(u) ? u : '';
+  }
+  function applySampleDoc(kind, imgUrl, pdfUrl) {
+    var card = document.querySelector('[data-doc][data-doc-kind="' + kind + '"]');
+    if (!card) return;
+    var img = safeDocUrl(imgUrl);
+    var pdf = safeDocUrl(pdfUrl);
+    if (!img && !pdf) return;
+    if (img) {
+      card.dataset.docImg = img;
+      var thumb = card.querySelector('.doc-thumb img');
+      if (thumb) {
+        thumb.removeAttribute('width');
+        thumb.removeAttribute('height');
+        thumb.src = img;
+      }
+    }
+    if (pdf) {
+      card.dataset.docPdf = pdf;
+    } else {
+      delete card.dataset.docPdf;
+    }
+    var link = card.querySelector('[data-doc-pdf-link]');
+    if (link) {
+      if (pdf) {
+        link.href = pdf;
+        link.hidden = false;
+      } else {
+        link.hidden = true;
+        link.removeAttribute('href');
+      }
+    }
+  }
+  function loadSampleDocs() {
+    var backend = window.ICX_SUPABASE;
+    if (!backend || !window.fetch) return;
+    fetch(backend.url + '/rest/v1/site_settings?id=eq.1&select=sample_offer_img,sample_offer_pdf,sample_cert_img,sample_cert_pdf', {
+      headers: { 'apikey': backend.key, 'Authorization': 'Bearer ' + backend.key },
+      cache: 'no-store'
+    }).then(function (response) {
+      return response.ok ? response.json() : null;
+    }).then(function (rows) {
+      var s = Array.isArray(rows) ? rows[0] : null;
+      if (!s) return;
+      applySampleDoc('offer', s.sample_offer_img, s.sample_offer_pdf);
+      applySampleDoc('cert', s.sample_cert_img, s.sample_cert_pdf);
+    }).catch(function () {
+      // Offline or columns not added yet: keep the bundled sample files.
+    });
+  }
+  loadSampleDocs();
 })();

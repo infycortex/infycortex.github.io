@@ -1995,6 +1995,8 @@ body.modal-open { overflow: hidden; }
   align-items: center;
   gap: 12px;
 }
+.doc-actions [hidden],
+.doc-modal-actions [hidden] { display: none !important; }
 .doc-modal-note { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
 
 @media (max-width: 860px) {

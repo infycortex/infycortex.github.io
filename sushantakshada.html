@@ -301,6 +301,42 @@
     }
     .video-pick span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+    /* Settings: sample documents upload */
+    .sample-doc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 6px 0 18px; }
+    .sample-doc {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+    }
+    .sample-doc h3 { margin: 0 0 8px; font-size: 0.95rem; color: var(--navy); }
+    .sample-doc .sample-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 200px;
+      margin-bottom: 10px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .sample-doc .sample-preview img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    .sample-doc .sample-preview span { padding: 0 10px; font-size: 0.8rem; color: var(--muted); text-align: center; }
+    .sample-doc .hint { margin: 8px 0 0; font-size: 0.78rem; color: var(--muted); }
+    .sample-doc .file-input { font-size: 0.8rem; padding: 9px; }
+    .sample-doc .btn-xs { margin-top: 10px; padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; align-self: flex-start; }
+
     [hidden] { display: none !important; }
 
     @media (max-width: 820px) {
@@ -308,6 +344,9 @@
       .detail-grid { grid-template-columns: 1fr; }
       .toolbar .field { flex: 1 1 100%; }
       .project-form .form-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .sample-doc-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -622,6 +661,29 @@
             <label for="setNotice">Notice shown above the application form (optional)</label>
             <textarea id="setNotice" maxlength="500" placeholder="e.g. Next batch starts 1 January 2027."></textarea>
           </div>
+
+          <div class="field">
+            <label>Sample documents shown on the internship page</label>
+            <p class="hint">Upload the latest Offer Letter and Certificate files here. PDF, JPG, PNG or WebP (max 20&nbsp;MB each). For a PDF, the first page becomes the preview image on the website automatically. Leave a file field empty to keep the current file.</p>
+            <p class="hint" id="setSampleDbHint" hidden><strong>One-time database update needed:</strong> uploads cannot be saved until the SQL in <code>supabase/site-schema.sql</code> (section 8) is run once in Supabase.</p>
+          </div>
+          <div class="sample-doc-grid">
+            <div class="sample-doc">
+              <h3>Sample Offer Letter</h3>
+              <div class="sample-preview" id="setOfferPreview"></div>
+              <input type="file" id="setOfferFile" class="file-input" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" aria-label="Upload sample offer letter">
+              <p class="hint" id="setOfferHint"></p>
+              <button type="button" class="btn btn-secondary btn-xs" id="setOfferReset" hidden>Use website default instead</button>
+            </div>
+            <div class="sample-doc">
+              <h3>Sample Completion Certificate</h3>
+              <div class="sample-preview" id="setCertPreview"></div>
+              <input type="file" id="setCertFile" class="file-input" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" aria-label="Upload sample completion certificate">
+              <p class="hint" id="setCertHint"></p>
+              <button type="button" class="btn btn-secondary btn-xs" id="setCertReset" hidden>Use website default instead</button>
+            </div>
+          </div>
+
           <button type="submit" class="btn" id="settingsSave">Save settings</button>
           <p class="status-line" id="settingsStatus" role="status"></p>
         </form>
@@ -633,6 +695,7 @@
 
   <script src="./js/config.js"></script>
   <script src="./js/vendor/supabase.umd.js"></script>
+  <script src="./js/vendor/pdf.min.js"></script>
   <script>
   (function () {
     'use strict';
@@ -640,6 +703,9 @@
     var cfg = window.ICX_SUPABASE;
     if (!cfg || !window.supabase) return;
     var sb = window.supabase.createClient(cfg.url, cfg.key);
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = './js/vendor/pdf.worker.min.js';
+    }
 
     var statusNames = ['new', 'shortlisted', 'active', 'completed', 'rejected'];
     var paymentNames = ['unpaid', 'paid', 'refunded'];
@@ -1635,8 +1701,189 @@
     });
 
     /* ---------- Settings ---------- */
+    var SAMPLE_MAX_BYTES = 20 * 1024 * 1024;
+    var SAMPLES = {
+      offer: {
+        label: 'Offer Letter', fileStub: 'offer-letter',
+        previewBox: '#setOfferPreview', hint: '#setOfferHint', input: '#setOfferFile', resetBtn: '#setOfferReset',
+        dbPdf: 'sample_offer_pdf', dbImg: 'sample_offer_img',
+        defaultImg: './assets/samples/demo-offer-letter.jpg',
+        pending: null, reset: false, savedPdf: '', savedImg: '', token: 0
+      },
+      cert: {
+        label: 'Certificate', fileStub: 'certificate',
+        previewBox: '#setCertPreview', hint: '#setCertHint', input: '#setCertFile', resetBtn: '#setCertReset',
+        dbPdf: 'sample_cert_pdf', dbImg: 'sample_cert_img',
+        defaultImg: './assets/samples/demo-completion-certificate.jpg',
+        pending: null, reset: false, savedPdf: '', savedImg: '', token: 0
+      }
+    };
+
+    function sampleFileKind(file) {
+      var name = String((file && file.name) || '').toLowerCase();
+      var type = String((file && file.type) || '').toLowerCase();
+      if (type === 'application/pdf' || /\.pdf$/.test(name)) return 'pdf';
+      if (/^image\/(jpeg|png|webp)$/.test(type) || /\.(jpe?g|png|webp)$/.test(name)) return 'image';
+      return '';
+    }
+
+    function revokeSamplePending(spec) {
+      if (spec.pending && spec.pending.previewUrl) {
+        try { URL.revokeObjectURL(spec.pending.previewUrl); } catch (e) { /* ignore */ }
+      }
+      spec.pending = null;
+    }
+
+    async function pdfFirstPageBlob(file) {
+      if (!window.pdfjsLib) throw new Error('PDF reader is not loaded');
+      var data = new Uint8Array(await file.arrayBuffer());
+      var pdf = await window.pdfjsLib.getDocument({ data: data }).promise;
+      try {
+        var page = await pdf.getPage(1);
+        var base = page.getViewport({ scale: 1 });
+        var viewport = page.getViewport({ scale: Math.min(2, Math.max(1, 1400 / base.width)) });
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(viewport.width);
+        canvas.height = Math.round(viewport.height);
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+        return await new Promise(function (resolve, reject) {
+          canvas.toBlob(function (blob) {
+            if (blob) resolve(blob);
+            else reject(new Error('Could not build the preview image from the PDF'));
+          }, 'image/jpeg', 0.86);
+        });
+      } finally {
+        try { pdf.destroy(); } catch (e) { /* ignore */ }
+      }
+    }
+
+    function renderSample(spec) {
+      var box = $(spec.previewBox);
+      var hint = $(spec.hint);
+      var resetBtn = $(spec.resetBtn);
+      if (!box || !hint) return;
+      var src = '';
+      var text = '';
+      if (spec.pending) {
+        src = spec.pending.previewUrl || '';
+        if (spec.pending.loading) text = 'Reading PDF\u2026';
+        else if (spec.pending.kind === 'pdf') text = 'New file: ' + spec.pending.file.name + ' (' + formatSize(spec.pending.file.size) + '). Not saved yet \u2014 press Save settings. First page will be the website preview.';
+        else text = 'New file: ' + spec.pending.file.name + ' (' + formatSize(spec.pending.file.size) + '). Not saved yet \u2014 press Save settings.';
+      } else if (spec.reset) {
+        text = 'Website default sample will be used after saving.';
+      } else if (spec.savedImg || spec.savedPdf) {
+        src = spec.savedImg;
+        text = 'Uploaded file \u2014 live on the website. Choose a new file to replace it.';
+      } else {
+        text = 'Using the built-in website sample.';
+      }
+      if (!src && !spec.pending) src = spec.defaultImg;
+      box.innerHTML = '';
+      if (src) {
+        var img = document.createElement('img');
+        img.src = src;
+        img.alt = spec.label + ' preview';
+        box.appendChild(img);
+      } else if (spec.pending && spec.pending.loading) {
+        var span = document.createElement('span');
+        span.textContent = 'Reading PDF\u2026';
+        box.appendChild(span);
+      }
+      hint.textContent = text;
+      if (resetBtn) resetBtn.hidden = spec.reset || !(spec.pending || spec.savedImg || spec.savedPdf);
+    }
+
+    function wireSample(spec) {
+      var input = $(spec.input);
+      if (input) {
+        input.addEventListener('change', async function () {
+          var file = this.files && this.files[0];
+          this.value = '';
+          if (!file) return;
+          clearSettingsStatus();
+          var kind = sampleFileKind(file);
+          if (!kind) {
+            setSettingsStatus('Choose a PDF, JPG, PNG or WebP file for the ' + spec.label + '.', 'error');
+            return;
+          }
+          if (file.size > SAMPLE_MAX_BYTES) {
+            setSettingsStatus(spec.label + ' is too large (' + formatSize(file.size) + '). Maximum 20 MB.', 'error');
+            return;
+          }
+          revokeSamplePending(spec);
+          spec.reset = false;
+          var token = ++spec.token;
+          if (kind === 'image') {
+            spec.pending = { file: file, kind: 'image', previewUrl: URL.createObjectURL(file), previewBlob: null, loading: false };
+            renderSample(spec);
+            return;
+          }
+          spec.pending = { file: file, kind: 'pdf', previewUrl: '', previewBlob: null, loading: true };
+          renderSample(spec);
+          try {
+            var blob = await pdfFirstPageBlob(file);
+            if (token !== spec.token || !spec.pending) return;
+            spec.pending.previewBlob = blob;
+            spec.pending.previewUrl = URL.createObjectURL(blob);
+            spec.pending.loading = false;
+            renderSample(spec);
+          } catch (error) {
+            if (token !== spec.token) return;
+            revokeSamplePending(spec);
+            renderSample(spec);
+            setSettingsStatus('Could not read that PDF (' + ((error && error.message) || 'unknown error') + '). Try the PDF again or upload a JPG/PNG image.', 'error');
+          }
+        });
+      }
+      var resetBtn = $(spec.resetBtn);
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          revokeSamplePending(spec);
+          spec.token++;
+          spec.reset = true;
+          clearSettingsStatus();
+          renderSample(spec);
+        });
+      }
+    }
+
+    async function uploadSampleAsset(path, body, contentType) {
+      var res = await sb.storage.from('project-media').upload(path, body, {
+        contentType: contentType,
+        cacheControl: '31536000'
+      });
+      if (res.error) throw res.error;
+      return sb.storage.from('project-media').getPublicUrl(path).data.publicUrl;
+    }
+
+    async function uploadSample(spec) {
+      var pending = spec.pending;
+      var rand = Math.random().toString(36).slice(2, 7);
+      var base = 'samples/' + spec.fileStub + '-' + Date.now() + '-' + rand;
+      if (pending.kind === 'pdf') {
+        var pdfUrl = await uploadSampleAsset(base + '.pdf', pending.file, 'application/pdf');
+        var previewBlob = pending.previewBlob;
+        if (!previewBlob) previewBlob = await pdfFirstPageBlob(pending.file);
+        var imgUrl = await uploadSampleAsset(base + '.jpg', previewBlob, 'image/jpeg');
+        return { pdf: pdfUrl, img: imgUrl };
+      }
+      var jpgBlob = await fileToJpeg(pending.file, 1400, 0.86);
+      var onlyImg = await uploadSampleAsset(base + '.jpg', jpgBlob, 'image/jpeg');
+      return { pdf: '', img: onlyImg };
+    }
+
+    function clearSettingsStatus() {
+      var el = $('#settingsStatus');
+      el.textContent = '';
+      el.className = 'status-line';
+    }
+
     async function loadSettings() {
       try {
+        clearSettingsStatus();
         var res = await sb.from('site_settings').select('*').eq('id', 1).maybeSingle();
         if (res.error) throw res.error;
         state.settings = res.data || null;
@@ -1646,6 +1893,18 @@
           $('#setWhatsapp').value = state.settings.whatsapp || '';
           $('#setOpen').checked = state.settings.internship_open !== false;
           $('#setNotice').value = state.settings.notice || '';
+          var hasSampleCols = Object.prototype.hasOwnProperty.call(state.settings, 'sample_offer_pdf');
+          var dbHint = $('#setSampleDbHint');
+          if (dbHint) dbHint.hidden = !!hasSampleCols;
+          Object.keys(SAMPLES).forEach(function (key) {
+            var spec = SAMPLES[key];
+            revokeSamplePending(spec);
+            spec.token++;
+            spec.reset = false;
+            spec.savedPdf = hasSampleCols ? String(state.settings[spec.dbPdf] || '') : '';
+            spec.savedImg = hasSampleCols ? String(state.settings[spec.dbImg] || '') : '';
+            renderSample(spec);
+          });
         }
       } catch (error) {
         handleError(error);
@@ -1680,19 +1939,53 @@
 
       btn.disabled = true;
       try {
-        var res = await sb.from('site_settings').update({
+        var payload = {
           fee_amount: fee,
           payment_link: link,
           whatsapp: whatsapp,
           internship_open: $('#setOpen').checked,
           notice: $('#setNotice').value.trim()
-        }).eq('id', 1);
+        };
+        var savedSamples = [];
+        var keys = Object.keys(SAMPLES);
+        for (var i = 0; i < keys.length; i++) {
+          var spec = SAMPLES[keys[i]];
+          if (spec.pending) {
+            btn.textContent = 'Uploading ' + spec.label.toLowerCase() + '\u2026';
+            var up = await uploadSample(spec);
+            payload[spec.dbPdf] = up.pdf;
+            payload[spec.dbImg] = up.img;
+            savedSamples.push({ spec: spec, pdf: up.pdf, img: up.img });
+          } else if (spec.reset) {
+            payload[spec.dbPdf] = '';
+            payload[spec.dbImg] = '';
+            savedSamples.push({ spec: spec, pdf: '', img: '' });
+          }
+        }
+        btn.textContent = 'Saving\u2026';
+        var res = await sb.from('site_settings').update(payload).eq('id', 1);
         if (res.error) throw res.error;
+        savedSamples.forEach(function (item) {
+          var itemSpec = item.spec;
+          revokeSamplePending(itemSpec);
+          itemSpec.token++;
+          itemSpec.reset = false;
+          itemSpec.savedPdf = item.pdf;
+          itemSpec.savedImg = item.img;
+          renderSample(itemSpec);
+        });
+        if (state.settings) {
+          savedSamples.forEach(function (item) {
+            state.settings[item.spec.dbPdf] = item.pdf;
+            state.settings[item.spec.dbImg] = item.img;
+          });
+        }
         setSettingsStatus('Settings saved. The website picks them up on the next page load.', 'ok');
       } catch (error) {
         setSettingsStatus((error && error.message) || 'Could not save settings.', 'error');
       } finally {
         btn.disabled = false;
+        btn.textContent = 'Save settings';
       }
     });
 
@@ -1735,6 +2028,7 @@
 
     wireAppFilters();
     wireEnqFilters();
+    Object.keys(SAMPLES).forEach(function (key) { wireSample(SAMPLES[key]); });
 
     sb.auth.getSession().then(function (res) {
       if (res && res.data && res.data.session) showDash();

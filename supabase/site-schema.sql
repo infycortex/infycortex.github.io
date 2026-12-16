@@ -347,5 +347,140 @@ revoke all on public.site_demos from anon;
 grant select on public.site_demos to anon;
 grant select, insert, update, delete on public.site_demos to authenticated;
 
--- Ask PostgREST to pick up the new tables immediately.
+-- 10. Internship documents: Offer Letter + Completion Certificate --------
+-- Every internship application gets a unique document number the moment it
+-- is saved (BEFORE INSERT trigger, safe across concurrent inserts):
+--   Offer reference : ICS/INT/<year>/001
+--   Certificate ID  : ICS/CERT/<year>/001   (same serial as the offer)
+-- Admin panel -> Applications -> expand a row -> Generate Offer Letter /
+-- Generate Completion Certificate prints the document in the Internship Kit
+-- format and saves the document dates + project summary back on the row.
+-- Safe to re-run.
+
+alter table public.site_applications
+  add column if not exists offer_ref text,
+  add column if not exists cert_id text,
+  add column if not exists start_date date,
+  add column if not exists end_date date,
+  add column if not exists offer_date date,
+  add column if not exists cert_issue_date date,
+  add column if not exists offer_learning text
+    check (offer_learning is null or char_length(offer_learning) <= 3000),
+  add column if not exists project_summary text
+    check (project_summary is null or char_length(project_summary) <= 600);
+
+create unique index if not exists site_applications_cert_id_key
+  on public.site_applications (cert_id) where cert_id is not null;
+create unique index if not exists site_applications_offer_ref_key
+  on public.site_applications (offer_ref) where offer_ref is not null;
+
+create table if not exists public.site_counters (
+  name text primary key,
+  value integer not null default 0
+);
+
+alter table public.site_counters enable row level security;
+revoke all on public.site_counters from anon, authenticated;
+
+-- Next serial for the current year (1 -> 001, 2 -> 002, ...).
+create or replace function public.site_next_intern_serial()
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_year text := to_char(now(), 'YYYY');
+  v_n integer;
+begin
+  insert into public.site_counters (name, value)
+  values ('intern-' || v_year, 1)
+  on conflict (name) do update set value = public.site_counters.value + 1
+  returning value into v_n;
+  return v_n;
+end $$;
+
+revoke all on function public.site_next_intern_serial() from public;
+
+create or replace function public.site_assign_intern_ids()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_year text := to_char(now(), 'YYYY');
+  v_n integer;
+begin
+  -- Public (anon) form inserts never choose their own numbers or document data.
+  if coalesce(current_setting('role', true), '') = 'anon' then
+    new.offer_ref := null;
+    new.cert_id := null;
+    new.start_date := null;
+    new.end_date := null;
+    new.offer_date := null;
+    new.cert_issue_date := null;
+    new.offer_learning := null;
+    new.project_summary := null;
+  end if;
+
+  if nullif(btrim(coalesce(new.cert_id, '')), '') is null then
+    v_n := public.site_next_intern_serial();
+    new.cert_id := 'ICS/CERT/' || v_year || '/' || lpad(v_n::text, 3, '0');
+    new.offer_ref := 'ICS/INT/' || v_year || '/' || lpad(v_n::text, 3, '0');
+  elsif nullif(btrim(coalesce(new.offer_ref, '')), '') is null then
+    new.offer_ref := replace(new.cert_id, '/CERT/', '/INT/');
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists site_applications_doc_ids on public.site_applications;
+create trigger site_applications_doc_ids
+  before insert on public.site_applications
+  for each row execute function public.site_assign_intern_ids();
+
+-- Backfill: give existing applications their numbers (oldest first).
+do $$
+declare
+  r record;
+  v_year text;
+  v_n integer;
+begin
+  for r in
+    select id, created_at, cert_id, offer_ref
+      from public.site_applications
+     where nullif(btrim(coalesce(cert_id, '')), '') is null
+        or nullif(btrim(coalesce(offer_ref, '')), '') is null
+     order by created_at asc, id asc
+  loop
+    if nullif(btrim(coalesce(r.cert_id, '')), '') is null
+       and nullif(btrim(coalesce(r.offer_ref, '')), '') is null then
+      v_year := to_char(r.created_at, 'YYYY');
+      insert into public.site_counters (name, value)
+      values ('intern-' || v_year, 1)
+      on conflict (name) do update set value = public.site_counters.value + 1
+      returning value into v_n;
+      update public.site_applications
+         set cert_id = 'ICS/CERT/' || v_year || '/' || lpad(v_n::text, 3, '0'),
+             offer_ref = 'ICS/INT/' || v_year || '/' || lpad(v_n::text, 3, '0')
+       where id = r.id;
+    elsif nullif(btrim(coalesce(r.offer_ref, '')), '') is null then
+      update public.site_applications
+         set offer_ref = replace(r.cert_id, '/CERT/', '/INT/')
+       where id = r.id;
+    else
+      update public.site_applications
+         set cert_id = replace(r.offer_ref, '/INT/', '/CERT/')
+       where id = r.id;
+    end if;
+  end loop;
+end $$;
+
+-- Signature + company stamp images for the generated documents (uploaded
+-- from Admin -> Settings). Empty string = clean signature line, no image.
+alter table public.site_settings
+  add column if not exists signature_image text not null default '',
+  add column if not exists stamp_image text not null default '';
+
+-- Ask PostgREST to pick up the new tables / columns immediately.
 notify pgrst, 'reload schema';

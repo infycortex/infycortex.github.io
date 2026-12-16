@@ -84,6 +84,9 @@ infycortex-solution/
 │   │   └── og-image.png        # Same share card (legacy filename)
 │   ├── images/
 │   │   └── founder-sushant-kakade.jpg  # Founder photo (About page)
+│   ├── docs/
+│   │   ├── logo.png            # Tight horizontal logo used on generated Offer Letters / Certificates
+│   │   └── icon.svg            # Symbol used as the certificate watermark
 │   ├── fonts/                  # Self-hosted woff2 (Inter + Sora, latin subsets)
 │   └── icons/                  # (icons are inline SVG in markup)
 │
@@ -112,12 +115,14 @@ The static pages talk directly to Supabase using the **publishable** key in `js/
 
 | Table | Public (anon) | Signed-in admin |
 | ----- | ------------- | --------------- |
-| `site_applications` | INSERT only (new + unpaid, no notes) | full read / update / delete |
+| `site_applications` | INSERT only (new + unpaid, no notes; document fields are reset by a trigger) | full read / update / delete |
 | `site_enquiries` | INSERT only (new, no notes) | full read / update / delete |
-| `site_settings` | SELECT only (fee, payment link, WhatsApp, notice, open flag, sample document URLs) | UPDATE |
+| `site_settings` | SELECT only (fee, payment link, WhatsApp, notice, open flag, sample document URLs, signature & stamp images) | UPDATE |
 | `site_projects` | SELECT only where `status = 'published'` | full read / insert / update / delete |
 | `site_demos` | SELECT only where `status = 'published'` | full read / insert / update / delete |
-| Storage `project-media` | public read (photos, videos, sample PDFs) | upload / replace / delete |
+| Storage `project-media` | public read (photos, videos, sample PDFs, signature/stamp images) | upload / replace / delete |
+
+`site_counters` (serial numbers for internship documents) is fully locked: RLS on, no grants to `anon` or `authenticated`; only the `security definer` trigger function touches it.
 
 Extra protection: CHECK constraints on lengths and allowed values, and a `BEFORE INSERT` trigger that rejects a second application from the same email within 12 hours (enquiries: 1 hour).
 
@@ -173,7 +178,7 @@ The form also carries a honeypot field and an inline status line (`role="status"
 
 `internship.html` has its own form (`#internForm`) handled by a separate block at the bottom of `js/script.js`. On submit:
 
-1. The form validates in the browser, then inserts the application into `site_applications` in Supabase with a generated application number (`ICX-XXXXXX`). A database trigger rejects a second application from the same email within 12 hours.
+1. The form validates in the browser, then inserts the application into `site_applications` in Supabase with a generated application number (`ICX-XXXXXX`). A `BEFORE INSERT` trigger assigns the document numbers at the same moment — Offer Ref `ICS/INT/<YYYY>/<NNN>` and Certificate ID `ICS/CERT/<YYYY>/<NNN>` (one shared serial per calendar year, so the offer and the certificate for the same intern carry matching numbers) — and a second trigger rejects a second application from the same email within 12 hours. Anonymous inserts always get fresh numbers; document fields sent by the public form are ignored.
 2. The page shows the application number, opens WhatsApp so the applicant also messages the office, and reveals a "Pay Program Fee" button if a payment link is configured.
 3. If the backend is unreachable (offline / file://), the form falls back to opening WhatsApp with the full application — nothing is lost, the application just isn't stored.
 
@@ -194,12 +199,14 @@ Defaults in `js/script.js` (`PAYMENT_LINK`, `FEE_LABEL`, `WHATSAPP_NUMBER`) are 
 The admin panel (`sushantakshada.html`) is a self-contained, unlisted, no-index page (no build step, same brand styling) backed by Supabase Auth. Real protection is the login + Row Level Security; keeping the filename unguessable only stops casual discovery:
 
 - Email + password login — the same account as the InfyCortex BizApp.
-- **Internship Applications** tab: stats bar (total / new / payment pending / paid), filters by status and payment, search by application no., name, email or phone. Expand a row to set status (`new`, `shortlisted`, `active`, `completed`, `rejected`), payment status (`unpaid`, `paid`, `refunded`), payment reference, and notes — or message the applicant on WhatsApp. Export CSV respects the active filters.
+- **Internship Applications** tab: stats bar (total / new / payment pending / paid), filters by status and payment, search by application no., name, email, phone or document number. Expand a row to set status (`new`, `shortlisted`, `active`, `completed`, `rejected`), payment status (`unpaid`, `paid`, `refunded`), payment reference, and notes — or message the applicant on WhatsApp. Export CSV respects the active filters (includes the document columns).
+  - **Generate documents**: every expanded row shows an **Internship documents** box with the Offer Ref / Certificate ID and two buttons — **Generate Offer Letter** (A4 portrait) and **Generate Completion Certificate** (A4 landscape). Both open the same document window in the company's Internship Kit format, with all details filled automatically from the saved application (name, college, course, email, phone, domain, dates, weekly commitment, ref no. / certificate ID). The left panel lets the admin review and adjust the details (domain, start/end dates, offer or issue date, mode, weekly commitment, reporting line, learning paragraph, certificate summary) with a live preview; **Save details** stores them on the application, and **Print / Save PDF** saves first and opens the browser print dialog (one document per print job, page size/orientation set by the document itself). Details are stored in `site_applications` (`offer_ref`, `cert_id`, `start_date`, `end_date`, `offer_date`, `cert_issue_date`, `offer_learning`, `project_summary`). Each new application gets its numbers automatically from the database trigger; existing applications are backfilled once by section 10 of the schema. Until section 10 is run, the buttons stay disabled with a one-time SQL hint.
 - **Enquiries** tab: contact-form enquiries with status (`new`, `replied`, `closed`), notes, WhatsApp / email links and CSV export.
 - **Our Work** tab has three sub-tabs: **Projects**, **Websites** and **Applications**.
   - **Projects**: add, edit, publish/draft and delete projects shown on `projects.html` — title, web address (slug), type (Software / Hardware / Both), short summary, full description, technologies, cover photo, extra photos (compressed in the browser and stored in the Supabase `project-media` bucket), video (upload an MP4 / WebM clip up to 50 MB or paste a YouTube / direct video link), live/demo link and sort order.
   - **Websites** / **Applications**: add, edit, publish/draft, search and delete the simple demo cards on the Websites and Applications tabs of `projects.html` — title, live link (https://…), short description (10–300 characters), cover image (compressed in the browser, stored in `project-media/websites/` or `project-media/apps/`), status and sort order; a View button opens `projects.html?tab=websites` / `?tab=apps`. Stored in `site_demos` (`kind = 'website'` or `'app'`). Requires section 9 of `supabase/site-schema.sql` once (until then the admin shows a one-time SQL hint).
 - **Settings** tab: fee, payment link, WhatsApp number, accept-applications toggle and notice — applied on the website's next page load. Also two sample-document uploads (Offer Letter and Completion Certificate) for the internship page: upload a PDF (first page is rendered automatically with the bundled pdf.js as the website preview image) or a JPG / PNG / WebP image; files go to `project-media/samples/` and the URLs are stored in `site_settings` (`sample_offer_pdf`, `sample_offer_img`, `sample_cert_pdf`, `sample_cert_img`). Leaving them empty (or "Use website default instead") keeps the built-in files in `assets/samples/`. Requires section 8 of `supabase/site-schema.sql` once.
+  - **Signature & company stamp** (used on the generated Offer Letter and Completion Certificate): upload a PNG (transparent background works best) or JPG, max 2 MB each; files go to `project-media/brand/` and the URLs are stored in `site_settings` (`signature_image`, `stamp_image`). "Remove" clears the image; when empty the documents print a clean signature line without an image. Requires section 10 of `supabase/site-schema.sql` once (until then the inputs are disabled with a one-time SQL hint).
 
 ## Contact Channels & Social Links
 

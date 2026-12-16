@@ -3403,7 +3403,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       try {
         var page = await pdf.getPage(1);
         var base = page.getViewport({ scale: 1 });
-        var viewport = page.getViewport({ scale: Math.min(2, Math.max(1, 1400 / base.width)) });
+        var viewport = page.getViewport({ scale: Math.min(2, Math.max(1, 900 / base.width)) });
         var canvas = document.createElement('canvas');
         canvas.width = Math.round(viewport.width);
         canvas.height = Math.round(viewport.height);
@@ -3415,7 +3415,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
           canvas.toBlob(function (blob) {
             if (blob) resolve(blob);
             else reject(new Error('Could not build the preview image from the PDF'));
-          }, 'image/jpeg', 0.86);
+          }, 'image/jpeg', 0.78);
         });
       } finally {
         try { pdf.destroy(); } catch (e) { /* ignore */ }
@@ -3532,7 +3532,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         var imgUrl = await uploadSampleAsset(base + '.jpg', previewBlob, 'image/jpeg');
         return { pdf: pdfUrl, img: imgUrl };
       }
-      var jpgBlob = await fileToJpeg(pending.file, 1400, 0.86);
+      var jpgBlob = await fileToJpeg(pending.file, 900, 0.78);
       var onlyImg = await uploadSampleAsset(base + '.jpg', jpgBlob, 'image/jpeg');
       return { pdf: '', img: onlyImg };
     }

@@ -11,6 +11,8 @@
   var navToggle = document.querySelector('.nav-toggle');
   var mainNav = document.querySelector('.main-nav');
   var backToTop = document.querySelector('.back-to-top');
+  var whatsappFloat = document.querySelector('.whatsapp-float');
+  var mobileMq = window.matchMedia('(max-width: 768px)');
   var dropdownItem = mainNav ? mainNav.querySelector('.has-dropdown') : null;
   var dropdownTrigger = dropdownItem ? dropdownItem.querySelector(':scope > a') : null;
 
@@ -98,8 +100,13 @@
   function onScroll() {
     if (header) header.classList.toggle('scrolled', window.scrollY > 8);
     if (backToTop) backToTop.classList.toggle('visible', window.scrollY > 500);
+    // On small screens the WhatsApp button waits until the hero is scrolled past,
+    // so it never sits on top of the hero buttons.
+    if (whatsappFloat) whatsappFloat.classList.toggle('visible', !mobileMq.matches || window.scrollY > 240);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
+  if (mobileMq.addEventListener) mobileMq.addEventListener('change', onScroll);
+  else if (mobileMq.addListener) mobileMq.addListener(onScroll);
   onScroll();
 
   if (backToTop) {
@@ -120,8 +127,12 @@
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12 });
-    revealEls.forEach(function (el) { observer.observe(el); });
+    }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
+    revealEls.forEach(function (el) {
+      // Anything already on screen at load shows immediately (tall sections included).
+      if (el.getBoundingClientRect().top < window.innerHeight - 40) el.classList.add('visible');
+      else observer.observe(el);
+    });
   } else {
     revealEls.forEach(function (el) { el.classList.add('visible'); });
   }

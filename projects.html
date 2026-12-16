@@ -122,16 +122,16 @@
         </nav>
         <h1>Our Work</h1>
         <p>Projects, websites and applications we have designed, built and delivered. Open a project for full details, or visit our live websites and applications.</p>
-        <nav class="page-tabs work-tabs" aria-label="Our Work sections">
-          <button type="button" class="page-tab work-tab is-active" data-work-tab="projects" aria-pressed="true">
+        <nav class="hero-actions work-tabs" aria-label="Our Work sections">
+          <button type="button" class="btn btn-primary work-tab is-active" data-work-tab="projects" aria-pressed="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
             Projects
           </button>
-          <button type="button" class="page-tab work-tab" data-work-tab="websites" aria-pressed="false">
+          <button type="button" class="btn btn-outline work-tab" data-work-tab="websites" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
             Websites
           </button>
-          <button type="button" class="page-tab work-tab" data-work-tab="apps" aria-pressed="false">
+          <button type="button" class="btn btn-outline work-tab" data-work-tab="apps" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
             Applications
           </button>
@@ -756,6 +756,8 @@
       workTabs.forEach(function (btn) {
         var on = btn.dataset.workTab === name;
         btn.classList.toggle('is-active', on);
+        btn.classList.toggle('btn-primary', on);
+        btn.classList.toggle('btn-outline', !on);
         btn.setAttribute('aria-pressed', String(on));
       });
       Object.keys(workPanels).forEach(function (key) {

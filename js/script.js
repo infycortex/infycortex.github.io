@@ -456,6 +456,39 @@
     var el = field(id);
     return el ? el.value.trim() : '';
   }
+  function choiceValue(name) {
+    var checked = form.querySelector('input[type="radio"][name="' + name + '"]:checked');
+    return checked ? checked.value : '';
+  }
+  function setGroupError(id, message) {
+    var wrap = field(id + 'Group');
+    var errorEl = form.querySelector('[data-error-for="' + id + '"]');
+    if (message) {
+      if (wrap) wrap.classList.add('error');
+      if (errorEl) errorEl.textContent = message;
+      return false;
+    }
+    if (wrap) wrap.classList.remove('error');
+    if (errorEl) errorEl.textContent = '';
+    return true;
+  }
+  function syncOptionCards() {
+    Array.prototype.forEach.call(form.querySelectorAll('.option-card, .option-pill'), function (card) {
+      var input = card.querySelector('input[type="radio"]');
+      if (input) card.classList.toggle('is-selected', input.checked);
+    });
+  }
+
+  var whyInput = field('why');
+  var whyCount = field('whyCount');
+  function updateWhyCount() {
+    if (!whyInput || !whyCount) return;
+    var n = whyInput.value.trim().length;
+    whyCount.textContent = n >= 20 ? '✓ ' + n + ' characters' : n + ' / 20 min';
+    whyCount.classList.toggle('ok', n >= 20);
+  }
+  if (whyInput) whyInput.addEventListener('input', updateWhyCount);
+  updateWhyCount();
 
   var statusBox = form.querySelector('.form-status');
   var payWrap = form.querySelector('#internPayWrap');
@@ -507,9 +540,9 @@
     ok = setError(field('city'), trimValue('city').length >= 2 ? '' : 'Please enter your city.') && ok;
     ok = setError(field('college'), trimValue('college').length >= 2 ? '' : 'Please enter your college or institute.') && ok;
     ok = setError(field('course'), trimValue('course').length >= 2 ? '' : 'Please enter your course and year.') && ok;
-    ok = setError(field('domain'), trimValue('domain') ? '' : 'Please select a domain.') && ok;
+    ok = setGroupError('domain', choiceValue('domain') ? '' : 'Please select a domain.') && ok;
     ok = setError(field('startMonth'), trimValue('startMonth') ? '' : 'Please select a start month.') && ok;
-    ok = setError(field('commitment'), trimValue('commitment') ? '' : 'Please select your daily commitment.') && ok;
+    ok = setGroupError('commitment', choiceValue('commitment') ? '' : 'Please select your daily commitment.') && ok;
     ok = setError(field('skills'), trimValue('skills').length >= 2 ? '' : 'Please list your skills, or write "none yet".') && ok;
     ok = setError(field('why'), trimValue('why').length >= 20 ? '' : 'Please write at least a couple of sentences (20+ characters).') && ok;
 
@@ -530,7 +563,11 @@
 
   var attempted = false;
   function onFieldEdit(event) {
-    if (attempted || event.target.classList.contains('error')) validate();
+    if (event.target.type === 'radio') syncOptionCards();
+    var optionGroup = event.target.closest ? event.target.closest('.option-group') : null;
+    if (attempted || event.target.classList.contains('error') || (optionGroup && optionGroup.classList.contains('error'))) {
+      if (attempted && validate() && statusBox && statusBox.classList.contains('error')) setStatus('', '');
+    }
   }
   form.addEventListener('input', onFieldEdit);
   form.addEventListener('change', onFieldEdit);
@@ -551,9 +588,9 @@
       city: trimValue('city'),
       college: trimValue('college'),
       course: trimValue('course'),
-      domain: trimValue('domain'),
+      domain: choiceValue('domain'),
       start: trimValue('startMonth'),
-      commitment: trimValue('commitment'),
+      commitment: choiceValue('commitment'),
       skills: trimValue('skills'),
       why: trimValue('why'),
       portfolio: trimValue('portfolio'),
@@ -572,9 +609,9 @@
       'City: ' + trimValue('city'),
       'College / Institute: ' + trimValue('college'),
       'Course & Year: ' + trimValue('course'),
-      'Domain: ' + trimValue('domain'),
+      'Domain: ' + choiceValue('domain'),
       'Preferred Start: ' + trimValue('startMonth'),
-      'Daily Commitment: ' + trimValue('commitment'),
+      'Daily Commitment: ' + choiceValue('commitment'),
       'Skills / Tools: ' + trimValue('skills'),
       'Portfolio / GitHub / LinkedIn: ' + (trimValue('portfolio') || 'Not provided'),
       'Fee: ' + FEE_LABEL + ' (payment link after confirmation)',
@@ -702,8 +739,14 @@
     }
 
     if (!validate()) {
-      var invalidField = form.querySelector('.error');
-      if (invalidField) invalidField.focus();
+      var invalidField = form.querySelector('input.error, select.error, textarea.error, .error input');
+      if (invalidField) {
+        if (invalidField.scrollIntoView) {
+          try { invalidField.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+        }
+        try { invalidField.focus({ preventScroll: true }); } catch (e2) { invalidField.focus(); }
+      }
+      setStatus('Please fix the highlighted fields and submit again.', 'error');
       return;
     }
 

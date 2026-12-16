@@ -1126,6 +1126,250 @@ main .legal a,
 .pay-confirm .btn { margin-top: 14px; }
 .form-card > p .required { color: #DC2626; }
 
+/* Internship form — grouped, friendly layout */
+.form-card-head {
+  margin-bottom: 24px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+.form-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.09);
+  color: var(--blue-dark);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.form-badge svg { width: 15px; height: 15px; }
+.form-card-head h2 { margin: 0 0 8px; }
+.form-card-head p { margin: 0; font-size: 0.93rem; }
+.form-trust {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 14px 0 0;
+  padding: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--slate);
+}
+.form-trust li { display: inline-flex; align-items: center; gap: 7px; }
+.form-trust li::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  background: #DCFCE7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315803D' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center / 10px 10px no-repeat;
+}
+
+#internForm .field-error:empty { min-height: 0; margin-top: 0; }
+
+.form-section {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding: 0 0 10px;
+  margin: 0 0 22px;
+  min-width: 0;
+}
+.form-section:last-of-type { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+.form-section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 18px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+.form-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--white);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.form-group .label-like {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+.form-group .label-like .required { color: #DC2626; }
+
+.label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.label-row label { margin-bottom: 8px; }
+.char-count {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.char-count.ok { color: #15803D; }
+
+.field-hint {
+  display: block;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.option-grid .option-card--wide { grid-column: 1 / -1; }
+.form-group .option-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 14px 14px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  background: var(--white);
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+}
+.option-card input,
+.option-pill input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.option-check {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+  border: 2px solid #CBD5E1;
+  border-radius: 50%;
+  background: var(--white);
+  transition: border-color var(--transition);
+}
+.option-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.option-card strong { font-size: 0.92rem; font-weight: 600; color: var(--navy); line-height: 1.3; }
+.option-card small { font-size: 0.79rem; font-weight: 400; color: var(--text-muted); line-height: 1.4; }
+.form-group .option-card:hover { border-color: #B6C6F5; }
+.option-card:focus-within,
+.option-pill:focus-within { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25); }
+.option-card.is-selected {
+  border-color: var(--blue);
+  background: #F5F8FF;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+.option-card.is-selected .option-check { border-color: var(--blue); }
+.option-card.is-selected .option-check::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.pill-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.form-group .option-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 12px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+}
+.option-pill span { display: flex; flex-direction: column; gap: 2px; }
+.option-pill strong { font-size: 0.88rem; font-weight: 600; color: var(--navy); }
+.option-pill small { font-size: 0.74rem; font-weight: 500; color: var(--text-muted); }
+.form-group .option-pill:hover { border-color: #B6C6F5; }
+.option-pill.is-selected {
+  border-color: var(--blue);
+  background: #F5F8FF;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+.option-pill.is-selected strong { color: var(--blue-dark); }
+
+.option-group.error .option-card,
+.option-group.error .option-pill { border-color: #DC2626; }
+
+.confirm-list { display: flex; flex-direction: column; }
+#internForm .checkbox-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-soft);
+  transition: border-color var(--transition), background var(--transition);
+}
+#internForm .checkbox-field input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+#internForm .checkbox-field label {
+  margin: 0;
+  font-size: 0.87rem;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--navy);
+  cursor: pointer;
+}
+#internForm .checkbox-field:has(input:checked) { border-color: #A5B4FC; background: #F5F8FF; }
+#internForm .confirm-list .field-error { margin: 6px 0 10px 4px; }
+#internForm .confirm-list .field-error:empty { margin: 0; }
+#internForm .consent-note {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: #F8FAFC;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.form-actions { margin-top: 8px; }
+.form-submit { width: 100%; justify-content: center; padding: 16px 28px; font-size: 1rem; }
+.form-submit-note {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+#internForm .pay-confirm { border-style: solid; border-color: var(--border); }
+#internForm .form-note { text-align: center; }
+
 /* ---------- 14. Values / lists ---------- */
 .value-card .card-icon { background: var(--navy); color: var(--cyan); }
 
@@ -1445,6 +1689,9 @@ main .legal a,
   .btn { width: 100%; justify-content: center; }
   .hero-actions { flex-direction: column; align-items: stretch; }
   .project-actions .btn { width: auto; flex: 1; }
+  .option-grid, .pill-grid { grid-template-columns: 1fr; }
+  .form-trust { gap: 6px 14px; }
+  .form-card-head h2 { font-size: 1.3rem; }
 }
 
 @media (max-width: 340px) {

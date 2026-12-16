@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <script>document.documentElement.classList.add('js');</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Our Work &mdash; Software &amp; Hardware Projects | InfyCortex</title>
-  <meta name="description" content="Explore real projects built by InfyCortex Solution &mdash; software applications and hardware builds. View details and contact us to buy or customise.">
+  <title>Our Work &mdash; Projects, Websites &amp; Applications | InfyCortex</title>
+  <meta name="description" content="Explore the work of InfyCortex Solution &mdash; software and hardware projects, live websites and applications. View details and contact us to buy or customise.">
   <meta name="author" content="InfyCortex Solution">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#0B1F3A">
@@ -17,12 +17,12 @@
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="en_IN">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Our Work &mdash; Software &amp; Hardware Projects | InfyCortex">
-  <meta name="twitter:description" content="Explore real projects built by InfyCortex Solution &mdash; software applications and hardware builds. View details and contact us to buy or customise.">
+  <meta name="twitter:title" content="Our Work &mdash; Projects, Websites &amp; Applications | InfyCortex">
+  <meta name="twitter:description" content="Explore the work of InfyCortex Solution &mdash; software and hardware projects, live websites and applications. View details and contact us to buy or customise.">
   <meta name="twitter:image" content="https://infycortex.com/assets/logo/og-image.png">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Our Work &mdash; Software &amp; Hardware Projects | InfyCortex">
-  <meta property="og:description" content="Explore real projects built by InfyCortex Solution &mdash; software applications and hardware builds. View details and contact us to buy or customise.">
+  <meta property="og:title" content="Our Work &mdash; Projects, Websites &amp; Applications | InfyCortex">
+  <meta property="og:description" content="Explore the work of InfyCortex Solution &mdash; software and hardware projects, live websites and applications. View details and contact us to buy or customise.">
   <link rel="icon" href="./assets/logo/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="./assets/logo/favicon.ico" sizes="32x32">
   <link rel="icon" href="./assets/logo/favicon.ico" sizes="32x32">
@@ -121,11 +121,25 @@
           </ol>
         </nav>
         <h1>Our Work</h1>
-        <p>Software and hardware projects we have designed, built and delivered. Filter by type, and open any project to see the full details.</p>
+        <p>Projects, websites and applications we have designed, built and delivered. Open a project for full details, or visit our live websites and applications.</p>
+        <nav class="page-tabs work-tabs" aria-label="Our Work sections">
+          <button type="button" class="page-tab work-tab is-active" data-work-tab="projects" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            Projects
+          </button>
+          <button type="button" class="page-tab work-tab" data-work-tab="websites" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            Websites
+          </button>
+          <button type="button" class="page-tab work-tab" data-work-tab="apps" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            Applications
+          </button>
+        </nav>
       </div>
     </section>
 
-    <section aria-labelledby="projects-heading">
+    <section class="work-panel" id="workPanelProjects" aria-labelledby="projects-heading">
       <div class="container">
         <h2 id="projects-heading" class="sr-only">Projects</h2>
         <div class="project-filters" role="group" aria-label="Filter projects by type">
@@ -136,6 +150,22 @@
         </div>
         <div class="projects-grid" id="projectsGrid" aria-live="polite"></div>
         <p class="projects-empty" id="projectsEmpty" hidden>Loading projects&hellip;</p>
+      </div>
+    </section>
+
+    <section class="work-panel" id="workPanelWebsites" aria-labelledby="websites-heading" hidden>
+      <div class="container">
+        <h2 id="websites-heading" class="sr-only">Websites</h2>
+        <div class="projects-grid" id="websitesGrid" aria-live="polite"></div>
+        <p class="projects-empty" id="websitesEmpty" hidden>Loading websites&hellip;</p>
+      </div>
+    </section>
+
+    <section class="work-panel" id="workPanelApps" aria-labelledby="apps-heading" hidden>
+      <div class="container">
+        <h2 id="apps-heading" class="sr-only">Applications</h2>
+        <div class="projects-grid" id="appsGrid" aria-live="polite"></div>
+        <p class="projects-empty" id="appsEmpty" hidden>Loading applications&hellip;</p>
       </div>
     </section>
 
@@ -258,6 +288,17 @@
     var buttons = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
     var projects = [];
     var active = 'all';
+
+    var workTabs = Array.prototype.slice.call(document.querySelectorAll('.work-tab'));
+    var workPanels = {
+      projects: document.getElementById('workPanelProjects'),
+      websites: document.getElementById('workPanelWebsites'),
+      apps: document.getElementById('workPanelApps')
+    };
+    var demoGrids = { websites: document.getElementById('websitesGrid'), apps: document.getElementById('appsGrid') };
+    var demoEmpty = { websites: document.getElementById('websitesEmpty'), apps: document.getElementById('appsEmpty') };
+    var demos = { websites: [], apps: [], failed: false };
+    var workTab = 'projects';
 
     function safeUrl(value) {
       var url = String(value || '').trim();
@@ -495,6 +536,7 @@
         try {
           var u = new URL(window.location.href);
           u.searchParams.set('project', p.slug);
+          u.searchParams.delete('tab');
           history.pushState({ project: p.slug }, '', u.pathname + u.search + u.hash);
         } catch (e) { /* history not available */ }
       }
@@ -534,7 +576,7 @@
       closingViaHistory = false;
       var slug = paramProject();
       var p = slug ? findProject(slug) : null;
-      if (p) openModal(p, true);
+      if (p) { setWorkTab('projects', true); openModal(p, true); }
       else hideModal();
     });
     document.addEventListener('keydown', function (event) {
@@ -613,6 +655,126 @@
       return card;
     }
 
+    function hostLabel(url) {
+      try {
+        var u = new URL(url);
+        var host = u.hostname.replace(/^www\./, '');
+        var path = u.pathname && u.pathname !== '/' ? u.pathname.replace(/\/+$/, '') : '';
+        return host + path;
+      } catch (e) { return url; }
+    }
+
+    function makeDemoCard(item, kind) {
+      var url = safeUrl(item.link_url);
+      var title = item.title || (kind === 'app' ? 'Application' : 'Website');
+      var card = document.createElement('a');
+      card.className = 'project-card demo-card';
+      if (url) {
+        card.href = url;
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+      }
+
+      var thumb = document.createElement('div');
+      thumb.className = 'project-thumb';
+      var cover = safeUrl(item.cover_image);
+      var fallback = document.createElement('span');
+      fallback.className = 'thumb-fallback';
+      fallback.textContent = title;
+      if (cover) {
+        var img = document.createElement('img');
+        img.src = cover;
+        img.alt = title + ' cover image';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.addEventListener('error', function () { img.remove(); thumb.appendChild(fallback); });
+        thumb.appendChild(img);
+      } else {
+        thumb.appendChild(fallback);
+      }
+      card.appendChild(thumb);
+
+      var body = document.createElement('div');
+      body.className = 'project-body';
+
+      var h3 = document.createElement('h3');
+      h3.textContent = title;
+      body.appendChild(h3);
+
+      if (url) {
+        var linkLine = document.createElement('span');
+        linkLine.className = 'demo-link';
+        var host = document.createElement('span');
+        host.textContent = hostLabel(url);
+        linkLine.appendChild(host);
+        linkLine.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>');
+        body.appendChild(linkLine);
+      }
+
+      if (item.summary) {
+        var sum = document.createElement('p');
+        sum.textContent = item.summary;
+        body.appendChild(sum);
+      }
+
+      var link = document.createElement('span');
+      link.className = 'card-link';
+      link.innerHTML = (kind === 'app' ? 'Open application' : 'Visit website') + ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+      body.appendChild(link);
+
+      card.appendChild(body);
+      return card;
+    }
+
+    function renderDemos() {
+      ['websites', 'apps'].forEach(function (key) {
+        var g = demoGrids[key];
+        var emptyEl = demoEmpty[key];
+        if (!g || !emptyEl) return;
+        g.innerHTML = '';
+        demos[key].forEach(function (item) {
+          g.appendChild(makeDemoCard(item, key === 'apps' ? 'app' : 'website'));
+        });
+        emptyEl.hidden = demos[key].length > 0;
+        if (!demos[key].length) {
+          if (demos.failed) {
+            emptyEl.textContent = key === 'apps'
+              ? 'Could not load applications right now. Please refresh or contact us.'
+              : 'Could not load websites right now. Please refresh or contact us.';
+          } else {
+            emptyEl.textContent = key === 'apps'
+              ? 'Applications are being added \u2014 check back soon.'
+              : 'Websites are being added \u2014 check back soon.';
+          }
+        }
+      });
+    }
+
+    function setWorkTab(name, keepUrl) {
+      if (name !== 'websites' && name !== 'apps') name = 'projects';
+      workTab = name;
+      workTabs.forEach(function (btn) {
+        var on = btn.dataset.workTab === name;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+      Object.keys(workPanels).forEach(function (key) {
+        if (workPanels[key]) workPanels[key].hidden = key !== name;
+      });
+      if (!keepUrl) {
+        try {
+          var u = new URL(window.location.href);
+          if (name === 'projects') u.searchParams.delete('tab');
+          else u.searchParams.set('tab', name);
+          history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+        } catch (e) { /* ignore */ }
+      }
+    }
+
+    workTabs.forEach(function (btn) {
+      btn.addEventListener('click', function () { setWorkTab(btn.dataset.workTab); });
+    });
+
     function render() {
       grid.innerHTML = '';
       var list = projects.filter(function (p) {
@@ -651,9 +813,17 @@
       active = initial;
     }
 
+    var startTab = '';
+    try { startTab = (new URLSearchParams(window.location.search).get('tab') || '').toLowerCase(); } catch (e) {}
+    if (startTab === 'websites' || startTab === 'apps') setWorkTab(startTab, true);
+
     empty.hidden = false;
+    if (demoEmpty.websites) demoEmpty.websites.hidden = false;
+    if (demoEmpty.apps) demoEmpty.apps.hidden = false;
     if (!backend || !backend.url || !backend.key) {
       empty.textContent = 'Could not load projects right now. Please refresh or contact us.';
+      demos.failed = true;
+      renderDemos();
       return;
     }
 
@@ -668,13 +838,31 @@
       var wanted = paramProject();
       if (wanted) {
         var target = findProject(wanted);
-        if (target) openModal(target, true);
+        if (target) { setWorkTab('projects', true); openModal(target, true); }
       }
     }).catch(function () {
       projects = [];
       grid.innerHTML = '';
       empty.hidden = false;
       empty.textContent = 'Could not load projects right now. Please refresh or contact us.';
+    });
+
+    fetch(backend.url + '/rest/v1/site_demos?select=kind,title,summary,link_url,cover_image,sort_order,created_at&status=eq.published&order=sort_order.asc,created_at.desc', {
+      headers: { apikey: backend.key, Authorization: 'Bearer ' + backend.key }
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      var rows = Array.isArray(data) ? data : [];
+      demos.websites = rows.filter(function (r) { return r && r.kind === 'website'; });
+      demos.apps = rows.filter(function (r) { return r && r.kind === 'app'; });
+      demos.failed = false;
+      renderDemos();
+    }).catch(function () {
+      demos.websites = [];
+      demos.apps = [];
+      demos.failed = true;
+      renderDemos();
     });
   })();
   </script>

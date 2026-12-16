@@ -16,7 +16,7 @@ The site is pure HTML5, CSS3 and vanilla JavaScript and runs on any static host 
 | Styling    | CSS3 (Grid, Flexbox, animations)                       |
 | Scripting  | Vanilla JavaScript (no frameworks, no build step)      |
 | Backend    | Supabase — PostgREST API + Auth (`supabase/site-schema.sql`) |
-| Database   | Supabase Postgres (three `site_*` tables)              |
+| Database   | Supabase Postgres (five `site_*` tables)               |
 | Hosting    | GitHub Pages (static) — or any static host             |
 
 No frameworks, no build step, no Composer or npm install.
@@ -38,7 +38,7 @@ infycortex-solution/
 ├── index.html                  # Home
 ├── why-us.html                 # Why InfyCortex
 ├── features.html               # Development capabilities
-├── projects.html               # Our Work — published projects grid (All / Software / Hardware / Both filters); clicking a card opens a blurred-backdrop detail modal (?project=slug) with full details, photos, video and buy/contact CTA
+├── projects.html               # Our Work — three tabs in the hero: Projects (grid with All / Software / Hardware / Both filters; clicking a card opens a blurred-backdrop detail modal, ?project=slug, with full details, photos, video and buy/contact CTA), Websites and Applications (simple external-link cards from site_demos: cover image, title, link, short description; deep links ?tab=websites and ?tab=apps)
 ├── project.html                # Tiny redirect for old links → projects.html?project=slug (noindex)
 ├── services.html               # Services overview + detail sections
 ├── websites.html               # Website development
@@ -116,6 +116,7 @@ The static pages talk directly to Supabase using the **publishable** key in `js/
 | `site_enquiries` | INSERT only (new, no notes) | full read / update / delete |
 | `site_settings` | SELECT only (fee, payment link, WhatsApp, notice, open flag, sample document URLs) | UPDATE |
 | `site_projects` | SELECT only where `status = 'published'` | full read / insert / update / delete |
+| `site_demos` | SELECT only where `status = 'published'` | full read / insert / update / delete |
 | Storage `project-media` | public read (photos, videos, sample PDFs) | upload / replace / delete |
 
 Extra protection: CHECK constraints on lengths and allowed values, and a `BEFORE INSERT` trigger that rejects a second application from the same email within 12 hours (enquiries: 1 hour).
@@ -195,7 +196,9 @@ The admin panel (`sushantakshada.html`) is a self-contained, unlisted, no-index 
 - Email + password login — the same account as the InfyCortex BizApp.
 - **Internship Applications** tab: stats bar (total / new / payment pending / paid), filters by status and payment, search by application no., name, email or phone. Expand a row to set status (`new`, `shortlisted`, `active`, `completed`, `rejected`), payment status (`unpaid`, `paid`, `refunded`), payment reference, and notes — or message the applicant on WhatsApp. Export CSV respects the active filters.
 - **Enquiries** tab: contact-form enquiries with status (`new`, `replied`, `closed`), notes, WhatsApp / email links and CSV export.
-- **Our Work** tab: add, edit, publish/draft and delete projects shown on `projects.html` — title, web address (slug), type (Software / Hardware / Both), short summary, full description, technologies, cover photo, extra photos (compressed in the browser and stored in the Supabase `project-media` bucket), video (upload an MP4 / WebM clip up to 50 MB or paste a YouTube / direct video link), live/demo link and sort order.
+- **Our Work** tab has three sub-tabs: **Projects**, **Websites** and **Applications**.
+  - **Projects**: add, edit, publish/draft and delete projects shown on `projects.html` — title, web address (slug), type (Software / Hardware / Both), short summary, full description, technologies, cover photo, extra photos (compressed in the browser and stored in the Supabase `project-media` bucket), video (upload an MP4 / WebM clip up to 50 MB or paste a YouTube / direct video link), live/demo link and sort order.
+  - **Websites** / **Applications**: add, edit, publish/draft, search and delete the simple demo cards on the Websites and Applications tabs of `projects.html` — title, live link (https://…), short description (10–300 characters), cover image (compressed in the browser, stored in `project-media/websites/` or `project-media/apps/`), status and sort order; a View button opens `projects.html?tab=websites` / `?tab=apps`. Stored in `site_demos` (`kind = 'website'` or `'app'`). Requires section 9 of `supabase/site-schema.sql` once (until then the admin shows a one-time SQL hint).
 - **Settings** tab: fee, payment link, WhatsApp number, accept-applications toggle and notice — applied on the website's next page load. Also two sample-document uploads (Offer Letter and Completion Certificate) for the internship page: upload a PDF (first page is rendered automatically with the bundled pdf.js as the website preview image) or a JPG / PNG / WebP image; files go to `project-media/samples/` and the URLs are stored in `site_settings` (`sample_offer_pdf`, `sample_offer_img`, `sample_cert_pdf`, `sample_cert_img`). Leaving them empty (or "Use website default instead") keeps the built-in files in `assets/samples/`. Requires section 8 of `supabase/site-schema.sql` once.
 
 ## Contact Channels & Social Links

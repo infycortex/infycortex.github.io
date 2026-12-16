@@ -338,6 +338,20 @@
     .sample-doc .file-input { font-size: 0.8rem; padding: 9px; }
     .sample-doc .btn-xs { margin-top: 10px; padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; align-self: flex-start; }
 
+    /* Our Work sub-tabs (Projects / Websites / Applications) */
+    .subtabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .subtabs .subtab {
+      background: #EEF3FB;
+      color: var(--navy);
+      border: 1.5px solid transparent;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 600;
+      font-size: 0.84rem;
+    }
+    .subtabs .subtab:hover { border-color: var(--blue); }
+    .subtabs .subtab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
     [hidden] { display: none !important; }
 
     @media (max-width: 820px) {
@@ -379,7 +393,7 @@
 
     <section id="dashView" hidden>
       <h1 class="page-title">Website Admin</h1>
-      <p class="page-sub">Internship applications, enquiries and Our Work projects &mdash; saved straight to Supabase.</p>
+      <p class="page-sub">Internship applications, enquiries and Our Work (projects, websites &amp; applications) &mdash; saved straight to Supabase.</p>
 
       <div class="tabs" role="tablist">
         <button type="button" data-tab="apps" class="active" role="tab">Internship Applications</button>
@@ -506,8 +520,15 @@
         </div>
       </div>
 
-      <!-- Our Work (projects) -->
+      <!-- Our Work (projects / websites / applications) -->
       <div id="panelProjects" hidden>
+        <div class="subtabs" role="tablist" aria-label="Our Work sections">
+          <button type="button" class="subtab active" data-worktab="projects" role="tab" aria-selected="true">Projects</button>
+          <button type="button" class="subtab" data-worktab="websites" role="tab" aria-selected="false">Websites</button>
+          <button type="button" class="subtab" data-worktab="apps" role="tab" aria-selected="false">Applications</button>
+        </div>
+
+        <div id="workPanelProjects">
         <div class="toolbar">
           <div class="field grow">
             <label for="projSearch">Projects</label>
@@ -635,6 +656,173 @@
           </div>
           <p class="status-line" id="projFormStatus" role="status"></p>
         </form>
+        </div>
+
+        <!-- Our Work: Websites -->
+        <div id="workPanelWebsites" hidden>
+          <div class="toolbar">
+            <div class="field grow">
+              <label for="webSearch">Websites</label>
+              <input type="search" id="webSearch" placeholder="Search by title or link">
+            </div>
+            <div class="actions">
+              <button type="button" class="btn" id="webNew">+ Add new website</button>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cover</th>
+                    <th>Website</th>
+                    <th>Status</th>
+                    <th>Order</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="webRows"></tbody>
+              </table>
+            </div>
+            <p class="empty" id="webEmpty" hidden>No websites yet. Click &ldquo;Add new website&rdquo; to create your first one.</p>
+          </div>
+
+          <form class="settings-card project-form" id="webForm" hidden novalidate style="margin-top: 22px;">
+            <h2 id="webFormTitle">Add new website</h2>
+            <p class="hint" style="margin: 0 0 18px;">Published websites appear in the <strong>Websites</strong> tab of the Our Work page. Each card shows the cover image, the link and the short description below it.</p>
+            <input type="hidden" id="webId">
+
+            <div class="field">
+              <label for="webTitle">Website title *</label>
+              <input type="text" id="webTitle" maxlength="120" required placeholder="e.g. InfyCortex Portfolio">
+            </div>
+
+            <div class="field">
+              <label for="webLink">Website link *</label>
+              <input type="url" id="webLink" maxlength="600" required placeholder="https://example.com">
+              <p class="hint">Visitors open this link in a new tab when they click the card. Must start with https:// or http://</p>
+            </div>
+
+            <div class="field">
+              <label for="webSummary">Short description *</label>
+              <textarea id="webSummary" maxlength="300" required placeholder="1&ndash;2 lines shown below the link on the card."></textarea>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="webState">Status</label>
+                <select id="webState">
+                  <option value="published">Published (visible on website)</option>
+                  <option value="draft">Draft (hidden)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="webOrder">Sort order</label>
+                <input type="number" id="webOrder" value="0" step="1">
+                <p class="hint">Lower numbers show first.</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="webCover">Cover image *</label>
+              <input type="file" id="webCover" class="file-input" accept="image/jpeg,image/png,image/webp">
+              <p class="hint">Shown at the top of the card (best size 1600&times;1000, 16:10). Large images are compressed automatically.</p>
+              <div id="webCoverPreview" class="thumb-strip" hidden></div>
+            </div>
+
+            <div class="field">
+              <div class="row-actions-cell">
+                <button type="submit" class="btn" id="webSave">Save website</button>
+                <button type="button" class="btn btn-secondary" id="webCancel">Cancel</button>
+              </div>
+            </div>
+            <p class="status-line" id="webFormStatus" role="status"></p>
+          </form>
+        </div>
+
+        <!-- Our Work: Applications -->
+        <div id="workPanelApps" hidden>
+          <div class="toolbar">
+            <div class="field grow">
+              <label for="appSearch">Applications</label>
+              <input type="search" id="appSearch" placeholder="Search by title or link">
+            </div>
+            <div class="actions">
+              <button type="button" class="btn" id="appNew">+ Add new app</button>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cover</th>
+                    <th>Application</th>
+                    <th>Status</th>
+                    <th>Order</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="appDemoRows"></tbody>
+              </table>
+            </div>
+            <p class="empty" id="appDemoEmpty" hidden>No applications yet. Click &ldquo;Add new app&rdquo; to create your first one.</p>
+          </div>
+
+          <form class="settings-card project-form" id="appForm" hidden novalidate style="margin-top: 22px;">
+            <h2 id="appFormTitle">Add new app</h2>
+            <p class="hint" style="margin: 0 0 18px;">Published apps appear in the <strong>Applications</strong> tab of the Our Work page. Each card shows the cover image, the link and the short description below it.</p>
+            <input type="hidden" id="appId">
+
+            <div class="field">
+              <label for="appTitle">App title *</label>
+              <input type="text" id="appTitle" maxlength="120" required placeholder="e.g. InfyCortex BizApp">
+            </div>
+
+            <div class="field">
+              <label for="appLink">App link *</label>
+              <input type="url" id="appLink" maxlength="600" required placeholder="https://example.com/app">
+              <p class="hint">Visitors open this link in a new tab when they click the card. Must start with https:// or http://</p>
+            </div>
+
+            <div class="field">
+              <label for="appSummary">Short description *</label>
+              <textarea id="appSummary" maxlength="300" required placeholder="1&ndash;2 lines shown below the link on the card."></textarea>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="appState">Status</label>
+                <select id="appState">
+                  <option value="published">Published (visible on website)</option>
+                  <option value="draft">Draft (hidden)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="appOrder">Sort order</label>
+                <input type="number" id="appOrder" value="0" step="1">
+                <p class="hint">Lower numbers show first.</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="appCover">Cover image *</label>
+              <input type="file" id="appCover" class="file-input" accept="image/jpeg,image/png,image/webp">
+              <p class="hint">Shown at the top of the card (best size 1600&times;1000, 16:10). Large images are compressed automatically.</p>
+              <div id="appCoverPreview" class="thumb-strip" hidden></div>
+            </div>
+
+            <div class="field">
+              <div class="row-actions-cell">
+                <button type="submit" class="btn" id="appSave">Save app</button>
+                <button type="button" class="btn btn-secondary" id="appCancel">Cancel</button>
+              </div>
+            </div>
+            <p class="status-line" id="appFormStatus" role="status"></p>
+          </form>
+        </div>
       </div>
 
       <!-- Settings -->
@@ -794,7 +982,7 @@
 
       if (tab === 'apps') loadApps();
       else if (tab === 'enquiries') loadEnquiries();
-      else if (tab === 'projects') loadProjects();
+      else if (tab === 'projects') setWorkTab(workSubTab);
       else if (tab === 'settings') loadSettings();
     }
 
@@ -1700,6 +1888,320 @@
         btn.textContent = 'Save project';
       }
     });
+
+
+    /* ---------- Our Work: sub-tabs (Projects / Websites / Applications) ---------- */
+    var workSubTab = 'projects';
+
+    function setWorkTab(tab) {
+      if (tab !== 'websites' && tab !== 'apps') tab = 'projects';
+      workSubTab = tab;
+      Array.prototype.forEach.call(document.querySelectorAll('.subtabs .subtab'), function (btn) {
+        var on = btn.dataset.worktab === tab;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-selected', String(on));
+      });
+      $('#workPanelProjects').hidden = tab !== 'projects';
+      $('#workPanelWebsites').hidden = tab !== 'websites';
+      $('#workPanelApps').hidden = tab !== 'apps';
+      clearStatus();
+      if (tab === 'projects') loadProjects();
+      else if (tab === 'websites') demoManagers.website.load();
+      else if (tab === 'apps') demoManagers.app.load();
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('.subtabs .subtab'), function (btn) {
+      btn.addEventListener('click', function () { setWorkTab(btn.dataset.worktab); });
+    });
+
+    /* ---------- Our Work: websites & applications (cover + link + short description) ---------- */
+    function initDemoManager(cfg) {
+      var d = {
+        kind: cfg.kind,
+        items: [],
+        editing: null,
+        coverUrl: '',
+        pendingCover: null
+      };
+      var el = function (id) { return document.getElementById((cfg.ids && cfg.ids[id]) || cfg.prefix + id); };
+      var viewTab = cfg.kind === 'app' ? 'apps' : 'websites';
+
+      function formStatus(message, type) {
+        var st = el('FormStatus');
+        st.textContent = message;
+        st.className = 'status-line show ' + (type || 'ok');
+      }
+
+      function renderCover() {
+        var box = el('CoverPreview');
+        box.innerHTML = '';
+        var src = '';
+        if (d.pendingCover) src = URL.createObjectURL(d.pendingCover);
+        else if (d.coverUrl) src = d.coverUrl;
+        if (src) {
+          box.appendChild(makeThumb(src, cfg.label + ' cover', function () {
+            d.pendingCover = null;
+            d.coverUrl = '';
+            el('Cover').value = '';
+            renderCover();
+          }));
+          box.hidden = false;
+        } else {
+          box.hidden = true;
+        }
+      }
+
+      function openForm(row) {
+        d.editing = row || null;
+        d.coverUrl = row && row.cover_image ? row.cover_image : '';
+        d.pendingCover = null;
+        el('Id').value = row ? row.id : '';
+        el('Title').value = row ? row.title : '';
+        el('Link').value = row ? row.link_url : '';
+        el('Summary').value = row ? row.summary : '';
+        el('State').value = row && row.status === 'draft' ? 'draft' : 'published';
+        el('Order').value = row ? row.sort_order : 0;
+        el('Cover').value = '';
+        el('FormTitle').textContent = row ? 'Edit ' + cfg.label : cfg.newTitle;
+        var st = el('FormStatus');
+        st.textContent = '';
+        st.className = 'status-line';
+        renderCover();
+        el('Form').hidden = false;
+        el('Form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function dbMissing(error) {
+        var msg = String((error && error.message) || '');
+        return (error && error.code === '42P01') || /site_demos|does not exist|schema cache/i.test(msg);
+      }
+
+      function renderRows() {
+        var tbody = el('Rows');
+        tbody.innerHTML = '';
+        var term = el('Search').value.trim().toLowerCase();
+        var list = d.items.filter(function (row) {
+          if (!term) return true;
+          return String(row.title || '').toLowerCase().indexOf(term) !== -1 ||
+            String(row.link_url || '').toLowerCase().indexOf(term) !== -1;
+        });
+
+        list.forEach(function (row) {
+          var tr = document.createElement('tr');
+          tr.className = 'main';
+
+          var tdCover = document.createElement('td');
+          var cover = safeUrl(row.cover_image);
+          if (cover) {
+            var img = document.createElement('img');
+            img.className = 'proj-thumb';
+            img.src = cover;
+            img.alt = '';
+            img.loading = 'lazy';
+            tdCover.appendChild(img);
+          } else {
+            var ph = document.createElement('span');
+            ph.className = 'proj-thumb';
+            tdCover.appendChild(ph);
+          }
+          tr.appendChild(tdCover);
+
+          var tdTitle = document.createElement('td');
+          var strong = document.createElement('strong');
+          strong.textContent = row.title;
+          var sub = document.createElement('span');
+          sub.className = 'sub';
+          sub.textContent = row.link_url || '';
+          tdTitle.appendChild(strong);
+          tdTitle.appendChild(sub);
+          tr.appendChild(tdTitle);
+
+          var tdStatus = document.createElement('td');
+          tdStatus.innerHTML = badge(row.status);
+          tr.appendChild(tdStatus);
+
+          var tdOrder = document.createElement('td');
+          tdOrder.textContent = row.sort_order;
+          tr.appendChild(tdOrder);
+
+          var tdActions = document.createElement('td');
+          var wrap = document.createElement('div');
+          wrap.className = 'row-actions-cell';
+
+          var editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn btn-secondary';
+          editBtn.textContent = 'Edit';
+          editBtn.addEventListener('click', function () { openForm(row); });
+          wrap.appendChild(editBtn);
+
+          if (row.status === 'published') {
+            var view = document.createElement('a');
+            view.className = 'btn btn-secondary';
+            view.href = './projects.html?tab=' + viewTab;
+            view.target = '_blank';
+            view.rel = 'noopener noreferrer';
+            view.textContent = 'View';
+            wrap.appendChild(view);
+          }
+
+          var del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'btn btn-danger';
+          del.textContent = 'Delete';
+          del.addEventListener('click', async function () {
+            if (!window.confirm('Delete "' + row.title + '"? This cannot be undone.')) return;
+            del.disabled = true;
+            try {
+              var res = await sb.from('site_demos').delete().eq('id', row.id);
+              if (res.error) throw res.error;
+              showStatus('Deleted.', 'ok');
+              if (d.editing && d.editing.id === row.id) {
+                el('Form').hidden = true;
+                d.editing = null;
+              }
+              await load();
+            } catch (error) {
+              handleError(error);
+              del.disabled = false;
+            }
+          });
+          wrap.appendChild(del);
+          tdActions.appendChild(wrap);
+          tr.appendChild(tdActions);
+
+          tbody.appendChild(tr);
+        });
+
+        var empty = el('Empty');
+        empty.hidden = list.length > 0;
+        empty.textContent = d.items.length
+          ? 'No ' + cfg.plural.toLowerCase() + ' match this search.'
+          : cfg.emptyText;
+      }
+
+      async function load() {
+        try {
+          var res = await sb.from('site_demos').select('*')
+            .eq('kind', d.kind)
+            .order('sort_order', { ascending: true })
+            .order('created_at', { ascending: false });
+          if (res.error) throw res.error;
+          d.items = res.data || [];
+          renderRows();
+        } catch (error) {
+          if (dbMissing(error)) {
+            d.items = [];
+            renderRows();
+            var empty = el('Empty');
+            empty.hidden = false;
+            empty.textContent = 'One-time database update needed: run section 9 (site_demos) of supabase/site-schema.sql in the Supabase SQL Editor, then reload this page.';
+            return;
+          }
+          handleError(error);
+        }
+      }
+
+      el('Search').addEventListener('input', renderRows);
+      el('New').addEventListener('click', function () { openForm(null); });
+      el('Cancel').addEventListener('click', function () {
+        el('Form').hidden = true;
+        d.editing = null;
+      });
+      el('Cover').addEventListener('change', function () {
+        var file = this.files && this.files[0];
+        this.value = '';
+        if (!file) return;
+        if (file.type && !/^image\//i.test(file.type)) {
+          formStatus('Please choose an image file (JPG, PNG or WebP).', 'error');
+          return;
+        }
+        d.pendingCover = file;
+        var st = el('FormStatus');
+        st.textContent = '';
+        st.className = 'status-line';
+        renderCover();
+      });
+
+      el('Form').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var btn = el('Save');
+        var title = el('Title').value.trim();
+        var linkRaw = el('Link').value.trim();
+        var link = safeUrl(linkRaw);
+        var summary = el('Summary').value.trim();
+        var status = el('State').value;
+        var order = parseInt(el('Order').value, 10);
+        if (isNaN(order)) order = 0;
+
+        if (title.length < 2) { formStatus('Enter a title.', 'error'); return; }
+        if (!link) { formStatus('Link must start with http:// or https://', 'error'); return; }
+        if (summary.length < 10) { formStatus('Write a short description (at least 10 characters).', 'error'); return; }
+        if (summary.length > 300) { formStatus('Short description must be 300 characters or less.', 'error'); return; }
+        if (!d.pendingCover && !d.coverUrl) { formStatus('Add a cover image.', 'error'); return; }
+
+        btn.disabled = true;
+        btn.textContent = 'Saving\u2026';
+        try {
+          var coverUrl = d.coverUrl || null;
+          if (d.pendingCover) {
+            var blob = await fileToJpeg(d.pendingCover, 1400, 0.82);
+            coverUrl = await uploadProjectImage(blob, cfg.kind === 'app' ? 'apps' : 'websites', slugify(title) || 'demo');
+          }
+          var payload = {
+            kind: d.kind,
+            title: title,
+            link_url: link,
+            summary: summary,
+            cover_image: coverUrl,
+            status: status === 'draft' ? 'draft' : 'published',
+            sort_order: order
+          };
+          var res;
+          if (d.editing) {
+            res = await sb.from('site_demos').update(payload).eq('id', d.editing.id);
+          } else {
+            res = await sb.from('site_demos').insert(payload);
+          }
+          if (res.error) throw res.error;
+          d.editing = null;
+          d.pendingCover = null;
+          el('Cover').value = '';
+          el('Form').hidden = true;
+          showStatus(payload.status === 'published' ? cfg.savedPublished : cfg.savedDraft, 'ok');
+          await load();
+        } catch (error) {
+          if (dbMissing(error)) {
+            formStatus('One-time database update needed: run section 9 (site_demos) of supabase/site-schema.sql in the Supabase SQL Editor, then try again.', 'error');
+          } else {
+            formStatus((error && error.message) || 'Could not save.', 'error');
+          }
+        } finally {
+          btn.disabled = false;
+          btn.textContent = cfg.saveLabel;
+        }
+      });
+
+      return { load: load };
+    }
+
+    var demoManagers = {
+      website: initDemoManager({
+        kind: 'website', prefix: 'web', label: 'website', plural: 'Websites',
+        newTitle: 'Add new website', saveLabel: 'Save website',
+        emptyText: 'No websites yet. Click \u201cAdd new website\u201d to create your first one.',
+        savedPublished: 'Website saved \u2014 it is live in the Websites tab of the Our Work page.',
+        savedDraft: 'Website saved as a draft (hidden from the website).'
+      }),
+      app: initDemoManager({
+        kind: 'app', prefix: 'app', label: 'app', plural: 'Applications',
+        ids: { Rows: 'appDemoRows', Empty: 'appDemoEmpty' },
+        newTitle: 'Add new app', saveLabel: 'Save app',
+        emptyText: 'No applications yet. Click \u201cAdd new app\u201d to create your first one.',
+        savedPublished: 'Application saved \u2014 it is live in the Applications tab of the Our Work page.',
+        savedDraft: 'Application saved as a draft (hidden from the website).'
+      })
+    };
 
     /* ---------- Settings ---------- */
     var SAMPLE_MAX_BYTES = 20 * 1024 * 1024;

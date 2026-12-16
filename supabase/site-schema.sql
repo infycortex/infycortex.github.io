@@ -305,5 +305,47 @@ update storage.buckets
   set allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm', 'application/pdf']
   where id = 'project-media';
 
+-- 9. Our Work: websites & applications (demos) ---------------------------
+-- Simple showcase cards on the Our Work page: cover image, live link and a
+-- short description. kind = 'website' for Websites tab, 'app' for
+-- Applications tab. Photos go to the same project-media bucket.
+
+create table if not exists public.site_demos (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('website', 'app')),
+  title text not null check (char_length(title) between 2 and 120),
+  link_url text not null check (link_url ~ '^https?://' and char_length(link_url) <= 600),
+  summary text not null check (char_length(summary) between 10 and 300),
+  cover_image text check (cover_image is null or char_length(cover_image) <= 600),
+  status text not null default 'published' check (status in ('published', 'draft')),
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists site_demos_kind_idx on public.site_demos (kind, status, sort_order, created_at desc);
+
+drop trigger if exists site_demos_touch on public.site_demos;
+create trigger site_demos_touch
+  before update on public.site_demos
+  for each row execute function public.site_touch_updated_at();
+
+alter table public.site_demos enable row level security;
+
+drop policy if exists "site_demos_public_read" on public.site_demos;
+create policy "site_demos_public_read" on public.site_demos
+  for select to anon, authenticated
+  using (status = 'published');
+
+drop policy if exists "site_demos_admin_all" on public.site_demos;
+create policy "site_demos_admin_all" on public.site_demos
+  for all to authenticated
+  using (true)
+  with check (true);
+
+revoke all on public.site_demos from anon;
+grant select on public.site_demos to anon;
+grant select, insert, update, delete on public.site_demos to authenticated;
+
 -- Ask PostgREST to pick up the new tables immediately.
 notify pgrst, 'reload schema';

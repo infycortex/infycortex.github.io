@@ -1639,6 +1639,23 @@ main .legal a,
   color: var(--text-muted);
 }
 
+/* Our Work tabs (Projects / Websites / Applications) + demo cards */
+.work-tab { appearance: none; cursor: pointer; }
+.work-panel[hidden] { display: none !important; }
+.demo-card .project-body { gap: 8px; }
+.demo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--blue-dark);
+}
+.demo-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.demo-link svg { width: 14px; height: 14px; flex: none; }
+.demo-card .demo-link + p { margin-top: 2px; }
+
 .project-hero-meta {
   display: flex;
   flex-wrap: wrap;

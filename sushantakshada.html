@@ -1102,9 +1102,10 @@
           </div>
           <div class="doc-actions">
             <button type="button" class="btn" id="docSave">Save details</button>
-            <button type="button" class="btn btn-doc" id="docPrint">Print / Save PDF</button>
+            <button type="button" class="btn btn-doc" id="docDownload">Download PDF</button>
+            <button type="button" class="btn btn-secondary" id="docPrint">Print / Save PDF</button>
           </div>
-          <p class="doc-print-tip">In the print dialog choose Destination <b>Save as PDF</b> · Paper <b>A4</b> · <b>Background graphics ON</b> · <b>Headers and footers OFF</b>. The page size and orientation are set automatically.</p>
+          <p class="doc-print-tip"><b>Download PDF</b> saves the file straight to this computer as an A4 PDF — no dialog, no extra steps. <b>Print / Save PDF</b> opens the print dialog instead: Destination <b>Save as PDF</b> · Paper <b>A4</b> · <b>Background graphics ON</b> · <b>Headers and footers OFF</b>.</p>
           <p class="status-line" id="docStatus" role="status"></p>
         </aside>
         <div class="doc-preview-wrap" id="docPreviewWrap">
@@ -1882,6 +1883,194 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       frame.srcdoc = html;
     }
 
+    /* ---------- Direct PDF download (no print dialog) ----------
+       The document is rendered at 3x with the browser's own layout engine
+       (SVG foreignObject -> canvas), packed as a single A4 JPEG page inside
+       a minimal PDF and saved straight to the visitor's Downloads folder. */
+    var PDF_SCALE = 3;
+    var PDF_JPEG_Q = 0.94;
+    var docAssetUrls = {};
+
+    function docDataUrl(url) {
+      if (!url) return Promise.resolve('');
+      if (docAssetUrls[url]) return Promise.resolve(docAssetUrls[url]);
+      return fetch(url, { mode: 'cors', credentials: 'omit' }).then(function (res) {
+        if (!res.ok) throw new Error('Could not load ' + url);
+        return res.blob();
+      }).then(function (blob) {
+        return new Promise(function (resolve, reject) {
+          var fr = new FileReader();
+          fr.onload = function () { docAssetUrls[url] = String(fr.result); resolve(docAssetUrls[url]); };
+          fr.onerror = function () { reject(new Error('Could not read ' + url)); };
+          fr.readAsDataURL(blob);
+        });
+      });
+    }
+
+    function docFrameReady(html) {
+      return new Promise(function (resolve, reject) {
+        var frame = document.createElement('iframe');
+        frame.setAttribute('aria-hidden', 'true');
+        frame.setAttribute('tabindex', '-1');
+        frame.style.cssText = 'position:fixed; left:-10000px; top:0; width:1200px; height:1500px; border:0; pointer-events:none; opacity:0;';
+        document.body.appendChild(frame);
+        var settled = false;
+        var fail = function (err) {
+          if (settled) return;
+          settled = true;
+          try { if (frame.parentNode) frame.parentNode.removeChild(frame); } catch (e) { /* ignore */ }
+          reject(err);
+        };
+        frame.addEventListener('load', function () {
+          whenDocReady(frame, function () {
+            if (settled) return;
+            settled = true;
+            resolve(frame);
+          });
+        }, { once: true });
+        frame.srcdoc = html;
+        setTimeout(function () { fail(new Error('Document took too long to load.')); }, 12000);
+      });
+    }
+
+    function pdfFromJpeg(jpegBuf, cw, ch, pageWpt, pageHpt) {
+      var enc = new TextEncoder();
+      var parts = [];
+      var len = 0;
+      var push = function (x) {
+        var u = typeof x === 'string' ? enc.encode(x) : x;
+        parts.push(u);
+        len += u.length;
+      };
+      var pw = pageWpt.toFixed(2);
+      var ph = pageHpt.toFixed(2);
+      var content = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
+      var offsets = [0, 0, 0, 0, 0, 0];
+      push('%PDF-1.4\n');
+      push(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+      offsets[1] = len;
+      push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+      offsets[2] = len;
+      push('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+      offsets[3] = len;
+      push('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 4 0 R >> /ProcSet [/PDF /ImageC] >> /Contents 5 0 R >>\nendobj\n');
+      offsets[4] = len;
+      push('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + cw + ' /Height ' + ch + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpegBuf.length + ' >>\nstream\n');
+      push(jpegBuf);
+      push('\nendstream\nendobj\n');
+      offsets[5] = len;
+      push('5 0 obj\n<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream\nendobj\n');
+      var xref = len;
+      var x = 'xref\n0 6\n0000000000 65535 f \n';
+      for (var i = 1; i <= 5; i++) x += ('000000000' + offsets[i]).slice(-10) + ' 00000 n \n';
+      push(x);
+      push('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+      var out = new Uint8Array(len);
+      var pos = 0;
+      for (var j = 0; j < parts.length; j++) { out.set(parts[j], pos); pos += parts[j].length; }
+      return out;
+    }
+
+    function docFileName(kind, d) {
+      var slug = function (s) { return String(s || '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); };
+      var ref = slug(kind === 'offer' ? d.refNo : d.certId);
+      var nm = slug(d.name);
+      return ref + '_' + (kind === 'offer' ? 'Offer-Letter' : 'Completion-Certificate') + (nm ? '_' + nm : '') + '.pdf';
+    }
+
+    async function downloadDocPdf(kind, d) {
+      var base = siteBase();
+      var fonts = await Promise.all([
+        docDataUrl(base + 'assets/fonts/sora-latin.woff2'),
+        docDataUrl(base + 'assets/fonts/inter-latin.woff2')
+      ]);
+      var frame = await docFrameReady(buildDocHtml(kind, d));
+      try {
+        var doc = frame.contentDocument;
+        var sheet = doc && doc.querySelector('.sheet');
+        if (!sheet) throw new Error('Document layout not found.');
+        var rect = sheet.getBoundingClientRect();
+        var W = Math.round(rect.width);
+        var H = Math.round(rect.height);
+        if (W < 500 || H < 500) throw new Error('Document layout is not ready.');
+
+        var srcImgs = Array.prototype.slice.call(doc.images || []);
+        var dataUrls = await Promise.all(srcImgs.map(function (im) {
+          var s = im.getAttribute('src') || '';
+          if (!s) return Promise.resolve('');
+          var must = s.indexOf('assets/docs/logo.png') !== -1 || s.indexOf('assets/docs/icon.svg') !== -1;
+          return docDataUrl(s).catch(function (err) { if (must) throw err; return ''; });
+        }));
+
+        var clone = doc.documentElement.cloneNode(true);
+        var styleEl = clone.querySelector('style');
+        if (!styleEl) throw new Error('Document styles not found.');
+        var css = styleEl.textContent;
+        css = css.split(base + 'assets/fonts/sora-latin.woff2').join(fonts[0]);
+        css = css.split(base + 'assets/fonts/inter-latin.woff2').join(fonts[1]);
+        styleEl.textContent = css;
+
+        var cloneImgs = Array.prototype.slice.call(clone.querySelectorAll('img'));
+        cloneImgs.forEach(function (im, i) {
+          var u = dataUrls[i] || '';
+          if (u) im.setAttribute('src', u);
+          else { im.removeAttribute('src'); im.setAttribute('hidden', ''); }
+        });
+
+        var fix = clone.ownerDocument.createElement('style');
+        fix.textContent = 'html,body{background:#fff !important;margin:0 !important;padding:0 !important;} body{display:block !important;padding:0 !important;} .sheet{margin:0 !important;box-shadow:none !important;border-radius:0 !important;}';
+        var head = clone.querySelector('head');
+        if (!head) throw new Error('Document head not found.');
+        head.appendChild(fix);
+
+        var xml = new XMLSerializer().serializeToString(clone);
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + (W * PDF_SCALE) + '" height="' + (H * PDF_SCALE) + '" viewBox="0 0 ' + W + ' ' + H + '">' +
+          '<foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + xml + '</foreignObject></svg>';
+        // A data: URL keeps the SVG image origin-clean (blob: URLs taint the canvas in Chrome).
+        var svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+
+        var raster = await new Promise(function (resolve, reject) {
+          var img = new Image();
+          img.onload = function () { resolve(img); };
+          img.onerror = function () { reject(new Error('Could not render the document.')); };
+          img.src = svgUrl;
+        });
+
+        var canvas = document.createElement('canvas');
+        canvas.width = W * PDF_SCALE;
+        canvas.height = H * PDF_SCALE;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Canvas not available.');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(raster, 0, 0, canvas.width, canvas.height);
+
+        var jpeg = await new Promise(function (resolve, reject) {
+          canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error('Could not create the PDF image.')); }, 'image/jpeg', PDF_JPEG_Q);
+        });
+        var jpegBuf = new Uint8Array(await jpeg.arrayBuffer());
+        if (jpegBuf.length < 2000) throw new Error('Could not create the PDF image.');
+
+        var isOffer = kind === 'offer';
+        var bytes = pdfFromJpeg(jpegBuf, canvas.width, canvas.height, isOffer ? 595.28 : 841.89, isOffer ? 841.89 : 595.28);
+        var name = docFileName(kind, d);
+        var pdfUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+        var a = document.createElement('a');
+        a.href = pdfUrl;
+        a.download = name;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          try { a.parentNode.removeChild(a); } catch (e) { /* ignore */ }
+          URL.revokeObjectURL(pdfUrl);
+        }, 8000);
+        return name;
+      } finally {
+        try { if (frame.parentNode) frame.parentNode.removeChild(frame); } catch (e) { /* ignore */ }
+      }
+    }
+
     var docState = { open: false, kind: 'offer', row: null, mainEl: null, prevDomain: '', data: null, busy: false, timer: 0 };
 
     function docDataFromRow(row, settings) {
@@ -2163,6 +2352,29 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         docState.busy = false;
         btn.disabled = false;
         btn.textContent = 'Print / Save PDF';
+      }
+    });
+
+    $('#docDownload').addEventListener('click', async function () {
+      if (docState.busy) return;
+      docState.busy = true;
+      var btn = $('#docDownload');
+      btn.disabled = true;
+      btn.textContent = 'Preparing…';
+      try {
+        var saved = await saveDocDetails();
+        if (saved) {
+          setDocStatus('Creating the PDF…', 'ok');
+          btn.textContent = 'Downloading…';
+          var name = await downloadDocPdf(docState.kind, saved);
+          setDocStatus('PDF saved to your Downloads folder: ' + name, 'ok');
+        }
+      } catch (error) {
+        setDocStatus('Could not create the PDF directly in this browser — use “Print / Save PDF” and choose “Save as PDF”.', 'error');
+      } finally {
+        docState.busy = false;
+        btn.disabled = false;
+        btn.textContent = 'Download PDF';
       }
     });
 

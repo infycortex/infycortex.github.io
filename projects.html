@@ -850,6 +850,7 @@
     fetch(backend.url + '/rest/v1/site_demos?select=kind,title,summary,link_url,cover_image,sort_order,created_at&status=eq.published&order=sort_order.asc,created_at.desc', {
       headers: { apikey: backend.key, Authorization: 'Bearer ' + backend.key }
     }).then(function (res) {
+      if (res.status === 404) return null;
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     }).then(function (data) {

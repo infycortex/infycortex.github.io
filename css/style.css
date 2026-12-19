@@ -1490,6 +1490,7 @@ main .legal a,
 .footer-brand .brand-name .w-cortex { color: #5B8CFF; }
 .footer-brand .brand-sub { font-size: 0.64rem; color: #AFC0D8; }
 .footer-tagline { margin: 20px 0 0; font-size: 0.92rem; line-height: 1.8; max-width: 320px; }
+.footer-loc { margin: 8px 0 0; font-size: 0.88rem; color: #C9D6E8; }
 
 /* shared social icon row — footer and contact card */
 .social-list { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; padding: 0; }
@@ -1939,6 +1940,12 @@ main .legal a,
 .project-badge.both { background: #F5F3FF; color: #6D28D9; }
 .project-body h3 { margin: 0; font-size: 1.15rem; color: var(--navy); }
 .project-body p { margin: 0; font-size: 0.92rem; color: var(--text-muted); }
+.project-body p.work-tech {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--blue-dark);
+  letter-spacing: 0.2px;
+}
 .project-body .card-link { margin-top: auto; padding-top: 6px; }
 .projects-empty {
   padding: 42px 16px;

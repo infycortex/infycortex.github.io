@@ -74,6 +74,64 @@
     }
     .login-card h1 { font-size: 1.25rem; margin: 0 0 6px; color: var(--navy); }
     .login-card p { margin: 0 0 20px; color: var(--muted); font-size: 0.9rem; }
+
+    .face-card { max-width: 440px; }
+    .face-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+    .face-head h1 { margin: 0 0 4px; }
+    .face-card .face-head p { margin: 0; font-size: 0.86rem; line-height: 1.5; }
+    .face-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      flex: none;
+      border-radius: 12px;
+      background: #EFF6FF;
+      color: var(--blue);
+    }
+    .face-icon svg { width: 22px; height: 22px; }
+    .face-stage {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--navy);
+    }
+    .face-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scaleX(-1);
+      background: var(--navy);
+    }
+    .face-stage::after {
+      content: "";
+      position: absolute;
+      inset: 12% 24%;
+      border: 2px dashed rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .face-card .face-progress { margin: 10px 0 0; font-size: 0.84rem; line-height: 1.45; color: var(--text); min-height: 1.2em; }
+    .face-card .status-line { margin-top: 10px; }
+    .face-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .face-actions .btn { flex: 1 1 0; white-space: nowrap; }
+    .face-reset {
+      display: block;
+      margin: 12px auto 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.8rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .face-reset:hover { color: var(--navy); }
+    .face-card .face-note { margin: 12px 0 0; font-size: 0.76rem; line-height: 1.45; color: var(--muted); text-align: center; }
     label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
     input[type="password"], input[type="text"], input[type="email"], input[type="url"], input[type="number"], input[type="search"], input[type="date"], select, textarea {
       width: 100%;
@@ -208,6 +266,26 @@
     .btn-wa:hover { background: #1FBE5B; }
     .btn-danger { background: #DC2626; color: #fff; }
     .btn-danger:hover { background: #B91C1C; }
+
+    /* Internship application expanded record */
+    tr.detail > td > .detail-app-wrap { border: 1px solid var(--border); border-radius: 14px; background: #F5F8FC; padding: 18px; }
+    .detail-grid.detail-app { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .detail-app .detail-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px 18px 20px; min-width: 0; }
+    .detail-app .detail-card-title { margin: 0 0 14px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
+    .detail-app .info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; align-content: start; }
+    .detail-app .info-item { min-width: 0; }
+    .detail-app .info-item > span { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+    .detail-app .info-item > b { display: block; font-size: 0.88rem; font-weight: 500; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+    .detail-app .info-item > b a { color: var(--blue); text-decoration: none; }
+    .detail-app .info-item > b a:hover { text-decoration: underline; }
+    .detail-app .info-item.info-wide { grid-column: 1 / -1; }
+    .detail-app .controls { gap: 14px; align-content: start; }
+    .detail-app .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .detail-app .controls label { margin-bottom: 5px; }
+    .detail-app .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+    .detail-app .row-actions .btn { flex: 1 1 auto; justify-content: center; padding: 10px 14px; font-size: 0.86rem; white-space: nowrap; }
+    .detail-app .row-actions .btn-save { flex: 1 1 100%; }
+    .detail-app-wrap .doc-box { margin-top: 18px; }
 
     .settings-card {
       background: var(--white);
@@ -489,6 +567,7 @@
     @media (max-width: 820px) {
       .stats { grid-template-columns: repeat(2, 1fr); }
       .detail-grid { grid-template-columns: 1fr; }
+      .detail-grid.detail-app { grid-template-columns: 1fr; }
       .toolbar .field { flex: 1 1 100%; }
       .project-form .form-grid { grid-template-columns: 1fr; }
     }
@@ -501,6 +580,7 @@
     }
     @media (max-width: 560px) {
       .sample-doc-grid { grid-template-columns: 1fr; }
+      .detail-app .info, .detail-app .controls-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -528,6 +608,30 @@
         <button type="submit" class="btn" id="loginBtn" style="width: 100%;">Log in</button>
         <p class="status-line" id="loginStatus" role="alert"></p>
       </form>
+
+      <div class="login-card face-card" id="faceCard" hidden>
+        <div class="face-head">
+          <span class="face-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          </span>
+          <div>
+            <h1 id="faceTitle">Face Verification</h1>
+            <p id="faceSub">Verifying your face before opening the admin panel.</p>
+          </div>
+        </div>
+        <div class="face-stage">
+          <video id="faceVideo" autoplay muted playsinline></video>
+        </div>
+        <p class="face-progress" id="faceProgress" role="status" aria-live="polite"></p>
+        <p class="status-line" id="faceStatus" role="alert"></p>
+        <div class="face-actions">
+          <button type="button" class="btn" id="faceActionBtn">Verify Face</button>
+          <button type="button" class="btn btn-secondary" id="faceRetryBtn" hidden>Retry</button>
+          <button type="button" class="btn btn-secondary" id="faceCancelBtn">Cancel &amp; sign out</button>
+        </div>
+        <button type="button" class="face-reset" id="faceResetBtn" hidden>Face changed? Reset face lock</button>
+        <p class="face-note">Face lock works on this browser only. Your face data is stored on this device and is never uploaded.</p>
+      </div>
     </section>
 
     <section id="dashView" hidden>
@@ -1120,6 +1224,7 @@
   <script src="./js/config.js"></script>
   <script src="./js/vendor/supabase.umd.js"></script>
   <script src="./js/vendor/pdf.min.js"></script>
+  <script src="./js/vendor/face-api/face-api.min.js"></script>
   <script>
   (function () {
     'use strict';
@@ -1163,7 +1268,10 @@
     }
 
     function showLogin(message) {
+      stopFace();
       $('#dashView').hidden = true;
+      $('#faceCard').hidden = true;
+      $('#loginForm').hidden = false;
       $('#loginView').hidden = false;
       $('#logoutBtn').hidden = true;
       var el = $('#loginStatus');
@@ -1177,7 +1285,9 @@
     }
 
     function showDash() {
+      stopFace();
       $('#loginView').hidden = true;
+      $('#faceCard').hidden = true;
       $('#dashView').hidden = false;
       $('#logoutBtn').hidden = false;
       setTab(state.tab);
@@ -1337,29 +1447,36 @@
         '</div>';
 
       detail.innerHTML =
-        '<td colspan="8"><div class="detail-grid">' +
-          '<div class="info">' +
-            '<p><span>City</span>' + esc(row.city) + '</p>' +
-            '<p><span>College</span>' + esc(row.college) + '</p>' +
-            '<p><span>Course &amp; Year</span>' + esc(row.course) + '</p>' +
-            '<p><span>Commitment</span>' + esc(row.commitment) + '</p>' +
-            '<p><span>Skills</span>' + esc(row.skills) + '</p>' +
-            '<p><span>Portfolio</span>' + portfolio + '</p>' +
-            '<p><span>Fee</span>₹' + esc(row.fee_amount) + '</p>' +
-            '<p class="why"><span>Why this domain</span>' + esc(row.why_text) + '</p>' +
+        '<td colspan="8"><div class="detail-app-wrap"><div class="detail-grid detail-app">' +
+          '<div class="detail-card">' +
+            '<h4 class="detail-card-title">Applicant Details</h4>' +
+            '<div class="info">' +
+              '<div class="info-item"><span>City</span><b>' + esc(row.city) + '</b></div>' +
+              '<div class="info-item"><span>College</span><b>' + esc(row.college) + '</b></div>' +
+              '<div class="info-item"><span>Course &amp; Year</span><b>' + esc(row.course) + '</b></div>' +
+              '<div class="info-item"><span>Commitment</span><b>' + esc(row.commitment) + '</b></div>' +
+              '<div class="info-item"><span>Skills</span><b>' + esc(row.skills) + '</b></div>' +
+              '<div class="info-item"><span>Fee</span><b>₹' + esc(row.fee_amount) + '</b></div>' +
+              '<div class="info-item info-wide"><span>Portfolio</span><b>' + portfolio + '</b></div>' +
+              '<div class="info-item info-wide why"><span>Why this domain</span><b>' + esc(row.why_text) + '</b></div>' +
+            '</div>' +
           '</div>' +
-          '<div class="controls">' +
-            '<div><label>Status</label><select data-f="status">' + statusOptions + '</select></div>' +
-            '<div><label>Payment</label><select data-f="payment_status">' + paymentOptions + '</select></div>' +
+          '<div class="detail-card controls">' +
+            '<h4 class="detail-card-title">Update Record</h4>' +
+            '<div class="controls-grid">' +
+              '<div><label>Status</label><select data-f="status">' + statusOptions + '</select></div>' +
+              '<div><label>Payment</label><select data-f="payment_status">' + paymentOptions + '</select></div>' +
+            '</div>' +
             '<div><label>Payment reference / UTR</label><input type="text" maxlength="120" data-f="payment_ref" value="' + esc(row.payment_ref || '') + '"></div>' +
             '<div><label>Internal notes</label><textarea maxlength="3000" data-f="notes">' + esc(row.notes || '') + '</textarea></div>' +
             '<div class="row-actions">' +
               '<button type="button" class="btn btn-save">Save changes</button>' +
+              '<a class="btn btn-secondary" href="mailto:' + esc(row.email) + '">Email</a>' +
               '<a class="btn btn-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(waPhone(row.phone)) + '">Message on WhatsApp</a>' +
               '<button type="button" class="btn btn-danger btn-delete">Delete</button>' +
             '</div>' +
           '</div>' +
-        '</div>' + docBox + '</td>';
+        '</div>' + docBox + '</div></td>';
 
       detail.querySelector('.btn-doc-offer').addEventListener('click', function () {
         openDocModal(row, 'offer', main);
@@ -3780,6 +3897,333 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       }
     });
 
+    /* ---------- Face lock ---------- */
+    var FACE_KEY = 'icx_admin_face_v1';
+    var FACE_MODEL_URI = './js/vendor/face-api/models';
+    var FACE_MATCH_DISTANCE = 0.5;
+    var FACE_SAME_PERSON_DISTANCE = 0.6;
+    var FACE_SETUP_SAMPLES = 3;
+    var FACE_VERIFY_FRAMES = 2;
+    var faceModelsPromise = null;
+    var faceState = {
+      mode: '',
+      enrolled: null,
+      active: false,
+      busy: false,
+      token: 0,
+      timer: null,
+      stream: null,
+      samples: [],
+      lastSampleAt: 0,
+      stable: 0
+    };
+
+    function getStoredFace() {
+      try {
+        var raw = window.localStorage.getItem(FACE_KEY);
+        if (!raw) return null;
+        var data = JSON.parse(raw);
+        var d = data && data.descriptor;
+        if (!Array.isArray(d) || d.length !== 128) return null;
+        for (var i = 0; i < d.length; i++) {
+          if (typeof d[i] !== 'number' || !isFinite(d[i])) return null;
+        }
+        return d;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function saveFace(descriptor) {
+      try {
+        window.localStorage.setItem(FACE_KEY, JSON.stringify({ v: 1, descriptor: descriptor, enrolledAt: new Date().toISOString() }));
+        return true;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function faceDistance(a, b) {
+      var sum = 0;
+      for (var i = 0; i < a.length; i++) {
+        var diff = a[i] - b[i];
+        sum += diff * diff;
+      }
+      return Math.sqrt(sum);
+    }
+
+    function loadFaceModels() {
+      if (faceModelsPromise) return faceModelsPromise;
+      if (!window.faceapi) return Promise.reject(new Error('lib'));
+      var fa = window.faceapi;
+      faceModelsPromise = Promise.all([
+        fa.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URI),
+        fa.nets.faceLandmark68Net.loadFromUri(FACE_MODEL_URI),
+        fa.nets.faceRecognitionNet.loadFromUri(FACE_MODEL_URI)
+      ]).then(function () { return fa; }, function () { throw new Error('models'); });
+      faceModelsPromise.catch(function () { faceModelsPromise = null; });
+      return faceModelsPromise;
+    }
+
+    function stopFaceMedia() {
+      if (faceState.timer) { clearTimeout(faceState.timer); faceState.timer = null; }
+      if (faceState.stream) {
+        try { faceState.stream.getTracks().forEach(function (track) { track.stop(); }); } catch (error) {}
+        faceState.stream = null;
+      }
+      var video = $('#faceVideo');
+      if (video) {
+        try { video.pause(); } catch (error) {}
+        video.srcObject = null;
+      }
+    }
+
+    function stopFace() {
+      faceState.token++;
+      faceState.active = false;
+      faceState.busy = false;
+      faceState.samples = [];
+      faceState.stable = 0;
+      faceState.lastSampleAt = 0;
+      stopFaceMedia();
+    }
+
+    function faceSetStatus(text, isError) {
+      var el = $('#faceStatus');
+      el.textContent = text || '';
+      el.className = text ? ('status-line show' + (isError ? ' error' : '')) : 'status-line';
+    }
+
+    function faceSetProgress(text) {
+      $('#faceProgress').textContent = text || '';
+    }
+
+    function faceErrorText(error) {
+      var name = (error && error.name) || '';
+      var msg = (error && error.message) || '';
+      if (name === 'NotAllowedError' || name === 'SecurityError' || /permission/i.test(msg)) {
+        return 'Camera permission was blocked. Allow camera access for this site in your browser settings, then press Retry.';
+      }
+      if (name === 'NotFoundError' || name === 'OverconstrainedError') {
+        return 'No camera found. Connect a webcam and press Retry — face verification is required to open the admin panel.';
+      }
+      if (name === 'NotReadableError') {
+        return 'The camera is being used by another app. Close it and press Retry.';
+      }
+      if (msg === 'lib') return 'Face verification library could not be loaded. Reload the page and try again.';
+      if (msg === 'models') return 'Face verification models could not be loaded. Reload the page and try again.';
+      if (/camera/i.test(msg)) return msg;
+      return 'Face verification could not start. Press Retry.';
+    }
+
+    function startFaceCamera() {
+      if (faceState.stream) return Promise.resolve();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return Promise.reject(new Error('Camera is not available in this browser.'));
+      }
+      return navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false
+      }).then(function (stream) {
+        faceState.stream = stream;
+        var video = $('#faceVideo');
+        video.srcObject = stream;
+        var playing = video.play();
+        return playing && playing.catch ? playing.catch(function () {}) : undefined;
+      });
+    }
+
+    function resetFaceButtons(mode) {
+      $('#faceRetryBtn').hidden = true;
+      faceSetStatus('', false);
+      $('#faceActionBtn').hidden = false;
+      $('#faceActionBtn').disabled = false;
+      $('#faceActionBtn').textContent = mode === 'setup' ? 'Set Up Face Lock' : 'Verify Face';
+    }
+
+    function startFaceGate() {
+      stopFace();
+      var stored = getStoredFace();
+      faceState.mode = stored ? 'verify' : 'setup';
+      faceState.enrolled = stored;
+      $('#loginForm').hidden = true;
+      $('#faceCard').hidden = false;
+      $('#loginView').hidden = false;
+      var setup = faceState.mode === 'setup';
+      $('#faceTitle').textContent = setup ? 'Set Up Face Lock' : 'Face Verification';
+      $('#faceSub').textContent = setup
+        ? 'Password verified. First time on this device: look at the camera and save your face. After this, both your password and your face are needed to open the admin panel.'
+        : 'Password verified. Look at the camera and verify your face to open the admin panel.';
+      $('#faceResetBtn').hidden = setup;
+      faceSetProgress('');
+      resetFaceButtons(faceState.mode);
+    }
+
+    async function beginFaceScan() {
+      if (faceState.busy || faceState.active) return;
+      faceState.busy = true;
+      var token = ++faceState.token;
+      faceState.active = true;
+      faceState.samples = [];
+      faceState.lastSampleAt = 0;
+      faceState.stable = 0;
+      faceSetStatus('', false);
+      $('#faceRetryBtn').hidden = true;
+      $('#faceActionBtn').hidden = true;
+      $('#faceActionBtn').disabled = true;
+      faceSetProgress('Starting camera…');
+      try {
+        await startFaceCamera();
+        if (token !== faceState.token) return;
+        faceSetProgress('Loading face models…');
+        await loadFaceModels();
+        if (token !== faceState.token) return;
+        faceSetProgress(faceState.mode === 'setup'
+          ? 'Look straight at the camera and hold your face inside the oval.'
+          : 'Look straight at the camera to verify your face.');
+        faceLoop(token);
+      } catch (error) {
+        if (token === faceState.token) faceFail(faceErrorText(error));
+      } finally {
+        faceState.busy = false;
+      }
+    }
+
+    function faceLoop(token) {
+      if (!faceState.active || token !== faceState.token) return;
+      var video = $('#faceVideo');
+      var fa = window.faceapi;
+      if (!fa) {
+        faceFail('Face verification library could not be loaded. Reload the page and try again.');
+        return;
+      }
+      if (video.readyState < 2 || !video.videoWidth) {
+        faceState.timer = setTimeout(faceLoop, 250, token);
+        return;
+      }
+      fa.detectAllFaces(video, new fa.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.45 }))
+        .withFaceLandmarks()
+        .withFaceDescriptors()
+        .then(function (results) {
+          if (!faceState.active || token !== faceState.token) return;
+          handleFaceResults(results);
+          if (faceState.active && token === faceState.token) {
+            faceState.timer = setTimeout(faceLoop, 220, token);
+          }
+        })
+        .catch(function () {
+          if (token === faceState.token) faceFail('Face scan failed. Press Retry.');
+        });
+    }
+
+    function handleFaceResults(results) {
+      if (!results.length) {
+        faceState.stable = 0;
+        faceSetProgress('No face detected — keep your face centered inside the oval.');
+        return;
+      }
+      if (results.length > 1) {
+        faceState.stable = 0;
+        faceSetProgress('More than one face in view — only the admin should be in front of the camera.');
+        return;
+      }
+      var desc = results[0].descriptor;
+      if (faceState.mode === 'setup') {
+        var now = Date.now();
+        if (faceState.samples.length && now - faceState.lastSampleAt < 300) return;
+        if (faceState.samples.length && faceDistance(faceState.samples[0], desc) > FACE_SAME_PERSON_DISTANCE) {
+          faceState.samples = [];
+          faceSetProgress('Face changed between samples — hold still and look straight at the camera.');
+          return;
+        }
+        faceState.lastSampleAt = now;
+        faceState.samples.push(Array.prototype.slice.call(desc));
+        var got = faceState.samples.length;
+        if (got < FACE_SETUP_SAMPLES) {
+          faceSetProgress('Saving your face… ' + got + ' of ' + FACE_SETUP_SAMPLES + ' samples. Hold still.');
+          return;
+        }
+        var avg = new Array(128);
+        for (var i = 0; i < 128; i++) {
+          var total = 0;
+          for (var j = 0; j < faceState.samples.length; j++) total += faceState.samples[j][i];
+          avg[i] = total / faceState.samples.length;
+        }
+        if (!saveFace(avg)) {
+          faceFail('Could not save the face lock in this browser (site storage is blocked). Allow site storage and press Retry.');
+          return;
+        }
+        faceState.enrolled = avg;
+        faceSuccess();
+        return;
+      }
+      if (faceDistance(faceState.enrolled, desc) <= FACE_MATCH_DISTANCE) {
+        faceState.stable++;
+        if (faceState.stable >= FACE_VERIFY_FRAMES) {
+          faceSuccess();
+          return;
+        }
+        faceSetProgress('Face matched — hold still to confirm…');
+      } else {
+        faceState.stable = 0;
+        faceSetProgress('Face does not match the saved face lock. Look straight at the camera with good light and try again.');
+      }
+    }
+
+    function faceSuccess() {
+      faceState.active = false;
+      faceState.token++;
+      faceState.busy = false;
+      stopFaceMedia();
+      faceSetProgress('');
+      faceSetStatus('', false);
+      $('#faceCard').hidden = true;
+      showDash();
+    }
+
+    function faceFail(text) {
+      faceState.token++;
+      faceState.active = false;
+      faceState.busy = false;
+      faceState.samples = [];
+      faceState.stable = 0;
+      stopFaceMedia();
+      faceSetProgress('');
+      $('#faceActionBtn').hidden = true;
+      $('#faceRetryBtn').hidden = false;
+      faceSetStatus(text, true);
+    }
+
+    $('#faceActionBtn').addEventListener('click', function () {
+      beginFaceScan();
+    });
+
+    $('#faceRetryBtn').addEventListener('click', function () {
+      faceSetStatus('', false);
+      $('#faceRetryBtn').hidden = true;
+      beginFaceScan();
+    });
+
+    $('#faceCancelBtn').addEventListener('click', async function () {
+      stopFace();
+      try { await sb.auth.signOut(); } catch (error) { /* already signed out */ }
+      state.loaded = { apps: false, enq: false, settings: false };
+      showLogin('');
+    });
+
+    $('#faceResetBtn').addEventListener('click', function () {
+      if (!window.confirm('Reset the saved face lock on this device? You will set up your face again right now.')) return;
+      stopFace();
+      try { window.localStorage.removeItem(FACE_KEY); } catch (error) {}
+      faceState.enrolled = null;
+      faceState.mode = 'setup';
+      $('#faceTitle').textContent = 'Set Up Face Lock';
+      $('#faceSub').textContent = 'Look at the camera and save your face again. Your password has already been verified.';
+      $('#faceResetBtn').hidden = true;
+      faceSetProgress('');
+      resetFaceButtons('setup');
+    });
+
     /* ---------- Auth ---------- */
     $('#loginForm').addEventListener('submit', async function (event) {
       event.preventDefault();
@@ -3801,7 +4245,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         var res = await sb.auth.signInWithPassword({ email: email, password: password });
         if (res.error) throw res.error;
         $('#adminPassword').value = '';
-        showDash();
+        startFaceGate();
       } catch (error) {
         status.textContent = authErrorText(error);
         status.className = 'status-line show error';
@@ -3812,6 +4256,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     });
 
     $('#logoutBtn').addEventListener('click', async function () {
+      stopFace();
       try { await sb.auth.signOut(); } catch (error) { /* already signed out */ }
       state.loaded = { apps: false, enq: false, settings: false };
       showLogin('');
@@ -3823,8 +4268,11 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     Object.keys(BRAND).forEach(function (key) { wireBrand(BRAND[key]); });
 
     sb.auth.getSession().then(function (res) {
-      if (res && res.data && res.data.session) showDash();
-      else showLogin('');
+      if (res && res.data && res.data.session) {
+        // A stored session never opens the admin panel: sign it out and require password + face again.
+        return sb.auth.signOut().catch(function () {}).then(function () { showLogin(''); });
+      }
+      showLogin('');
     }).catch(function () {
       showLogin('Could not reach Supabase. Check your internet connection.');
     });

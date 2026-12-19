@@ -179,8 +179,19 @@
         </div>
 
         <div class="form-card reveal reveal-delay-1">
-          <h2>Send an Enquiry</h2>
-          <p>Fill in the details below and we’ll get back to you.</p>
+          <div class="form-card-head">
+            <span class="form-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+              Enquiry
+            </span>
+            <h2>Send an Enquiry</h2>
+            <p>Fill in the details below and we’ll get back to you. Fields marked <span class="required" aria-hidden="true">*</span> are required.</p>
+            <ul class="form-trust">
+              <li>Usually replies within 24 hours</li>
+              <li>Details used only to reply</li>
+              <li>No account needed</li>
+            </ul>
+          </div>
 
           <form id="enquiryForm" novalidate>
             <div class="hp-field" aria-hidden="true">
@@ -190,19 +201,19 @@
             <div class="form-row">
               <div class="form-group">
                 <label for="name">Full Name <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="name" name="name" autocomplete="name" required>
+                <input type="text" id="name" name="name" autocomplete="name" placeholder="First and last name" maxlength="80" required>
                 <span class="field-error" data-error-for="name" aria-live="polite"></span>
               </div>
               <div class="form-group">
                 <label for="email">Email <span class="required" aria-hidden="true">*</span></label>
-                <input type="email" id="email" name="email" autocomplete="email" required>
+                <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="120" required>
                 <span class="field-error" data-error-for="email" aria-live="polite"></span>
               </div>
             </div>
             <div class="form-row">
               <div class="form-group">
                 <label for="phone">Phone <span class="required" aria-hidden="true">*</span></label>
-                <input type="tel" id="phone" name="phone" autocomplete="tel" required>
+                <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="10-digit mobile number" maxlength="16" required>
                 <span class="field-error" data-error-for="phone" aria-live="polite"></span>
               </div>
               <div class="form-group">
@@ -220,21 +231,25 @@
             </div>
             <div class="form-group">
               <label for="message">Message <span class="required" aria-hidden="true">*</span></label>
-              <textarea id="message" name="message" placeholder="Tell us briefly about your requirement or project idea…" required></textarea>
+              <textarea id="message" name="message" placeholder="Tell us briefly about your requirement or project idea…" maxlength="2000" required></textarea>
               <span class="field-error" data-error-for="message" aria-live="polite"></span>
             </div>
-            <div class="checkbox-field">
-              <input type="checkbox" id="consent" name="consent" required>
-              <label for="consent">I agree to my details being used to respond to this enquiry, as described in the <a href="./privacy.html">Privacy Policy</a>. <span class="required" aria-hidden="true">*</span></label>
+            <div class="confirm-list">
+              <div class="checkbox-field">
+                <input type="checkbox" id="consent" name="consent" required>
+                <label for="consent">I agree to my details being used to respond to this enquiry, as described in the <a href="./privacy.html">Privacy Policy</a>. <span class="required" aria-hidden="true">*</span></label>
+              </div>
+              <span class="field-error" data-error-for="consent" aria-live="polite"></span>
             </div>
-            <span class="field-error" data-error-for="consent" aria-live="polite"></span>
             <div class="consent-note">
               <p><strong>What we collect:</strong> your name, email, phone and message. <strong>Why:</strong> only to reply to your enquiry and prepare a quote if you ask for one. <strong>Withdraw consent or exercise your rights:</strong> email <a href="mailto:infycortex@gmail.com">infycortex@gmail.com</a> or call <a href="tel:+919021496257">+91 90214 96257</a> — we respond within 7 working days. <strong>Complaints:</strong> contact our grievance officer (details in the <a href="./privacy.html#grievance">Privacy Policy</a>).</p>
             </div>
-            <button type="submit" class="btn btn-primary" id="formSubmit"><span class="btn-label">Send Enquiry</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-            </button>
-            <p class="form-note">Your details are used only to reply to this enquiry. See our <a href="./privacy.html">Privacy Policy</a>.</p>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary form-submit" id="formSubmit"><span class="btn-label">Send Enquiry</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+              <p class="form-submit-note">Your details are used only to reply to this enquiry. See our <a href="./privacy.html">Privacy Policy</a>.</p>
+            </div>
             <p class="form-status" role="status" aria-live="polite"></p>
           </form>
         </div>

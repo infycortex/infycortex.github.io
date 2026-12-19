@@ -1170,7 +1170,8 @@ main .legal a,
   background: #DCFCE7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315803D' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center / 10px 10px no-repeat;
 }
 
-#internForm .field-error:empty { min-height: 0; margin-top: 0; }
+#internForm .field-error:empty,
+#enquiryForm .field-error:empty { min-height: 0; margin-top: 0; }
 
 .form-section {
   border: 0;
@@ -1319,8 +1320,8 @@ main .legal a,
 .option-group.error .option-card,
 .option-group.error .option-pill { border-color: #DC2626; }
 
-.confirm-list { display: flex; flex-direction: column; }
-#internForm .checkbox-field {
+.confirm-list { display: flex; flex-direction: column; gap: 12px; }
+.confirm-list .checkbox-field {
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -1331,7 +1332,7 @@ main .legal a,
   background: var(--bg-soft);
   transition: border-color var(--transition), background var(--transition);
 }
-#internForm .checkbox-field input {
+.confirm-list .checkbox-field input {
   width: 20px;
   height: 20px;
   flex: none;
@@ -1339,7 +1340,7 @@ main .legal a,
   accent-color: var(--blue);
   cursor: pointer;
 }
-#internForm .checkbox-field label {
+.confirm-list .checkbox-field label {
   margin: 0;
   font-size: 0.87rem;
   font-weight: 500;
@@ -1347,10 +1348,11 @@ main .legal a,
   color: var(--navy);
   cursor: pointer;
 }
-#internForm .checkbox-field:has(input:checked) { border-color: #A5B4FC; background: #F5F8FF; }
-#internForm .confirm-list .field-error { margin: 6px 0 10px 4px; }
-#internForm .confirm-list .field-error:empty { margin: 0; }
-#internForm .consent-note {
+.confirm-list .checkbox-field:has(input:checked) { border-color: #A5B4FC; background: #F5F8FF; }
+.confirm-list .field-error { margin: -6px 0 0 4px; }
+.confirm-list .field-error:empty { display: none; }
+#internForm .consent-note,
+#enquiryForm .consent-note {
   margin-top: 14px;
   padding: 12px 14px;
   background: #F8FAFC;
@@ -1358,7 +1360,7 @@ main .legal a,
   line-height: 1.55;
 }
 
-.form-actions { margin-top: 8px; }
+.form-actions { margin-top: 22px; }
 .form-submit { width: 100%; justify-content: center; padding: 16px 28px; font-size: 1rem; }
 .form-submit-note {
   margin: 12px 0 0;
@@ -1368,7 +1370,11 @@ main .legal a,
   color: var(--text-muted);
 }
 #internForm .pay-confirm { border-style: solid; border-color: var(--border); }
-#internForm .form-note { text-align: center; }
+#internForm .form-note,
+#enquiryForm .form-note { text-align: center; }
+#apply .split { align-items: flex-start; }
+.form-section > .form-group:last-child,
+.form-section > .form-row:last-child .form-group { margin-bottom: 0; }
 
 /* ---------- 14. Values / lists ---------- */
 .value-card .card-icon { background: var(--navy); color: var(--cyan); }
@@ -2283,6 +2289,131 @@ body.modal-open { overflow: hidden; }
   .doc-grid { grid-template-columns: 1fr; max-width: 560px; }
   .doc-thumb { height: 290px; }
   .doc-band { padding: 64px 0; }
+}
+
+/* ---------- 21b. Google Reviews ---------- */
+.reviews-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+  align-items: stretch;
+  max-width: 980px;
+  margin: 0 auto;
+}
+.rating-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 34px 32px;
+  box-shadow: var(--shadow-sm);
+}
+.rating-source { display: flex; align-items: center; gap: 12px; }
+.google-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.google-badge svg { width: 24px; height: 24px; display: block; }
+.rating-source strong {
+  display: block;
+  font-family: var(--font-brand);
+  font-size: 1rem;
+  color: var(--navy);
+}
+.rating-source span { display: block; font-size: 0.82rem; color: var(--text-muted); }
+.rating-score { display: flex; align-items: baseline; gap: 12px; }
+.rating-score b {
+  font-family: var(--font-brand);
+  font-size: 3.2rem;
+  line-height: 1;
+  color: var(--navy);
+}
+.rating-score span { font-size: 0.9rem; color: var(--text-muted); }
+.stars { display: inline-flex; gap: 3px; }
+.stars svg { width: 20px; height: 20px; fill: #FBBC04; display: block; }
+.rating-card > .stars svg { width: 24px; height: 24px; }
+.rating-bars { display: grid; gap: 8px; margin-top: 2px; }
+.rating-bar {
+  display: grid;
+  grid-template-columns: 34px 1fr 28px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.rating-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: #EEF2F7;
+  overflow: hidden;
+}
+.rating-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #FBBC04;
+}
+.rating-bar b { color: var(--navy); font-weight: 600; text-align: right; }
+.rating-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 6px; }
+.reviews-side { display: flex; flex-direction: column; gap: 26px; }
+.review-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+}
+.review-head { display: flex; align-items: center; gap: 12px; }
+.review-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+  font-family: var(--font-brand);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.review-head strong { display: block; font-size: 0.95rem; color: var(--navy); }
+.review-head span { display: block; font-size: 0.8rem; color: var(--text-muted); }
+.review-card .stars svg { width: 18px; height: 18px; }
+.review-invite {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-3) 100%);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  color: #E2EAF5;
+}
+.review-invite h3 { margin: 0; font-size: 1.08rem; color: #fff; }
+.review-invite p { margin: 0; font-size: 0.9rem; line-height: 1.6; color: #C7D5EA; }
+.review-invite .btn { align-self: flex-start; margin-top: 6px; }
+@media (max-width: 900px) {
+  .reviews-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 576px) {
+  .rating-card, .review-card, .review-invite { padding: 24px 20px; }
+  .rating-actions .btn, .review-invite .btn { width: 100%; }
 }
 
 /* ---------- 22. Reduced motion ---------- */

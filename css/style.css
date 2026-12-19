@@ -1373,8 +1373,60 @@ main .legal a,
 #internForm .form-note,
 #enquiryForm .form-note { text-align: center; }
 #apply .split { align-items: flex-start; }
+@media (min-width: 993px) {
+  #apply .split { grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: 40px; }
+}
 .form-section > .form-group:last-child,
 .form-section > .form-row:last-child .form-group { margin-bottom: 0; }
+
+/* Compact form rhythm — keeps the contact and internship forms short and tidy */
+.form-card { padding: 28px 28px 26px; }
+.form-card h2 { font-size: 1.26rem; }
+.form-card > p { font-size: 0.88rem; }
+.form-card-head { margin-bottom: 16px; padding-bottom: 14px; }
+.form-badge { padding: 5px 12px; font-size: 0.7rem; margin-bottom: 10px; }
+.form-card-head h2 { margin: 0 0 5px; }
+.form-card-head p { font-size: 0.88rem; line-height: 1.5; }
+.form-trust { margin-top: 10px; gap: 4px 16px; font-size: 0.77rem; }
+.form-trust li { gap: 6px; }
+.form-trust li::before { width: 14px; height: 14px; background-size: 9px 9px; }
+.form-row { gap: 14px; }
+.form-group { margin-bottom: 13px; }
+.form-group label,
+.form-group .label-like { font-size: 0.85rem; margin-bottom: 5px; }
+.form-group input,
+.form-group select,
+.form-group textarea { padding: 10px 13px; font-size: 0.92rem; border-radius: 10px; }
+.form-group textarea { min-height: 96px; }
+.field-error { margin-top: 4px; font-size: 0.76rem; }
+.field-hint { margin-top: 4px; font-size: 0.76rem; }
+.label-row label { margin-bottom: 5px; }
+.form-section { padding-bottom: 2px; margin-bottom: 15px; }
+.form-section-head { margin-bottom: 12px; font-size: 0.95rem; gap: 9px; }
+.form-step { width: 23px; height: 23px; font-size: 0.72rem; }
+.option-grid, .pill-grid { gap: 9px; }
+.form-group .option-card { padding: 10px 12px; gap: 10px; border-radius: 11px; }
+.option-check { width: 18px; height: 18px; }
+.option-body { gap: 1px; }
+.option-card strong { font-size: 0.86rem; }
+.option-card small { font-size: 0.74rem; line-height: 1.35; }
+.form-group .option-pill { padding: 8px 8px; border-radius: 10px; }
+.option-pill strong { font-size: 0.84rem; }
+.option-pill small { font-size: 0.7rem; }
+.confirm-list { gap: 8px; }
+.confirm-list .checkbox-field { padding: 10px 12px; gap: 10px; border-radius: 10px; }
+.confirm-list .checkbox-field input { width: 18px; height: 18px; }
+.confirm-list .checkbox-field label { font-size: 0.83rem; line-height: 1.45; }
+.confirm-list .field-error { margin: -3px 0 0 3px; }
+#internForm .consent-note,
+#enquiryForm .consent-note { margin-top: 10px; padding: 9px 12px; font-size: 0.75rem; line-height: 1.5; }
+.form-actions { margin-top: 14px; }
+.form-submit { padding: 12px 22px; font-size: 0.95rem; }
+.form-submit-note { margin-top: 8px; font-size: 0.76rem; line-height: 1.45; }
+.form-status { margin-top: 12px; padding: 10px 14px; font-size: 0.86rem; }
+.pay-confirm { margin-top: 12px; padding: 12px 14px; }
+.pay-confirm p { font-size: 0.84rem; }
+.pay-confirm .btn { margin-top: 10px; }
 
 /* ---------- 14. Values / lists ---------- */
 .value-card .card-icon { background: var(--navy); color: var(--cyan); }
@@ -1682,7 +1734,7 @@ main .legal a,
   .form-row { grid-template-columns: 1fr; }
   .two-col-list { columns: 1; }
   .footer-grid { grid-template-columns: 1fr 1fr; gap: 36px; }
-  .form-card, .contact-info-card { padding: 30px 24px; }
+  .form-card, .contact-info-card { padding: 24px 20px; }
   .cta-band, .page-hero { padding: 64px 0; }
 }
 
@@ -1696,8 +1748,10 @@ main .legal a,
   .hero-actions { flex-direction: column; align-items: stretch; }
   .project-actions .btn { width: auto; flex: 1; }
   .option-grid, .pill-grid { grid-template-columns: 1fr; }
-  .form-trust { gap: 6px 14px; }
-  .form-card-head h2 { font-size: 1.3rem; }
+  .form-trust { gap: 4px 14px; }
+  .form-card-head h2 { font-size: 1.18rem; }
+  .form-card { padding: 22px 16px; }
+  .form-submit { padding: 11px 18px; }
 }
 
 @media (max-width: 340px) {

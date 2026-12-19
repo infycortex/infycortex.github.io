@@ -437,7 +437,7 @@
 (function () {
   'use strict';
 
-  // Defaults; the live values are loaded from site_settings (admin panel).
+  // Defaults; the live values are loaded from site_settings (private dashboard).
   var PAYMENT_LINK = '';
   var FEE_LABEL = '₹199';
   var FEE_AMOUNT = 199;

@@ -100,7 +100,7 @@ security definer
 set search_path = public
 as $$
 begin
-  -- Admin panel walk-in entries are allowed to add a repeat email right away.
+  -- Authenticated owner walk-in entries are allowed to add a repeat email right away.
   if coalesce(current_setting('role', true), '') = 'authenticated' then
     return new;
   end if;
@@ -263,7 +263,7 @@ revoke all on public.site_projects from anon;
 grant select on public.site_projects to anon;
 grant select, insert, update, delete on public.site_projects to authenticated;
 
--- Photo uploads from the admin panel (cover + gallery images, compressed
+-- Photo uploads from the private dashboard (cover + gallery images, compressed
 -- in the browser before upload). Public bucket = anyone can view photos;
 -- only a signed-in admin can upload, replace or delete them.
 
@@ -297,7 +297,7 @@ create policy "project_media_admin_delete" on storage.objects
   using (bucket_id = 'project-media');
 
 -- 8. Internship sample documents (offer letter + certificate) -----------
--- Uploaded from admin panel -> Settings. Empty string = the website shows
+-- Uploaded from the private dashboard -> Settings. Empty string = the website shows
 -- its built-in sample files from assets/samples/.
 
 alter table public.site_settings
@@ -357,7 +357,7 @@ grant select, insert, update, delete on public.site_demos to authenticated;
 -- is saved (BEFORE INSERT trigger, safe across concurrent inserts):
 --   Offer reference : ICS/INT/<year>/001
 --   Certificate ID  : ICS/CERT/<year>/001   (same serial as the offer)
--- Admin panel -> Applications -> expand a row -> Generate Offer Letter /
+-- Private dashboard -> Applications -> expand a row -> Generate Offer Letter /
 -- Generate Completion Certificate prints the document in the Internship Kit
 -- format and saves the document dates + project summary back on the row.
 -- Safe to re-run.

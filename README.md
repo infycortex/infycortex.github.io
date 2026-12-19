@@ -4,7 +4,7 @@
 
 InfyCortex Solution builds professional websites, custom software and college projects — including AI/ML and IoT projects — and runs a student internship program, for businesses and students across India.
 
-The site is pure HTML5, CSS3 and vanilla JavaScript and runs on any static host (GitHub Pages). Internship applications and contact enquiries are saved to **Supabase** (Postgres with Row Level Security, using the same free project as the InfyCortex BizApp), and a private, unlisted admin panel page (not linked from the website; login required) manages them from any browser.
+The site is pure HTML5, CSS3 and vanilla JavaScript and runs on any static host (GitHub Pages). Internship applications and contact enquiries are saved to **Supabase** (Postgres with Row Level Security, using the same free project as the InfyCortex BizApp).
 
 ---
 
@@ -53,7 +53,6 @@ infycortex-solution/
 ├── terms.html                  # Terms of service
 ├── 404.html                    # Not-found page (noindex, excluded from sitemap)
 ├── demos.html                  # Redirect stub → services.html (noindex)
-├── sushantakshada.html         # Website admin panel — unlisted, noindex, no-referrer (Supabase Auth login); old admin.html is removed
 │
 ├── css/
 │   └── style.css               # All styles (design tokens, layout, responsive)
@@ -62,7 +61,7 @@ infycortex-solution/
 │   ├── config.js               # Supabase URL + publishable key (public, RLS-safe)
 │   ├── script.js               # Nav, scroll reveal, hero canvas, forms, back-to-top
 │   └── vendor/
-│       └── supabase.umd.js     # supabase-js (used only by the admin panel)
+│       └── supabase.umd.js     # supabase-js library bundle
 │
 ├── supabase/
 │   └── site-schema.sql         # Tables + RLS + grants + project-media storage bucket
@@ -113,7 +112,7 @@ Then open `http://localhost:8000/`. The forms save straight to the live Supabase
 
 The static pages talk directly to Supabase using the **publishable** key in `js/config.js`. That key is public by design — Row Level Security decides what it may do:
 
-| Table | Public (anon) | Signed-in admin |
+| Table | Public (anon) | Signed-in owner |
 | ----- | ------------- | --------------- |
 | `site_applications` | INSERT only (new + unpaid, no notes; document fields are reset by a trigger) | full read / update / delete |
 | `site_enquiries` | INSERT only (new, no notes) | full read / update / delete |
@@ -131,7 +130,7 @@ Extra protection: CHECK constraints on lengths and allowed values, and a `BEFORE
 1. Open the Supabase project (same one as the BizApp) → **SQL Editor → New query**.
 2. Paste the contents of `supabase/site-schema.sql` → **Run**. It is safe to re-run. It also creates the public `project-media` storage bucket (images, MP4/WebM video up to 50 MB per file, PDFs) and its upload policies.
 3. Confirm `js/config.js` has the project URL and publishable key (`sb_publishable_…`).
-4. Log in to the admin panel with the same email and password as the BizApp. The panel lives at an unlisted URL (saved privately, not linked anywhere on the website).
+4. Owner access uses Supabase Authentication (email + password). The dashboard address is kept private and is not linked anywhere on the website.
 
 Never put the `service_role` / `sb_secret_…` key in this repository.
 
@@ -182,7 +181,7 @@ The form also carries a honeypot field and an inline status line (`role="status"
 2. The page shows the application number, opens WhatsApp so the applicant also messages the office, and reveals a "Pay Program Fee" button if a payment link is configured.
 3. If the backend is unreachable (offline / file://), the form falls back to opening WhatsApp with the full application — nothing is lost, the application just isn't stored.
 
-Live values come from the `site_settings` row, edited in the admin panel:
+Live values come from the `site_settings` row, edited in the private dashboard:
 
 | Setting | Purpose |
 | ------- | ------- |
@@ -192,21 +191,7 @@ Live values come from the `site_settings` row, edited in the admin panel:
 | `internship_open` | When unchecked, the form refuses new applications and shows `notice` |
 | `notice` | Optional notice shown above the form |
 
-Defaults in `js/script.js` (`PAYMENT_LINK`, `FEE_LABEL`, `WHATSAPP_NUMBER`) are used only when the settings cannot be loaded. Payment is verified manually in the admin panel (set payment status and reference) until a gateway with automatic confirmation is connected.
-
-## Admin Panel
-
-The admin panel (`sushantakshada.html`) is a self-contained, unlisted, no-index page (no build step, same brand styling) backed by Supabase Auth. Real protection is the login + Row Level Security; keeping the filename unguessable only stops casual discovery:
-
-- Email + password login — the same account as the InfyCortex BizApp.
-- **Internship Applications** tab: stats bar (total / new / payment pending / paid), filters by status and payment, search by application no., name, email, phone or document number. Expand a row to set status (`new`, `shortlisted`, `active`, `completed`, `rejected`), payment status (`unpaid`, `paid`, `refunded`), payment reference, and notes — or message the applicant on WhatsApp. Export CSV respects the active filters (includes the document columns).
-  - **Generate documents**: every expanded row shows an **Internship documents** box with the Offer Ref / Certificate ID and two buttons — **Generate Offer Letter** (A4 portrait) and **Generate Completion Certificate** (A4 landscape). Both open the same document window in the company's Internship Kit format, with all details filled automatically from the saved application (name, college, course, email, phone, domain, dates, weekly commitment, ref no. / certificate ID). The left panel lets the admin review and adjust the details (domain, start/end dates, offer or issue date, mode, weekly commitment, reporting line, learning paragraph, certificate summary) with a live preview; **Save details** stores them on the application. **Download PDF** is the primary button: it saves the details first, then renders the document as an A4 PDF (signature, stamp and watermark included) and downloads it straight to the computer's Downloads folder as `ICS-INT-2026-001_Offer-Letter_<Name>.pdf` / `ICS-CERT-2026-001_Completion-Certificate_<Name>.pdf` — no print dialog, no extra step. It runs fully in the browser (no external library): the document is rendered at 3x with the browser's own layout engine (SVG `foreignObject` → canvas, fonts and images inlined as data URLs so the page is one clean JPEG), then packed into a minimal single-page PDF (PDF 1.4, `DCTDecode`, A4 portrait for offers, A4 landscape for certificates). If a browser cannot do this the modal says so and **Print / Save PDF** (secondary) remains: saves first and opens the browser print dialog (one document per print job, page size/orientation set by the document itself). Details are stored in `site_applications` (`offer_ref`, `cert_id`, `start_date`, `end_date`, `offer_date`, `cert_issue_date`, `offer_learning`, `project_summary`). Each new application gets its numbers automatically from the database trigger; existing applications are backfilled once by section 10 of the schema. Until section 10 is run, the buttons stay disabled with a one-time SQL hint.
-- **Enquiries** tab: contact-form enquiries with status (`new`, `replied`, `closed`), notes, WhatsApp / email links and CSV export.
-- **Our Work** tab has three sub-tabs: **Projects**, **Websites** and **Applications**.
-  - **Projects**: add, edit, publish/draft and delete projects shown on `projects.html` — title, web address (slug), type (Software / Hardware / Both), short summary, full description, technologies, cover photo, extra photos (compressed in the browser and stored in the Supabase `project-media` bucket), video (upload an MP4 / WebM clip up to 50 MB or paste a YouTube / direct video link), live/demo link and sort order.
-  - **Websites** / **Applications**: add, edit, publish/draft, search and delete the simple demo cards on the Websites and Applications tabs of `projects.html` — title, live link (https://…), short description (10–300 characters), cover image (compressed in the browser, stored in `project-media/websites/` or `project-media/apps/`), status and sort order; a View button opens `projects.html?tab=websites` / `?tab=apps`. Stored in `site_demos` (`kind = 'website'` or `'app'`). Requires section 9 of `supabase/site-schema.sql` once (until then the admin shows a one-time SQL hint).
-- **Settings** tab: fee, payment link, WhatsApp number, accept-applications toggle and notice — applied on the website's next page load. Also two sample-document uploads (Offer Letter and Completion Certificate) for the internship page: upload a PDF (first page is rendered automatically with the bundled pdf.js as the website preview image, 900 px wide JPEG at quality 0.78 so the sample cards stay light and load fast) or a JPG / PNG / WebP image; files go to `project-media/samples/` and the URLs are stored in `site_settings` (`sample_offer_pdf`, `sample_offer_img`, `sample_cert_pdf`, `sample_cert_img`). Leaving them empty (or "Use website default instead") keeps the built-in files in `assets/samples/`. Requires section 8 of `supabase/site-schema.sql` once.
-  - **Signature & company stamp** (used on the generated Offer Letter and Completion Certificate): upload a PNG (transparent background works best) or JPG, max 2 MB each; files go to `project-media/brand/` and the URLs are stored in `site_settings` (`signature_image`, `stamp_image`). "Remove" clears the image; when empty the documents print a clean signature line without an image. Requires section 10 of `supabase/site-schema.sql` once (until then the inputs are disabled with a one-time SQL hint).
+Defaults in `js/script.js` (`PAYMENT_LINK`, `FEE_LABEL`, `WHATSAPP_NUMBER`) are used only when the settings cannot be loaded. Payment is verified manually in the private dashboard (set payment status and reference) until a gateway with automatic confirmation is connected.
 
 ## Contact Channels & Social Links
 
@@ -241,8 +226,8 @@ The founder photo lives at `assets/images/founder-sushant-kakade.jpg` and is ren
 ## Owner Actions Before Publishing
 
 1. **Supabase schema** — run `supabase/site-schema.sql` once in the website's own Supabase project (`infycortex-website`) SQL Editor. Confirm `js/config.js` has that project's URL + publishable key, and that public signups are turned OFF.
-2. **Admin user** — create the admin user in Supabase Authentication → Users (auto-confirm), then log in at the admin panel URL.
-3. **Payment link** — when the gateway is chosen, put its payment link URL in the admin panel → Settings → Payment link. Automatic confirmation via gateway webhook is the next step after that.
+2. **Owner account** — one Supabase Authentication user (email + password, auto-confirmed) is all that is needed; keep signups disabled and enable 2FA where available.
+3. **Payment link** — when the gateway is chosen, put its payment link URL in the site settings. Automatic confirmation via gateway webhook is the next step after that.
 4. **Founder bio review** — the bio, focus areas and title were drafted from the service list and owner inputs; confirm the wording.
 5. **Legal review** — `privacy.html` and `terms.html` are plain-language statements (last updated 14 December 2026) based on the stated business policies. Have both reviewed before relying on them as formal statements.
 6. **No published prices by design** — service pricing is quote-based; `pricing.html` explains what shapes each quote and links to the contact form. The internship fee (₹199) is the one fixed price.

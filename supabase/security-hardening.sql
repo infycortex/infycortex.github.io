@@ -46,7 +46,7 @@ order by created_at asc;
 -- 1. Copy the id of your admin user from query A4.
 -- 2. Replace PASTE-YOUR-USER-UUID inside the single quotes below.
 -- 3. Uncomment the whole block (select it, Ctrl+/ in the SQL editor) and Run.
--- 4. Log in to the admin panel and check that applications, enquiries and clients load.
+-- 4. Open the private dashboard and check that applications, enquiries and clients load.
 --
 -- begin;
 --

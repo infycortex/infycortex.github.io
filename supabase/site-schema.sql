@@ -100,6 +100,11 @@ security definer
 set search_path = public
 as $$
 begin
+  -- Admin panel walk-in entries are allowed to add a repeat email right away.
+  if coalesce(current_setting('role', true), '') = 'authenticated' then
+    return new;
+  end if;
+
   if tg_table_name = 'site_applications' then
     if exists (
       select 1 from public.site_applications
@@ -481,6 +486,106 @@ end $$;
 alter table public.site_settings
   add column if not exists signature_image text not null default '',
   add column if not exists stamp_image text not null default '';
+
+-- 11. Project Clients -----------------------------------------------------
+-- Clients added from Admin -> Project Clients (walk-in / offline / call
+-- enquiries). Every client gets a client number and an agreement reference
+-- the moment it is saved:  ICS/CL/<year>/001 and ICS/AGR/<year>/001.
+-- Safe to re-run.
+
+create table if not exists public.site_clients (
+  id uuid primary key default gen_random_uuid(),
+  client_no text not null unique,
+  full_name text not null check (char_length(full_name) between 2 and 120),
+  company text check (company is null or char_length(company) <= 160),
+  email text not null check (char_length(email) between 5 and 190),
+  phone text not null check (char_length(phone) between 10 and 20),
+  city text check (city is null or char_length(city) <= 100),
+  project_title text not null default '' check (char_length(project_title) <= 160),
+  service text not null default '' check (char_length(service) <= 120),
+  budget integer check (budget is null or budget >= 0),
+  advance integer check (advance is null or advance >= 0),
+  timeline text check (timeline is null or char_length(timeline) <= 200),
+  source text not null default 'Walk-in'
+    check (source in ('Walk-in', 'Website', 'Referral', 'Other')),
+  status text not null default 'new'
+    check (status in ('new', 'active', 'completed', 'cancelled')),
+  notes text check (notes is null or char_length(notes) <= 3000),
+  agreement_no text unique,
+  agreement_date date,
+  start_date date,
+  end_date date,
+  scope text check (scope is null or char_length(scope) <= 4000),
+  terms text check (terms is null or char_length(terms) <= 4000),
+  thank_date date,
+  thank_message text check (thank_message is null or char_length(thank_message) <= 2000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists site_clients_created_idx on public.site_clients (created_at desc);
+create index if not exists site_clients_status_idx on public.site_clients (status);
+
+drop trigger if exists site_clients_touch on public.site_clients;
+create trigger site_clients_touch
+  before update on public.site_clients
+  for each row execute function public.site_touch_updated_at();
+
+create or replace function public.site_next_client_serial()
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_year text := to_char(now(), 'YYYY');
+  v_n integer;
+begin
+  insert into public.site_counters (name, value)
+  values ('client-' || v_year, 1)
+  on conflict (name) do update set value = public.site_counters.value + 1
+  returning value into v_n;
+  return v_n;
+end $$;
+
+revoke all on function public.site_next_client_serial() from public;
+
+create or replace function public.site_assign_client_ids()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_year text := to_char(now(), 'YYYY');
+  v_n integer;
+begin
+  if nullif(btrim(coalesce(new.client_no, '')), '') is null then
+    v_n := public.site_next_client_serial();
+    new.client_no := 'ICS/CL/' || v_year || '/' || lpad(v_n::text, 3, '0');
+    if nullif(btrim(coalesce(new.agreement_no, '')), '') is null then
+      new.agreement_no := 'ICS/AGR/' || v_year || '/' || lpad(v_n::text, 3, '0');
+    end if;
+  elsif nullif(btrim(coalesce(new.agreement_no, '')), '') is null then
+    new.agreement_no := replace(new.client_no, '/CL/', '/AGR/');
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists site_clients_ids on public.site_clients;
+create trigger site_clients_ids
+  before insert on public.site_clients
+  for each row execute function public.site_assign_client_ids();
+
+alter table public.site_clients enable row level security;
+revoke all on public.site_clients from anon;
+grant select, insert, update, delete on public.site_clients to authenticated;
+
+drop policy if exists "site_clients_admin_all" on public.site_clients;
+create policy "site_clients_admin_all" on public.site_clients
+  for all to authenticated
+  using (true)
+  with check (true);
 
 -- Ask PostgREST to pick up the new tables / columns immediately.
 notify pgrst, 'reload schema';

@@ -363,7 +363,7 @@
     if (!submitBtn) return;
     submitBtn.disabled = sending;
     submitBtn.setAttribute('aria-busy', String(sending));
-    if (submitLabel) submitLabel.textContent = sending ? 'Sending…' : 'Send Enquiry';
+    if (submitLabel) submitLabel.textContent = sending ? 'Sending…' : 'Submit Enquiry';
   }
 
   function openMailto() {
@@ -399,7 +399,7 @@
     var backend = window.ICX_SUPABASE;
     if (!backend) {
       openMailto();
-      setStatus('Your email app is opening with the enquiry filled in. If nothing happens, email infycortex@gmail.com or message us on WhatsApp at +91 90214 96257.', 'pending');
+      setStatus('Your email app is opening with the enquiry filled in. If nothing happens, email infycortex@gmail.com or call +91 90214 96257.', 'pending');
       return;
     }
 
@@ -426,7 +426,7 @@
       form.reset();
       setStatus('Thank you. We have received your enquiry and will reply within 24 hours.', 'success');
     }).catch(function () {
-      setStatus('Sorry — your enquiry could not be sent. Please email infycortex@gmail.com or message us on WhatsApp at +91 90214 96257.', 'error');
+      setStatus('Sorry — your enquiry could not be sent. Please email infycortex@gmail.com or call +91 90214 96257.', 'error');
     }).then(function () {
       setSending(false);
     });
@@ -441,7 +441,6 @@
   var PAYMENT_LINK = '';
   var FEE_LABEL = '₹199';
   var FEE_AMOUNT = 199;
-  var WHATSAPP_NUMBER = '919021496257';
   var INTERNSHIP_OPEN = true;
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-intern-fee]'), function (el) {
@@ -535,7 +534,7 @@
     ok = setError(field('internEmail'), emailRe.test(trimValue('internEmail')) ? '' : 'Please enter a valid email address.') && ok;
 
     var digits = trimValue('internPhone').replace(/\D/g, '');
-    ok = setError(field('internPhone'), digits.length >= 10 && digits.length <= 15 ? '' : 'Please enter a valid WhatsApp number.') && ok;
+    ok = setError(field('internPhone'), digits.length >= 10 && digits.length <= 15 ? '' : 'Please enter a valid phone number.') && ok;
 
     ok = setError(field('city'), trimValue('city').length >= 2 ? '' : 'Please enter your city.') && ok;
     ok = setError(field('college'), trimValue('college').length >= 2 ? '' : 'Please enter your college or institute.') && ok;
@@ -599,45 +598,11 @@
     };
   }
 
-  function buildMessage(applicationId) {
-    var lines = ['Internship Application — InfyCortex Solution', ''];
-    if (applicationId) lines.push('Application No: ' + applicationId);
-    lines.push(
-      'Name: ' + trimValue('fullName'),
-      'Email: ' + trimValue('internEmail'),
-      'WhatsApp: ' + trimValue('internPhone'),
-      'City: ' + trimValue('city'),
-      'College / Institute: ' + trimValue('college'),
-      'Course & Year: ' + trimValue('course'),
-      'Domain: ' + choiceValue('domain'),
-      'Preferred Start: ' + trimValue('startMonth'),
-      'Daily Commitment: ' + choiceValue('commitment'),
-      'Skills / Tools: ' + trimValue('skills'),
-      'Portfolio / GitHub / LinkedIn: ' + (trimValue('portfolio') || 'Not provided'),
-      'Fee: ' + FEE_LABEL + ' (payment link after confirmation)',
-      '',
-      'Why this domain:',
-      trimValue('why'),
-      '',
-      'Sent from the InfyCortex Solution website'
-    );
-    return lines.join('\n');
-  }
-
-  function openWhatsApp(url) {
-    var opened = window.open(url, '_blank', 'noopener');
-    if (!opened) window.location.href = url;
-  }
-
-  function whatsAppUrl(message) {
-    return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message);
-  }
-
   function setSending(sending) {
     if (!submitBtn) return;
     submitBtn.disabled = sending;
     submitBtn.setAttribute('aria-busy', String(sending));
-    if (submitLabel) submitLabel.textContent = sending ? 'Submitting…' : 'Send Application on WhatsApp';
+    if (submitLabel) submitLabel.textContent = sending ? 'Submitting…' : 'Submit Application';
   }
 
   function showApplicationId(id) {
@@ -656,7 +621,7 @@
       payNote.textContent = 'Complete the secure online payment to confirm your seat. Use only this link.';
     } else {
       payBtn.hidden = true;
-      payNote.textContent = 'Payment link will be shared on WhatsApp after we confirm your application.';
+      payNote.textContent = 'Payment link will be shared with you after we confirm your application.';
     }
   }
 
@@ -704,7 +669,7 @@
   function loadSettings() {
     var backend = window.ICX_SUPABASE;
     if (!backend) return;
-    fetch(backend.url + '/rest/v1/site_settings?id=eq.1&select=fee_amount,payment_link,whatsapp,internship_open,notice', {
+    fetch(backend.url + '/rest/v1/site_settings?id=eq.1&select=fee_amount,payment_link,internship_open,notice', {
       headers: { 'apikey': backend.key, 'Authorization': 'Bearer ' + backend.key }
     }).then(function (response) {
       return response.ok ? response.json() : null;
@@ -713,12 +678,10 @@
       if (!s) return;
       if (s.fee_amount != null) applyFee(s.fee_amount);
       PAYMENT_LINK = String(s.payment_link || '').trim();
-      var wa = String(s.whatsapp || '').replace(/\D/g, '');
-      if (wa) WHATSAPP_NUMBER = wa;
       INTERNSHIP_OPEN = s.internship_open !== false;
       if (!INTERNSHIP_OPEN) {
         if (submitBtn) submitBtn.disabled = true;
-        setStatus(s.notice ? String(s.notice) : 'Applications are closed right now. Message us on WhatsApp for the next batch.', 'pending');
+        setStatus(s.notice ? String(s.notice) : 'Applications are closed right now. Email infycortex@gmail.com or call +91 90214 96257 for the next batch.', 'pending');
       } else if (s.notice) {
         setStatus(String(s.notice), 'pending');
       }
@@ -734,7 +697,7 @@
     attempted = true;
 
     if (!INTERNSHIP_OPEN) {
-      setStatus('Applications are closed right now. Message us on WhatsApp for the next batch.', 'pending');
+      setStatus('Applications are closed right now. Email infycortex@gmail.com or call +91 90214 96257 for the next batch.', 'pending');
       return;
     }
 
@@ -755,9 +718,7 @@
 
     var backend = window.ICX_SUPABASE;
     if (!backend) {
-      openWhatsApp(whatsAppUrl(buildMessage('')));
-      showPaymentStep(null);
-      setStatus('The application could not be stored online right now, so WhatsApp is opening with everything filled in. Press Send there and we will take it from there.', 'pending');
+      setStatus('The application could not be submitted right now. Please email infycortex@gmail.com or call +91 90214 96257.', 'error');
       return;
     }
 
@@ -775,19 +736,12 @@
       },
       body: JSON.stringify(toRow(payload, applicationId))
     }).then(function (response) {
-      if (response.ok) {
-        showApplicationId(applicationId);
-        showPaymentStep(null);
-        openWhatsApp(whatsAppUrl(buildMessage(applicationId)));
-        setStatus('Application ' + applicationId + ' is saved. WhatsApp is opening with your details — press Send there. We will reply within 24 hours.', 'success');
-        return;
-      }
-      throw new Error('server-' + response.status);
-    }).catch(function () {
-      // Backend unreachable or failing: never lose the application.
-      openWhatsApp(whatsAppUrl(buildMessage('')));
+      if (!response.ok) throw new Error('server-' + response.status);
+      showApplicationId(applicationId);
       showPaymentStep(null);
-      setStatus('The application could not be stored online right now, so WhatsApp is opening with everything filled in. Press Send there and we will take it from there.', 'pending');
+      setStatus('Application ' + applicationId + ' submitted successfully. Our team will reply within 24 hours on your email or phone.', 'success');
+    }).catch(function () {
+      setStatus('Sorry — your application could not be submitted right now. Please try again in a moment, or email infycortex@gmail.com or call +91 90214 96257.', 'error');
     }).then(function () {
       setSending(false);
     });

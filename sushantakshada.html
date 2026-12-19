@@ -184,7 +184,34 @@
       font-weight: 600;
       font-size: 0.88rem;
     }
+    .tabs button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
     .tabs button.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .tab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #DC2626;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+    .tabs button.active .tab-count { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35); }
+
+    .walkin-card { max-width: 880px; margin-top: 0; margin-bottom: 18px; }
+    .walkin-card h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--navy); }
+    .walkin-card .hint { margin: 0 0 18px; font-size: 0.82rem; color: var(--muted); }
+    .walkin-card textarea { min-height: 76px; }
+    .walkin-card .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
     .stat {
@@ -253,6 +280,7 @@
     .b-refunded, .b-rejected { background: var(--danger-bg); color: var(--danger); }
     .b-shortlisted, .b-active { background: #EFF6FF; color: #1D4ED8; }
     .b-closed { background: #F1F5F9; color: #475569; }
+    .b-cancelled { background: #F1F5F9; color: #475569; }
 
     tr.detail > td { background: #FAFBFD; padding: 20px 16px; }
     tr.detail[hidden] { display: none; }
@@ -636,11 +664,12 @@
 
     <section id="dashView" hidden>
       <h1 class="page-title">Website Admin</h1>
-      <p class="page-sub">Internship applications, enquiries and Our Work (projects, websites &amp; applications) &mdash; saved straight to Supabase.</p>
+      <p class="page-sub">Internship applications, enquiries, project clients and Our Work (projects, websites &amp; applications) &mdash; saved straight to Supabase.</p>
 
       <div class="tabs" role="tablist">
-        <button type="button" data-tab="apps" class="active" role="tab">Internship Applications</button>
-        <button type="button" data-tab="enquiries" role="tab">Enquiries</button>
+        <button type="button" data-tab="apps" class="active" role="tab">Internship Applications <span class="tab-count" id="tabBadgeApps" hidden>0</span></button>
+        <button type="button" data-tab="enquiries" role="tab">Enquiries <span class="tab-count" id="tabBadgeEnq" hidden>0</span></button>
+        <button type="button" data-tab="clients" role="tab">Project Clients <span class="tab-count" id="tabBadgeClients" hidden>0</span></button>
         <button type="button" data-tab="projects" role="tab">Our Work</button>
         <button type="button" data-tab="settings" role="tab">Settings</button>
       </div>
@@ -682,8 +711,128 @@
           <div class="actions">
             <button type="button" class="btn" id="appApplyFilters">Search</button>
             <button type="button" class="btn btn-secondary" id="appExport">Export CSV</button>
+            <button type="button" class="btn btn-secondary" id="awNew">+ Walk-in Registration</button>
           </div>
         </div>
+
+        <form class="settings-card project-form walkin-card" id="appWalkinForm" hidden novalidate>
+          <h2>Walk-in Internship Registration</h2>
+          <p class="hint" style="margin: 0 0 18px;">Add a student who applied offline, by phone or walk-in. The record is saved to Internship Applications immediately with a new application number and document numbers.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="awName">Full name *</label>
+              <input type="text" id="awName" maxlength="120" required>
+            </div>
+            <div class="field">
+              <label for="awEmail">Email *</label>
+              <input type="email" id="awEmail" maxlength="190" required>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="awPhone">Phone *</label>
+              <input type="text" id="awPhone" maxlength="20" inputmode="tel" required>
+            </div>
+            <div class="field">
+              <label for="awCity">City *</label>
+              <input type="text" id="awCity" maxlength="100" required>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="awCollege">College / Institute *</label>
+              <input type="text" id="awCollege" maxlength="190" required>
+            </div>
+            <div class="field">
+              <label for="awCourse">Course &amp; Year *</label>
+              <input type="text" id="awCourse" maxlength="160" required>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="awDomain">Domain *</label>
+              <select id="awDomain" required>
+                <option value="Web Development">Web Development</option>
+                <option value="Software Development">Software Development</option>
+                <option value="AI &amp; Machine Learning">AI &amp; Machine Learning</option>
+                <option value="IoT &amp; Embedded Systems">IoT &amp; Embedded Systems</option>
+                <option value="Not sure — recommend for me">Not sure — recommend for me</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="awCommitment">Daily commitment *</label>
+              <select id="awCommitment" required>
+                <option value="2–3 hours per day">2–3 hours per day</option>
+                <option value="3–4 hours per day">3–4 hours per day</option>
+                <option value="4+ hours per day">4+ hours per day</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="awStart">Start month *</label>
+              <input type="text" id="awStart" maxlength="40" placeholder="e.g. January 2027" required>
+            </div>
+            <div class="field">
+              <label for="awSkills">Skills / tools *</label>
+              <input type="text" id="awSkills" maxlength="500" placeholder="e.g. HTML, CSS, JavaScript" required>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="awPortfolio">Portfolio link (optional)</label>
+              <input type="url" id="awPortfolio" maxlength="300" placeholder="https://…">
+            </div>
+            <div class="field">
+              <label for="awFee">Fee (₹)</label>
+              <input type="number" id="awFee" min="0" max="100000" step="1" value="199">
+            </div>
+          </div>
+          <div class="field">
+            <label for="awWhy">Why this domain * (20+ characters)</label>
+            <textarea id="awWhy" maxlength="4000" required placeholder="Short note on why the student chose this domain."></textarea>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="awStatus">Status</label>
+              <select id="awStatus">
+                <option value="new">New</option>
+                <option value="shortlisted">Shortlisted</option>
+                <option value="active">Active</option>
+                <option value="completed">Completed</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="awPay">Payment</label>
+              <select id="awPay">
+                <option value="unpaid">Unpaid</option>
+                <option value="paid">Paid</option>
+                <option value="refunded">Refunded</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="awPayRef">Payment reference / UTR (optional)</label>
+              <input type="text" id="awPayRef" maxlength="120">
+            </div>
+            <div class="field">
+              <label for="awDate">Registered on</label>
+              <input type="date" id="awDate">
+              <p class="hint">Leave today&rsquo;s date for a fresh registration, or pick the day the student walked in.</p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="awNotes">Internal notes (optional)</label>
+            <textarea id="awNotes" maxlength="3000"></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn" id="awSave">Save registration</button>
+            <button type="button" class="btn btn-secondary" id="awCancel">Cancel</button>
+          </div>
+          <p class="status-line" id="awStatusLine" role="status"></p>
+        </form>
 
         <div class="table-card">
           <div class="table-scroll">
@@ -733,8 +882,70 @@
           <div class="actions">
             <button type="button" class="btn" id="enqApplyFilters">Search</button>
             <button type="button" class="btn btn-secondary" id="enqExport">Export CSV</button>
+            <button type="button" class="btn btn-secondary" id="ewNew">+ Walk-in Enquiry</button>
           </div>
         </div>
+
+        <form class="settings-card project-form walkin-card" id="enqWalkinForm" hidden novalidate>
+          <h2>Walk-in Enquiry</h2>
+          <p class="hint" style="margin: 0 0 18px;">Add an enquiry received offline, by phone or walk-in. It is saved to Enquiries immediately.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="ewName">Full name *</label>
+              <input type="text" id="ewName" maxlength="120" required>
+            </div>
+            <div class="field">
+              <label for="ewEmail">Email *</label>
+              <input type="email" id="ewEmail" maxlength="190" required>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="ewPhone">Phone *</label>
+              <input type="text" id="ewPhone" maxlength="20" inputmode="tel" required>
+            </div>
+            <div class="field">
+              <label for="ewService">Service *</label>
+              <select id="ewService" required>
+                <option value="Website Development">Website Development</option>
+                <option value="Software Development">Software Development</option>
+                <option value="AI &amp; Machine Learning">AI &amp; Machine Learning</option>
+                <option value="IoT &amp; Embedded Systems">IoT &amp; Embedded Systems</option>
+                <option value="College Projects">College Projects</option>
+                <option value="Internship">Internship</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="ewStatus">Status</label>
+              <select id="ewStatus">
+                <option value="new">New</option>
+                <option value="replied">Replied</option>
+                <option value="closed">Closed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ewDate">Received on</label>
+              <input type="date" id="ewDate">
+              <p class="hint">Leave today&rsquo;s date for a fresh enquiry, or pick the day it was received.</p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="ewMessage">Message * (10+ characters)</label>
+            <textarea id="ewMessage" maxlength="4000" required></textarea>
+          </div>
+          <div class="field">
+            <label for="ewNotes">Internal notes (optional)</label>
+            <textarea id="ewNotes" maxlength="3000"></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn" id="ewSave">Save enquiry</button>
+            <button type="button" class="btn btn-secondary" id="ewCancel">Cancel</button>
+          </div>
+          <p class="status-line" id="ewStatusLine" role="status"></p>
+        </form>
 
         <div class="table-card">
           <div class="table-scroll">
@@ -758,6 +969,149 @@
             <div class="actions">
               <button type="button" class="btn btn-secondary" id="enqPrev" disabled>Previous</button>
               <button type="button" class="btn btn-secondary" id="enqNext" disabled>Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project Clients -->
+      <div id="panelClients" hidden>
+        <div class="toolbar">
+          <div class="field">
+            <label for="clientFilterStatus">Status</label>
+            <select id="clientFilterStatus">
+              <option value="">All statuses</option>
+              <option value="new">New</option>
+              <option value="active">Active</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="field grow">
+            <label for="clientFilterSearch">Search</label>
+            <input type="search" id="clientFilterSearch" placeholder="Client no, name, company, email, phone or project">
+          </div>
+          <div class="actions">
+            <button type="button" class="btn" id="clientApplyFilters">Search</button>
+            <button type="button" class="btn btn-secondary" id="clientExport">Export CSV</button>
+            <button type="button" class="btn btn-secondary" id="cwNew">+ Walk-in Registration</button>
+          </div>
+        </div>
+
+        <form class="settings-card project-form walkin-card" id="clientWalkinForm" hidden novalidate>
+          <h2>Walk-in Project Client</h2>
+          <p class="hint" style="margin: 0 0 18px;">Add a project client from a walk-in, call or referral. A client number and agreement reference are generated automatically.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cwName">Client name *</label>
+              <input type="text" id="cwName" maxlength="120" required>
+            </div>
+            <div class="field">
+              <label for="cwCompany">Company / business (optional)</label>
+              <input type="text" id="cwCompany" maxlength="160">
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cwEmail">Email *</label>
+              <input type="email" id="cwEmail" maxlength="190" required>
+            </div>
+            <div class="field">
+              <label for="cwPhone">Phone *</label>
+              <input type="text" id="cwPhone" maxlength="20" inputmode="tel" required>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cwCity">City (optional)</label>
+              <input type="text" id="cwCity" maxlength="100">
+            </div>
+            <div class="field">
+              <label for="cwSource">Source</label>
+              <select id="cwSource">
+                <option value="Walk-in">Walk-in</option>
+                <option value="Website">Website</option>
+                <option value="Referral">Referral</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cwService">Service *</label>
+              <select id="cwService" required>
+                <option value="Website Development">Website Development</option>
+                <option value="Software Development">Software Development</option>
+                <option value="AI &amp; Machine Learning">AI &amp; Machine Learning</option>
+                <option value="IoT &amp; Embedded Systems">IoT &amp; Embedded Systems</option>
+                <option value="College Projects">College Projects</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cwTitle">Project title *</label>
+              <input type="text" id="cwTitle" maxlength="160" placeholder="e.g. Business website with online catalogue" required>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cwBudget">Project budget (₹, optional)</label>
+              <input type="number" id="cwBudget" min="0" step="1">
+            </div>
+            <div class="field">
+              <label for="cwAdvance">Advance received (₹, optional)</label>
+              <input type="number" id="cwAdvance" min="0" step="1">
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cwTimeline">Timeline (optional)</label>
+              <input type="text" id="cwTimeline" maxlength="200" placeholder="e.g. 4 weeks from advance">
+            </div>
+            <div class="field">
+              <label for="cwStatus">Status</label>
+              <select id="cwStatus">
+                <option value="new">New</option>
+                <option value="active">Active</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cwNotes">Notes (optional)</label>
+            <textarea id="cwNotes" maxlength="3000" placeholder="Requirements discussed, next follow-up, etc."></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn" id="cwSave">Save client</button>
+            <button type="button" class="btn btn-secondary" id="cwCancel">Cancel</button>
+          </div>
+          <p class="status-line" id="cwStatusLine" role="status"></p>
+        </form>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Contact</th>
+                  <th>Project</th>
+                  <th>Budget</th>
+                  <th>Status</th>
+                  <th>Added</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="clientRows"></tbody>
+            </table>
+          </div>
+          <p class="empty" id="clientEmpty" hidden>No project clients match these filters.</p>
+          <div class="pager">
+            <span id="clientPageInfo"></span>
+            <div class="actions">
+              <button type="button" class="btn btn-secondary" id="clientPrev" disabled>Previous</button>
+              <button type="button" class="btn btn-secondary" id="clientNext" disabled>Next</button>
             </div>
           </div>
         </div>
@@ -1160,6 +1514,7 @@
       <div class="doc-modal-body">
         <aside class="doc-fields" id="docFields">
           <div class="doc-ro" id="docReadOnly"></div>
+          <div id="docInternFields">
           <h3>Document details</h3>
           <div class="field">
             <label for="docDomain">Domain on documents</label>
@@ -1204,6 +1559,51 @@
             <label for="docSummary">Projects &amp; learning outcomes (printed on the certificate)</label>
             <textarea id="docSummary" rows="5" maxlength="600"></textarea>
           </div>
+          </div>
+
+          <div id="docClientFields" hidden>
+          <h3>Document details</h3>
+          <div data-doc-kind="agreement">
+            <div class="two">
+              <div class="field"><label for="cAgrNo">Agreement Ref No</label><input type="text" id="cAgrNo" readonly></div>
+              <div class="field"><label for="cAgrDate">Agreement date</label><input type="date" id="cAgrDate"></div>
+            </div>
+            <div class="field">
+              <label for="cProject">Project title</label>
+              <input type="text" id="cProject" maxlength="160">
+            </div>
+            <div class="two">
+              <div class="field"><label for="cStart">Start date</label><input type="date" id="cStart"></div>
+              <div class="field"><label for="cEnd">Delivery date</label><input type="date" id="cEnd"></div>
+            </div>
+            <div class="two">
+              <div class="field"><label for="cFee">Total fee (₹)</label><input type="number" id="cFee" min="0" step="1"></div>
+              <div class="field"><label for="cAdvance">Advance (₹)</label><input type="number" id="cAdvance" min="0" step="1"></div>
+            </div>
+            <div class="field">
+              <label for="cTimeline">Timeline note</label>
+              <input type="text" id="cTimeline" maxlength="200">
+            </div>
+            <div class="field">
+              <label for="cScope">Scope of work (blank line = new paragraph)</label>
+              <textarea id="cScope" rows="6" maxlength="4000"></textarea>
+            </div>
+            <div class="field">
+              <label for="cTerms">Terms &amp; conditions (one point per line)</label>
+              <textarea id="cTerms" rows="9" maxlength="4000"></textarea>
+            </div>
+          </div>
+          <div data-doc-kind="thanks">
+            <div class="field">
+              <label for="cThankDate">Letter date</label>
+              <input type="date" id="cThankDate">
+            </div>
+            <div class="field">
+              <label for="cThankMsg">Thank you message</label>
+              <textarea id="cThankMsg" rows="9" maxlength="2000"></textarea>
+            </div>
+          </div>
+          </div>
           <div class="doc-actions">
             <button type="button" class="btn" id="docSave">Save details</button>
             <button type="button" class="btn btn-doc" id="docDownload">Download PDF</button>
@@ -1239,11 +1639,14 @@
     var statusNames = ['new', 'shortlisted', 'active', 'completed', 'rejected'];
     var paymentNames = ['unpaid', 'paid', 'refunded'];
     var enqStatusNames = ['new', 'replied', 'closed'];
+    var clientStatusNames = ['new', 'active', 'completed', 'cancelled'];
+    var clientSourceNames = ['Walk-in', 'Website', 'Referral', 'Other'];
 
     var state = {
       tab: 'apps',
       apps: { page: 1, limit: 50, total: 0, status: '', payment: '', q: '', docCols: false },
       enq: { page: 1, limit: 50, total: 0, status: '', q: '' },
+      clients: { page: 1, limit: 50, total: 0, status: '', q: '' },
       settings: null,
       loaded: { apps: false, enq: false, settings: false }
     };
@@ -1291,6 +1694,7 @@
       $('#dashView').hidden = false;
       $('#logoutBtn').hidden = false;
       setTab(state.tab);
+      refreshBadges();
     }
 
     function authErrorText(error) {
@@ -1321,12 +1725,14 @@
       });
       $('#panelApps').hidden = tab !== 'apps';
       $('#panelEnquiries').hidden = tab !== 'enquiries';
+      $('#panelClients').hidden = tab !== 'clients';
       $('#panelProjects').hidden = tab !== 'projects';
       $('#panelSettings').hidden = tab !== 'settings';
       clearStatus();
 
       if (tab === 'apps') loadApps();
       else if (tab === 'enquiries') loadEnquiries();
+      else if (tab === 'clients') loadClients();
       else if (tab === 'projects') setWorkTab(workSubTab);
       else if (tab === 'settings') loadSettings();
     }
@@ -1334,6 +1740,75 @@
     Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (btn) {
       btn.addEventListener('click', function () { setTab(btn.dataset.tab); });
     });
+
+    /* ---------- New-record count badges (Applications / Enquiries / Project Clients) ---------- */
+    function setTabBadge(id, count) {
+      var el = $('#' + id);
+      if (!el) return;
+      var n = Number(count) || 0;
+      el.textContent = n > 99 ? '99+' : String(n);
+      el.hidden = n <= 0;
+    }
+
+    async function refreshBadges() {
+      var queries = [
+        sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('status', 'new'),
+        sb.from('site_enquiries').select('*', { count: 'exact', head: true }).eq('status', 'new'),
+        sb.from('site_clients').select('*', { count: 'exact', head: true }).eq('status', 'new')
+      ];
+      var results = await Promise.all(queries.map(function (p) {
+        return p.then(function (r) { return r; }).catch(function () { return null; });
+      }));
+      setTabBadge('tabBadgeApps', results[0] && !results[0].error ? results[0].count : 0);
+      setTabBadge('tabBadgeEnq', results[1] && !results[1].error ? results[1].count : 0);
+      setTabBadge('tabBadgeClients', results[2] && !results[2].error ? results[2].count : 0);
+    }
+
+    function randomRefId(prefix) {
+      var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      var out = [];
+      if (window.crypto && window.crypto.getRandomValues) {
+        var buf = new Uint8Array(6);
+        window.crypto.getRandomValues(buf);
+        for (var i = 0; i < 6; i++) out.push(alphabet[buf[i] % alphabet.length]);
+      } else {
+        for (var j = 0; j < 6; j++) out.push(alphabet[Math.floor(Math.random() * alphabet.length)]);
+      }
+      return prefix + out.join('');
+    }
+
+    function dateInputToIso(value) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
+      if (!m) return '';
+      return new Date(+m[1], +m[2] - 1, +m[3], 12, 0, 0).toISOString();
+    }
+
+    function emailLooksValid(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
+    }
+
+    function phoneDigits(value) {
+      return String(value || '').replace(/\D/g, '');
+    }
+
+    function setFormStatus(id, message, type) {
+      var el = $('#' + id);
+      if (!el) return;
+      el.textContent = message || '';
+      el.className = 'status-line' + (message ? ' show ' + (type || 'ok') : '');
+    }
+
+    function closeWalkin(formId) {
+      var form = $('#' + formId);
+      if (!form) return;
+      form.reset();
+      form.hidden = true;
+      var st = form.querySelector('.status-line');
+      if (st) {
+        st.textContent = '';
+        st.className = 'status-line';
+      }
+    }
 
     /* ---------- Shared helpers ---------- */
     function badge(value) {
@@ -1571,6 +2046,7 @@
         $('#appNext').disabled = from + state.apps.limit >= total;
 
         loadAppStats().catch(function () {});
+        refreshBadges();
       } catch (error) {
         handleError(error);
       }
@@ -1620,6 +2096,78 @@
         if (state.apps.page * state.apps.limit < state.apps.total) { state.apps.page++; loadApps(); }
       });
       $('#appExport').addEventListener('click', exportApps);
+    }
+
+    /* ---------- Walk-in internship registration ---------- */
+    function wireWalkinApps() {
+      var form = $('#appWalkinForm');
+      if (!form) return;
+      $('#awNew').addEventListener('click', function () {
+        form.hidden = false;
+        setFormStatus('awStatusLine', '', '');
+        $('#awName').focus();
+      });
+      $('#awCancel').addEventListener('click', function () { closeWalkin('appWalkinForm'); });
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var val = function (id) { return $('#' + id).value.trim(); };
+        var name = val('awName'), email = val('awEmail'), phone = val('awPhone');
+        var city = val('awCity'), college = val('awCollege'), course = val('awCourse');
+        var start = val('awStart'), skills = val('awSkills'), why = val('awWhy');
+        var portfolio = val('awPortfolio');
+        var fee = parseInt(val('awFee'), 10);
+        if (name.length < 2) return setFormStatus('awStatusLine', 'Enter the full name.', 'error');
+        if (!emailLooksValid(email)) return setFormStatus('awStatusLine', 'Enter a valid email address.', 'error');
+        var digits = phoneDigits(phone);
+        if (digits.length < 10 || digits.length > 15) return setFormStatus('awStatusLine', 'Enter a valid phone number (10–15 digits).', 'error');
+        if (city.length < 2 || college.length < 2 || course.length < 2) return setFormStatus('awStatusLine', 'Enter city, college and course.', 'error');
+        if (start.length < 2) return setFormStatus('awStatusLine', 'Enter the preferred start month.', 'error');
+        if (!skills) return setFormStatus('awStatusLine', 'Enter the student’s skills or write "none yet".', 'error');
+        if (why.length < 20) return setFormStatus('awStatusLine', 'Why-this-domain note must be at least 20 characters.', 'error');
+        if (portfolio && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(portfolio)) return setFormStatus('awStatusLine', 'Portfolio link must start with https://', 'error');
+        if (isNaN(fee) || fee < 0) fee = 199;
+
+        var btn = $('#awSave');
+        btn.disabled = true;
+        btn.textContent = 'Saving…';
+        try {
+          var publicId = randomRefId('ICX-');
+          var payload = {
+            public_id: publicId,
+            full_name: name,
+            email: email,
+            phone: phone,
+            city: city,
+            college: college,
+            course: course,
+            domain: val('awDomain'),
+            start_month: start,
+            commitment: val('awCommitment'),
+            skills: skills,
+            why_text: why,
+            portfolio: portfolio || null,
+            fee_amount: fee,
+            payment_status: val('awPay'),
+            payment_ref: val('awPayRef') || null,
+            status: val('awStatus'),
+            notes: val('awNotes') || null
+          };
+          var created = dateInputToIso(val('awDate'));
+          if (created) payload.created_at = created;
+          var res = await sb.from('site_applications').insert(payload);
+          if (res.error) throw res.error;
+          showStatus('Walk-in registration ' + publicId + ' saved.', 'ok');
+          closeWalkin('appWalkinForm');
+          state.apps.page = 1;
+          await loadApps();
+          refreshBadges();
+        } catch (error) {
+          setFormStatus('awStatusLine', (error && error.message) || 'Could not save the registration.', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Save registration';
+        }
+      });
     }
 
     /* ---------- Internship documents (Offer Letter & Certificate) ---------- */
@@ -1697,6 +2245,42 @@
       if (c.charAt(0) === '3') return '15–20 hours per week (flexible around college schedule)';
       if (c.charAt(0) === '4') return '20+ hours per week (flexible around college schedule)';
       return '10–15 hours per week (flexible around college schedule)';
+    }
+
+    function addDaysIso(iso, days) {
+      var d = parseIsoDate(iso);
+      if (!d) return todayStamp();
+      return isoOfDate(new Date(d.getFullYear(), d.getMonth(), d.getDate() + days));
+    }
+
+    function fmtMoney(n) {
+      if (n == null || n === '' || isNaN(Number(n))) return '—';
+      return '₹' + Number(n).toLocaleString('en-IN');
+    }
+
+    var CLIENT_TERMS_DEFAULT = [
+      'Scope: InfyCortex Solution will design, develop and deliver the project described in the scope of work above.',
+      'Payment: 50% advance along with the signed agreement to start the work; the remaining 50% before final delivery.',
+      'Timeline: the delivery date is counted from the date the advance payment and all required content are received.',
+      'Revisions: up to two rounds of reasonable revisions are included in the agreed scope. New features or major changes are quoted separately.',
+      'Client responsibilities: the client will share content, images, access and feedback on time. Delays may shift the delivery date.',
+      'Ownership: ownership of the delivered work passes to the client after full payment is received.',
+      'Confidentiality: both parties keep project information confidential.',
+      'Support: minor bug fixes after delivery are covered for 15 days at no extra cost.',
+      'Cancellation: either party may cancel in writing. Completed work will be billed and the advance is non-refundable.',
+      'Governing law: this agreement is governed by the laws of India, with jurisdiction in Pune, Maharashtra.'
+    ];
+
+    function defaultClientScope(service, projectTitle) {
+      var svc = String(service || 'project').trim();
+      var title = String(projectTitle || '').trim();
+      return 'Design, development, testing and delivery of the ' + (title || svc + ' project') + (title ? ' (' + svc + ')' : '') + ' as discussed with the client, including the features, pages and deliverables agreed in writing before the project starts.';
+    }
+
+    function defaultThankMessage(name, service, projectTitle) {
+      var svc = String(service || 'project').trim();
+      var title = String(projectTitle || '').trim();
+      return 'Thank you for choosing InfyCortex Solution for your ' + svc + ' project' + (title ? ' — ' + title : '') + '. It was a pleasure working with you, and we truly appreciate your trust and support. We look forward to working with you again.';
     }
 
     function siteBase() {
@@ -1795,6 +2379,23 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
 .c-sign .sig-title{font-size:8pt;}
 .c-foot{margin-top:1.6mm; font-size:7.2pt; color:var(--muted); letter-spacing:.2pt;}
 .c-foot b{color:var(--navy); font-weight:600;}
+/* PROJECT AGREEMENT (A4 portrait) */
+.page-agr .l-title h1{font-size:19pt;}
+.page-agr .l-p{margin-bottom:1.8mm;}
+.page-agr .l-sec{margin-bottom:2mm;}
+.page-agr .l-details td.k{width:38mm;}
+.page-agr .l-terms li{font-size:8.1pt; line-height:1.38; margin-bottom:.55mm;}
+.a-parties{display:grid; grid-template-columns:1fr 1fr; gap:4mm; margin:0 0 2.6mm;}
+.a-party{border:.6pt solid var(--line); border-radius:1.4mm; padding:2mm 3mm 2.2mm; background:var(--soft); font-size:8.3pt; line-height:1.42;}
+.a-party .lbl{display:block; font-family:'Sora',sans-serif; font-size:6.4pt; font-weight:700; letter-spacing:1.5pt; text-transform:uppercase; color:var(--blue); margin-bottom:.6mm;}
+.a-party b{color:var(--navy); font-size:9.4pt; display:block;}
+.a-party .sub{color:var(--slate); display:block;}
+.a-money{font-variant-numeric:tabular-nums;}
+/* THANK YOU LETTER (A4 portrait) */
+.page-thanks .l-title h1{font-size:26pt; letter-spacing:.4pt;}
+.t-body{margin:1mm 0 3mm; font-size:10pt; line-height:1.65;}
+.t-body p{margin:0 0 3mm;}
+.t-body b{color:var(--navy);}
 /* Print */
 @page{ size:A4 portrait; margin:0; }
 @page letterPage{ size:A4 portrait; margin:0; }
@@ -1901,7 +2502,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     <span>infycortex.com &nbsp;·&nbsp; infycortex@gmail.com &nbsp;·&nbsp; +91 90214 96257</span>
   </div>
 </section>`;
-      } else {
+      } else if (kind === 'cert') {
         page = `
 <section class="sheet page-cert" aria-label="Internship Completion Certificate">
   <div class="c-frame">
@@ -1941,8 +2542,146 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     </div>
   </div>
 </section>`;
+      } else if (kind === 'agreement') {
+        var scopeParas = String(d.scope || '').split(/\n\s*\n/).map(function (t) { return t.trim(); }).filter(Boolean);
+        if (!scopeParas.length) scopeParas = [defaultClientScope(d.service, d.projectTitle)];
+        var scopeHtml = scopeParas.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+        var termLines = String(d.terms || '').split(/\r?\n/).map(function (t) {
+          return t.replace(/^\s*\d+[.)]\s*/, '').trim();
+        }).filter(Boolean);
+        if (!termLines.length) termLines = CLIENT_TERMS_DEFAULT;
+        var termsHtml = termLines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+        page = `
+<section class="sheet page-letter page-agr" aria-label="Project Agreement">
+  <div class="l-head">
+    <div class="brand">
+      <img src="${base}assets/docs/logo.png" alt="InfyCortex Solution">
+      <p>Think. Build. Deliver.</p>
+    </div>
+    <div class="l-meta">
+      <strong>PROJECT AGREEMENT</strong>
+      Ref No: <b>${esc(d.refNo)}</b><br>
+      Date: <b>${esc(fmtLongDate(d.agreementDate))}</b>
+    </div>
+  </div>
+  <div class="l-strip">
+    <span>Pune, Maharashtra, India</span>
+    <span>infycortex@gmail.com &nbsp;·&nbsp; +91 90214 96257 &nbsp;·&nbsp; infycortex.com</span>
+  </div>
+  <div class="l-title">
+    <h1>Project Agreement</h1>
+    <p>${esc(d.service)} &nbsp;·&nbsp; ${esc(d.projectTitle)}</p>
+  </div>
+  <div class="a-parties">
+    <div class="a-party">
+      <span class="lbl">Client</span>
+      <b>${esc(d.name)}</b>
+      ${d.company ? '<span class="sub">' + esc(d.company) + '</span>' : ''}
+      ${d.city ? '<span class="sub">' + esc(d.city) + '</span>' : ''}
+      <span class="sub">${esc(d.email)} &nbsp;·&nbsp; ${esc(d.phone)}</span>
+    </div>
+    <div class="a-party">
+      <span class="lbl">Service Provider</span>
+      <b>InfyCortex Solution</b>
+      <span class="sub">Sushant Kakade — Founder and Lead Developer</span>
+      <span class="sub">Pune, Maharashtra, India</span>
+      <span class="sub">infycortex@gmail.com &nbsp;·&nbsp; +91 90214 96257</span>
+    </div>
+  </div>
+  <p class="l-p">This Project Agreement is made between <b>${esc(d.name)}</b> (&ldquo;Client&rdquo;) and <b>InfyCortex Solution</b> (&ldquo;Service Provider&rdquo;) for the project described below.</p>
+  <table class="l-details">
+    <tbody>
+      <tr><td class="k">Project</td><td class="v">${esc(d.projectTitle)}</td></tr>
+      <tr><td class="k">Service</td><td class="v">${esc(d.service)}</td></tr>
+      <tr><td class="k">Start date</td><td class="v">${esc(fmtLongDate(d.startDate))}</td></tr>
+      <tr><td class="k">Delivery date</td><td class="v">${esc(fmtLongDate(d.endDate))}</td></tr>
+      <tr><td class="k">Timeline</td><td class="v">${esc(d.timeline)}</td></tr>
+      <tr><td class="k">Total fee</td><td class="v a-money">${esc(fmtMoney(d.amount))}</td></tr>
+      <tr><td class="k">Advance (50%)</td><td class="v a-money">${esc(fmtMoney(d.advance))}</td></tr>
+      <tr><td class="k">Balance on delivery</td><td class="v a-money">${d.balance != null ? esc(fmtMoney(d.balance)) : '—'}</td></tr>
+    </tbody>
+  </table>
+  <div class="l-sec">
+    <h2>Scope of Work</h2>
+    ${scopeHtml}
+  </div>
+  <div class="l-sec">
+    <h2>Terms &amp; Conditions</h2>
+    <ol class="l-terms">${termsHtml}</ol>
+  </div>
+  <div class="l-spacer"></div>
+  <div class="l-sign">
+    <div class="col">
+      For <b style="color:var(--navy);">InfyCortex Solution</b>
+      <div class="sig-area">${sigImgs}</div>
+      <div class="sig-line">
+        <span class="sig-name">Sushant Kakade</span>
+        <span class="sig-title">Founder and Lead Developer, InfyCortex Solution</span>
+      </div>
+    </div>
+    <div class="col">
+      <span style="color:var(--navy); font-weight:600;">Accepted by Client</span>
+      <div class="acc-line"><span>Signature — ${esc(d.name)}</span></div>
+      <div class="acc-line" style="margin-top:6mm;"><span>Name &amp; Date</span></div>
+    </div>
+  </div>
+  <div class="l-foot">
+    <span><b>InfyCortex Solution</b> &nbsp;·&nbsp; Think. Build. Deliver.</span>
+    <span>infycortex.com &nbsp;·&nbsp; infycortex@gmail.com &nbsp;·&nbsp; +91 90214 96257</span>
+  </div>
+</section>`;
+      } else {
+        var tParas = String(d.thankMessage || '').split(/\n\s*\n/).map(function (t) { return t.trim(); }).filter(Boolean);
+        if (!tParas.length) tParas = [defaultThankMessage(null, d.service, d.projectTitle)];
+        var thanksHtml = tParas.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+        page = `
+<section class="sheet page-letter page-thanks" aria-label="Thank You Letter">
+  <div class="l-head">
+    <div class="brand">
+      <img src="${base}assets/docs/logo.png" alt="InfyCortex Solution">
+      <p>Think. Build. Deliver.</p>
+    </div>
+    <div class="l-meta">
+      <strong>THANK YOU</strong>
+      Ref No: <b>${esc(d.refNo)}</b><br>
+      Date: <b>${esc(fmtLongDate(d.thankDate))}</b>
+    </div>
+  </div>
+  <div class="l-strip">
+    <span>Pune, Maharashtra, India</span>
+    <span>infycortex@gmail.com &nbsp;·&nbsp; +91 90214 96257 &nbsp;·&nbsp; infycortex.com</span>
+  </div>
+  <div class="l-title">
+    <h1>Thank You</h1>
+    <p>With sincere appreciation from InfyCortex Solution</p>
+  </div>
+  <p class="l-to">
+    <span class="lbl">To,</span><br>
+    <b>${esc(d.name)}</b><br>
+    ${d.company ? '<span class="sub">' + esc(d.company) + '</span><br>' : ''}
+    <span class="ct">${esc(d.email)} &nbsp;·&nbsp; ${esc(d.phone)}</span>
+  </p>
+  <p class="l-p">Dear ${esc(first)},</p>
+  <div class="t-body">${thanksHtml}</div>
+  <p class="l-p">Warm regards,</p>
+  <div class="l-spacer"></div>
+  <div class="l-sign">
+    <div class="col">
+      <div class="sig-area">${sigImgs}</div>
+      <div class="sig-line">
+        <span class="sig-name">Sushant Kakade</span>
+        <span class="sig-title">Founder and Lead Developer, InfyCortex Solution</span>
+      </div>
+    </div>
+  </div>
+  <div class="l-foot">
+    <span><b>InfyCortex Solution</b> &nbsp;·&nbsp; Think. Build. Deliver.</span>
+    <span>infycortex.com &nbsp;·&nbsp; infycortex@gmail.com &nbsp;·&nbsp; +91 90214 96257</span>
+  </div>
+</section>`;
       }
-      var title = (kind === 'offer' ? 'Internship Offer Letter' : 'Internship Completion Certificate') + (d.name ? ' — ' + d.name : '');
+      var DOC_TITLES = { offer: 'Internship Offer Letter', cert: 'Internship Completion Certificate', agreement: 'Project Agreement', thanks: 'Thank You Letter' };
+      var title = (DOC_TITLES[kind] || 'Document') + (d.name ? ' — ' + d.name : '');
       return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
         '<title>' + esc(title) + '</title><style>' + docCss() + '</style></head><body>' + page + '</body></html>';
     }
@@ -2090,9 +2829,10 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
 
     function docFileName(kind, d) {
       var slug = function (s) { return String(s || '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); };
-      var ref = slug(kind === 'offer' ? d.refNo : d.certId);
+      var ref = slug(d.refNo);
       var nm = slug(d.name);
-      return ref + '_' + (kind === 'offer' ? 'Offer-Letter' : 'Completion-Certificate') + (nm ? '_' + nm : '') + '.pdf';
+      var typeName = kind === 'offer' ? 'Offer-Letter' : kind === 'cert' ? 'Completion-Certificate' : kind === 'agreement' ? 'Project-Agreement' : 'Thank-You';
+      return ref + '_' + typeName + (nm ? '_' + nm : '') + '.pdf';
     }
 
     async function downloadDocPdf(kind, d) {
@@ -2168,8 +2908,8 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         var jpegBuf = new Uint8Array(await jpeg.arrayBuffer());
         if (jpegBuf.length < 2000) throw new Error('Could not create the PDF image.');
 
-        var isOffer = kind === 'offer';
-        var bytes = pdfFromJpeg(jpegBuf, canvas.width, canvas.height, isOffer ? 595.28 : 841.89, isOffer ? 841.89 : 595.28);
+        var isPortrait = kind !== 'cert';
+        var bytes = pdfFromJpeg(jpegBuf, canvas.width, canvas.height, isPortrait ? 595.28 : 841.89, isPortrait ? 841.89 : 595.28);
         var name = docFileName(kind, d);
         var pdfUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
         var a = document.createElement('a');
@@ -2189,6 +2929,42 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     }
 
     var docState = { open: false, kind: 'offer', row: null, mainEl: null, prevDomain: '', data: null, busy: false, timer: 0 };
+
+    function isClientDocKind(kind) {
+      return kind === 'agreement' || kind === 'thanks';
+    }
+
+    function clientDocDataFromRow(row, settings) {
+      var svc = row.service || 'Project';
+      var amount = row.budget != null ? Number(row.budget) : null;
+      var advance = row.advance != null ? Number(row.advance) : (amount != null ? Math.round(amount / 2) : null);
+      var start = row.start_date ? String(row.start_date).slice(0, 10) : todayStamp();
+      var end = row.end_date ? String(row.end_date).slice(0, 10) : addDaysIso(start, 30);
+      var projectTitle = row.project_title || (svc + ' Project');
+      return {
+        refNo: row.agreement_no,
+        name: row.full_name,
+        company: row.company || '',
+        email: row.email,
+        phone: row.phone,
+        city: row.city || '',
+        projectTitle: projectTitle,
+        service: svc,
+        amount: amount,
+        advance: advance,
+        balance: amount != null && advance != null ? Math.max(0, amount - advance) : null,
+        timeline: row.timeline || 'As agreed between both parties',
+        scope: row.scope || defaultClientScope(svc, projectTitle),
+        terms: row.terms || CLIENT_TERMS_DEFAULT.join('\n'),
+        startDate: start,
+        endDate: end,
+        agreementDate: row.agreement_date ? String(row.agreement_date).slice(0, 10) : todayStamp(),
+        thankDate: row.thank_date ? String(row.thank_date).slice(0, 10) : todayStamp(),
+        thankMessage: row.thank_message || defaultThankMessage(row.full_name, svc, projectTitle),
+        sig: (settings && settings.signature_image) || '',
+        stamp: (settings && settings.stamp_image) || ''
+      };
+    }
 
     function docDataFromRow(row, settings) {
       var start = row.start_date || defaultStartFromMonth(row.start_month);
@@ -2224,6 +3000,21 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
 
     function docFieldValues() {
       var d = docState.data;
+      if (isClientDocKind(docState.kind)) {
+        d.projectTitle = $('#cProject').value.trim();
+        d.agreementDate = $('#cAgrDate').value;
+        d.startDate = $('#cStart').value;
+        d.endDate = $('#cEnd').value;
+        d.amount = $('#cFee').value === '' ? null : parseInt($('#cFee').value, 10);
+        d.advance = $('#cAdvance').value === '' ? null : parseInt($('#cAdvance').value, 10);
+        d.timeline = $('#cTimeline').value.trim();
+        d.scope = $('#cScope').value;
+        d.terms = $('#cTerms').value;
+        d.thankDate = $('#cThankDate').value;
+        d.thankMessage = $('#cThankMsg').value;
+        d.balance = (d.amount != null && d.advance != null) ? Math.max(0, d.amount - d.advance) : null;
+        return d;
+      }
       d.domain = $('#docDomain').value;
       d.startDate = $('#docStart').value;
       d.endDate = $('#docEnd').value;
@@ -2240,6 +3031,34 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     function docValidate() {
       var kind = docState.kind;
       var d = docFieldValues();
+      if (isClientDocKind(kind)) {
+        if (kind === 'agreement') {
+          if (!d.projectTitle) return { error: 'Enter the project title.' };
+          if (!parseIsoDate(d.agreementDate)) return { error: 'Enter a valid agreement date.' };
+          if (!parseIsoDate(d.startDate)) return { error: 'Enter a valid start date.' };
+          if (!parseIsoDate(d.endDate)) return { error: 'Enter a valid delivery date.' };
+          if (d.endDate < d.startDate) return { error: 'Delivery date cannot be before the start date.' };
+          if (d.amount == null || isNaN(d.amount) || d.amount <= 0) return { error: 'Enter the total project fee.' };
+          if (d.advance == null || isNaN(d.advance) || d.advance < 0) d.advance = Math.round(d.amount / 2);
+          if (d.advance > d.amount) return { error: 'Advance cannot be more than the total fee.' };
+          if (!d.timeline) d.timeline = 'As agreed between both parties';
+          if (!d.scope.trim()) {
+            d.scope = defaultClientScope(d.service, d.projectTitle);
+            $('#cScope').value = d.scope;
+          }
+          if (!d.terms.trim()) {
+            d.terms = CLIENT_TERMS_DEFAULT.join('\n');
+            $('#cTerms').value = d.terms;
+          }
+        } else {
+          if (!parseIsoDate(d.thankDate)) return { error: 'Enter a valid letter date.' };
+          if (!d.thankMessage.trim()) {
+            d.thankMessage = defaultThankMessage(d.name, d.service, d.projectTitle);
+            $('#cThankMsg').value = d.thankMessage;
+          }
+        }
+        return { data: d };
+      }
       if (!d.domain) return { error: 'Select the domain shown on the document.' };
       if (!parseIsoDate(d.startDate)) return { error: 'Enter a valid start date.' };
       if (!parseIsoDate(d.endDate)) return { error: 'Enter a valid end date.' };
@@ -2269,9 +3088,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       var holder = $('#docPreviewFrame');
       var iframe = $('#docPreview');
       if (!wrap || !holder || !iframe) return;
-      var isOffer = docState.kind === 'offer';
-      var innerW = (isOffer ? 794 : 1123) + 32;
-      var innerH = (isOffer ? 1123 : 794) + 36;
+      var isLandscape = docState.kind === 'cert';
+      var innerW = (isLandscape ? 1123 : 794) + 32;
+      var innerH = (isLandscape ? 794 : 1123) + 36;
       var style = window.getComputedStyle(wrap);
       var availW = wrap.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
       var scale = availW > 0 ? Math.min(1, availW / innerW) : 0.5;
@@ -2322,6 +3141,8 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         '<div><span>Email</span><b>' + esc(row.email) + '</b></div>' +
         '<div><span>Phone</span><b>' + esc(row.phone) + '</b></div>';
       $('#docReadOnly').innerHTML = ro;
+      $('#docClientFields').hidden = true;
+      $('#docInternFields').hidden = false;
 
       Array.prototype.forEach.call(document.querySelectorAll('#docModal [data-doc-kind]'), function (el) {
         el.hidden = el.getAttribute('data-doc-kind') !== kind;
@@ -2346,6 +3167,10 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       setTimeout(function () { try { $('#docClose').focus(); } catch (e) { /* ignore */ } }, 30);
 
       // Pick up the latest signature / stamp images from Settings.
+      refreshDocBrand(row);
+    }
+
+    function refreshDocBrand(row) {
       sb.from('site_settings').select('*').eq('id', 1).maybeSingle().then(function (res) {
         if (!res || res.error || !res.data) return;
         if (Object.prototype.hasOwnProperty.call(res.data, 'signature_image')) state.settings = res.data;
@@ -2358,6 +3183,60 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
           renderDocPreview();
         }
       }).catch(function () { /* generated without images */ });
+    }
+
+    function openClientDocModal(row, kind, mainEl) {
+      if (!row.agreement_no) {
+        showStatus('Agreement numbers are not assigned yet. Run section 11 of supabase/site-schema.sql once in Supabase, then reload this page.', 'error');
+        return;
+      }
+      docState.open = true;
+      docState.kind = kind;
+      docState.row = row;
+      docState.mainEl = mainEl || null;
+      var d = clientDocDataFromRow(row, state.settings);
+      docState.data = d;
+      docState.prevDomain = '';
+
+      $('#docModalTitle').textContent = kind === 'agreement' ? 'Generate Project Agreement' : 'Generate Thank You Letter';
+      $('#docModalSub').textContent = row.full_name + ' · ' + row.client_no + ' · Ref ' + row.agreement_no;
+      var ro = '<div><span>Client</span><b>' + esc(row.full_name) + '</b></div>' +
+        (row.company ? '<div><span>Company</span><b>' + esc(row.company) + '</b></div>' : '') +
+        '<div><span>Client No</span><b class="mono">' + esc(row.client_no) + '</b></div>' +
+        '<div><span>Agreement Ref No</span><b class="mono">' + esc(row.agreement_no) + '</b></div>' +
+        '<div><span>Service</span><b>' + esc(d.service) + '</b></div>' +
+        '<div><span>Project</span><b>' + esc(d.projectTitle) + '</b></div>' +
+        '<div><span>Email</span><b>' + esc(row.email) + '</b></div>' +
+        '<div><span>Phone</span><b>' + esc(row.phone) + '</b></div>';
+      $('#docReadOnly').innerHTML = ro;
+
+      $('#docInternFields').hidden = true;
+      $('#docClientFields').hidden = false;
+      Array.prototype.forEach.call(document.querySelectorAll('#docModal [data-doc-kind]'), function (el) {
+        el.hidden = el.getAttribute('data-doc-kind') !== kind;
+      });
+
+      $('#cAgrNo').value = d.refNo;
+      $('#cProject').value = d.projectTitle;
+      $('#cAgrDate').value = d.agreementDate;
+      $('#cStart').value = d.startDate;
+      $('#cEnd').value = d.endDate;
+      $('#cFee').value = d.amount != null ? d.amount : '';
+      $('#cAdvance').value = d.advance != null ? d.advance : '';
+      $('#cTimeline').value = d.timeline;
+      $('#cScope').value = d.scope;
+      $('#cTerms').value = d.terms;
+      $('#cThankDate').value = d.thankDate;
+      $('#cThankMsg').value = d.thankMessage;
+
+      setDocStatus('', '');
+      $('#docModal').hidden = false;
+      document.body.classList.add('doc-open');
+      $('#docPreview').setAttribute('data-last', '');
+      layoutDocPreview();
+      renderDocPreview();
+      setTimeout(function () { try { $('#docClose').focus(); } catch (e) { /* ignore */ } }, 30);
+      refreshDocBrand(row);
     }
 
     function closeDocModal() {
@@ -2380,6 +3259,34 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       }
       var d = check.data;
       var row = docState.row;
+      if (isClientDocKind(docState.kind)) {
+        var cpayload;
+        if (docState.kind === 'agreement') {
+          cpayload = {
+            project_title: d.projectTitle,
+            agreement_date: d.agreementDate,
+            start_date: d.startDate,
+            end_date: d.endDate,
+            scope: d.scope.trim(),
+            terms: d.terms.trim(),
+            budget: d.amount,
+            advance: d.advance,
+            timeline: d.timeline
+          };
+        } else {
+          cpayload = {
+            thank_date: d.thankDate,
+            thank_message: d.thankMessage.trim()
+          };
+        }
+        var cres = await sb.from('site_clients').update(cpayload).eq('id', row.id);
+        if (cres.error) throw cres.error;
+        Object.keys(cpayload).forEach(function (key) { row[key] = cpayload[key]; });
+        if (docState.kind === 'agreement' && docState.mainEl && docState.mainEl.children.length > 2) {
+          docState.mainEl.children[2].innerHTML = '<strong>' + esc(d.projectTitle) + '</strong><span class="sub">' + esc(d.service) + '</span>';
+        }
+        return d;
+      }
       var summary = d.summary.trim();
       var learning = d.learning.trim();
       var payload = {
@@ -2439,7 +3346,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       try {
         var saved = await saveDocDetails();
         if (saved) {
-          setDocStatus('Details saved to this application.', 'ok');
+          setDocStatus('Details saved to this ' + (isClientDocKind(docState.kind) ? 'client.' : 'application.'), 'ok');
           renderDocPreview();
         }
       } catch (error) {
@@ -2610,6 +3517,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         $('#enqPageInfo').textContent = 'Showing ' + (total ? from + 1 : 0) + '–' + to + ' of ' + total;
         $('#enqPrev').disabled = state.enq.page <= 1;
         $('#enqNext').disabled = from + state.enq.limit >= total;
+        refreshBadges();
       } catch (error) {
         handleError(error);
       }
@@ -2651,6 +3559,379 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         if (state.enq.page * state.enq.limit < state.enq.total) { state.enq.page++; loadEnquiries(); }
       });
       $('#enqExport').addEventListener('click', exportEnquiries);
+    }
+
+    /* ---------- Walk-in enquiry ---------- */
+    function wireWalkinEnq() {
+      var form = $('#enqWalkinForm');
+      if (!form) return;
+      $('#ewNew').addEventListener('click', function () {
+        form.hidden = false;
+        setFormStatus('ewStatusLine', '', '');
+        $('#ewName').focus();
+      });
+      $('#ewCancel').addEventListener('click', function () { closeWalkin('enqWalkinForm'); });
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var val = function (id) { return $('#' + id).value.trim(); };
+        var name = val('ewName'), email = val('ewEmail'), phone = val('ewPhone');
+        var message = val('ewMessage');
+        if (name.length < 2) return setFormStatus('ewStatusLine', 'Enter the full name.', 'error');
+        if (!emailLooksValid(email)) return setFormStatus('ewStatusLine', 'Enter a valid email address.', 'error');
+        var digits = phoneDigits(phone);
+        if (digits.length < 10 || digits.length > 15) return setFormStatus('ewStatusLine', 'Enter a valid phone number (10–15 digits).', 'error');
+        if (message.length < 10) return setFormStatus('ewStatusLine', 'Message must be at least 10 characters.', 'error');
+
+        var btn = $('#ewSave');
+        btn.disabled = true;
+        btn.textContent = 'Saving…';
+        try {
+          var payload = {
+            full_name: name,
+            email: email,
+            phone: phone,
+            service: val('ewService'),
+            message: message,
+            status: val('ewStatus'),
+            notes: val('ewNotes') || null
+          };
+          var created = dateInputToIso(val('ewDate'));
+          if (created) payload.created_at = created;
+          var res = await sb.from('site_enquiries').insert(payload);
+          if (res.error) throw res.error;
+          showStatus('Walk-in enquiry saved.', 'ok');
+          closeWalkin('enqWalkinForm');
+          state.enq.page = 1;
+          await loadEnquiries();
+          refreshBadges();
+        } catch (error) {
+          setFormStatus('ewStatusLine', (error && error.message) || 'Could not save the enquiry.', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Save enquiry';
+        }
+      });
+    }
+
+    /* ---------- Project Clients ---------- */
+    function isMissingClientsTable(error) {
+      return /site_clients|schema cache|does not exist|42P01/i.test(String((error && error.message) || error || ''));
+    }
+
+    function clientQuery(select, opts) {
+      opts = opts || {};
+      var q = sb.from('site_clients').select(select, opts.count ? { count: 'exact' } : undefined);
+      if (state.clients.status) q = q.eq('status', state.clients.status);
+      var term = cleanSearch(state.clients.q);
+      if (term) {
+        q = q.or('client_no.ilike.%' + term + '%,full_name.ilike.%' + term + '%,company.ilike.%' + term + '%,email.ilike.%' + term + '%,phone.ilike.%' + term + '%,project_title.ilike.%' + term + '%,service.ilike.%' + term + '%');
+      }
+      return q;
+    }
+
+    function clientBalance(row) {
+      if (row.budget == null) return null;
+      return Math.max(0, Number(row.budget) - Number(row.advance || 0));
+    }
+
+    function buildClientRow(row) {
+      var main = document.createElement('tr');
+      main.className = 'main';
+      main.innerHTML =
+        '<td class="mono">' + esc(row.client_no) + (row.company ? '<span class="sub">' + esc(row.company) + '</span>' : '') + '</td>' +
+        '<td><strong>' + esc(row.full_name) + '</strong><span class="sub">' + esc(row.email) + ' · ' + esc(row.phone) + '</span></td>' +
+        '<td>' + esc(row.project_title || '—') + '<span class="sub">' + esc(row.service || '') + '</span></td>' +
+        '<td>' + esc(fmtMoney(row.budget)) + '</td>' +
+        '<td>' + badge(row.status) + '</td>' +
+        '<td>' + esc(formatDate(row.created_at)) + '</td>' +
+        '<td class="chev" aria-hidden="true">+</td>';
+
+      var detail = document.createElement('tr');
+      detail.className = 'detail';
+      detail.hidden = true;
+
+      var statusOpts = clientStatusNames.map(function (name) {
+        return '<option value="' + name + '"' + (row.status === name ? ' selected' : '') + '>' + name + '</option>';
+      }).join('');
+      var sourceOpts = clientSourceNames.map(function (name) {
+        return '<option value="' + name + '"' + (row.source === name ? ' selected' : '') + '>' + esc(name) + '</option>';
+      }).join('');
+
+      var balance = clientBalance(row);
+      var hasRef = !!row.agreement_no;
+      var docBox =
+        '<div class="doc-box">' +
+          '<div class="doc-box-info">' +
+            '<strong>Client documents</strong>' +
+            '<span class="doc-ids">' +
+              (hasRef
+                ? 'Agreement Ref <b class="mono">' + esc(row.agreement_no) + '</b>'
+                : 'No agreement number yet') +
+            '</span>' +
+          '</div>' +
+          '<div class="doc-box-actions">' +
+            '<button type="button" class="btn btn-doc btn-doc-agreement"' + (hasRef ? '' : ' disabled') + '>Generate Agreement</button>' +
+            '<button type="button" class="btn btn-doc btn-doc-thanks"' + (hasRef ? '' : ' disabled') + '>Thank You</button>' +
+          '</div>' +
+          (hasRef ? '' : '<p class="doc-box-hint"><strong>One-time database update needed:</strong> run section 11 of <code>supabase/site-schema.sql</code> once in the Supabase SQL Editor, then reload this page. Every new client gets a client number and agreement reference automatically.</p>') +
+        '</div>';
+
+      detail.innerHTML =
+        '<td colspan="7"><div class="detail-app-wrap"><div class="detail-grid detail-app">' +
+          '<div class="detail-card">' +
+            '<h4 class="detail-card-title">Client Details</h4>' +
+            '<div class="info">' +
+              '<div class="info-item"><span>Company</span><b>' + esc(row.company || '—') + '</b></div>' +
+              '<div class="info-item"><span>City</span><b>' + esc(row.city || '—') + '</b></div>' +
+              '<div class="info-item"><span>Source</span><b>' + esc(row.source || '—') + '</b></div>' +
+              '<div class="info-item"><span>Agreement Ref</span><b class="mono">' + esc(row.agreement_no || '—') + '</b></div>' +
+              '<div class="info-item"><span>Advance</span><b>' + esc(fmtMoney(row.advance)) + '</b></div>' +
+              '<div class="info-item"><span>Balance</span><b>' + esc(balance == null ? '—' : fmtMoney(balance)) + '</b></div>' +
+              '<div class="info-item"><span>Timeline</span><b>' + esc(row.timeline || '—') + '</b></div>' +
+              '<div class="info-item"><span>Added</span><b>' + esc(formatDate(row.created_at)) + '</b></div>' +
+              '<div class="info-item info-wide"><span>Scope of work</span><b>' + esc(row.scope || '—') + '</b></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="detail-card controls">' +
+            '<h4 class="detail-card-title">Update Record</h4>' +
+            '<div class="controls-grid">' +
+              '<div><label>Status</label><select data-f="status">' + statusOpts + '</select></div>' +
+              '<div><label>Source</label><select data-f="source">' + sourceOpts + '</select></div>' +
+            '</div>' +
+            '<div class="controls-grid">' +
+              '<div><label>Project title</label><input type="text" maxlength="160" data-f="project_title" value="' + esc(row.project_title || '') + '"></div>' +
+              '<div><label>Service</label><input type="text" maxlength="120" data-f="service" value="' + esc(row.service || '') + '"></div>' +
+            '</div>' +
+            '<div class="controls-grid">' +
+              '<div><label>Budget (₹)</label><input type="number" min="0" step="1" data-f="budget" value="' + (row.budget != null ? esc(row.budget) : '') + '"></div>' +
+              '<div><label>Advance (₹)</label><input type="number" min="0" step="1" data-f="advance" value="' + (row.advance != null ? esc(row.advance) : '') + '"></div>' +
+            '</div>' +
+            '<div><label>Timeline</label><input type="text" maxlength="200" data-f="timeline" value="' + esc(row.timeline || '') + '"></div>' +
+            '<div><label>Internal notes</label><textarea maxlength="3000" data-f="notes">' + esc(row.notes || '') + '</textarea></div>' +
+            '<div class="row-actions">' +
+              '<button type="button" class="btn btn-save">Save changes</button>' +
+              '<a class="btn btn-secondary" href="mailto:' + esc(row.email) + '">Email</a>' +
+              '<a class="btn btn-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(waPhone(row.phone)) + '">Message on WhatsApp</a>' +
+              '<button type="button" class="btn btn-danger btn-delete">Delete</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' + docBox + '</div></td>';
+
+      detail.querySelector('.btn-doc-agreement').addEventListener('click', function () {
+        openClientDocModal(row, 'agreement', main);
+      });
+      detail.querySelector('.btn-doc-thanks').addEventListener('click', function () {
+        openClientDocModal(row, 'thanks', main);
+      });
+
+      main.addEventListener('click', function (event) {
+        if (event.target.closest('a, button, select, input, textarea')) return;
+        detail.hidden = !detail.hidden;
+        main.classList.toggle('open', !detail.hidden);
+        main.querySelector('.chev').textContent = detail.hidden ? '+' : '−';
+      });
+
+      detail.querySelector('.btn-save').addEventListener('click', async function () {
+        var btn = detail.querySelector('.btn-save');
+        var budgetRaw = detail.querySelector('[data-f="budget"]').value.trim();
+        var advRaw = detail.querySelector('[data-f="advance"]').value.trim();
+        var budgetNum = budgetRaw === '' ? null : parseInt(budgetRaw, 10);
+        var advNum = advRaw === '' ? null : parseInt(advRaw, 10);
+        if (budgetNum != null && (isNaN(budgetNum) || budgetNum < 0)) { showStatus('Budget must be a whole number.', 'error'); return; }
+        if (advNum != null && (isNaN(advNum) || advNum < 0)) { showStatus('Advance must be a whole number.', 'error'); return; }
+        btn.disabled = true;
+        try {
+          var res = await sb.from('site_clients').update({
+            status: detail.querySelector('[data-f="status"]').value,
+            source: detail.querySelector('[data-f="source"]').value,
+            project_title: detail.querySelector('[data-f="project_title"]').value.trim(),
+            service: detail.querySelector('[data-f="service"]').value.trim(),
+            budget: budgetNum,
+            advance: advNum,
+            timeline: detail.querySelector('[data-f="timeline"]').value.trim() || null,
+            notes: detail.querySelector('[data-f="notes"]').value.trim() || null
+          }).eq('id', row.id);
+          if (res.error) throw res.error;
+          showStatus('Saved ' + row.client_no + '.', 'ok');
+          await loadClients();
+          refreshBadges();
+        } catch (error) {
+          handleError(error);
+          btn.disabled = false;
+        }
+      });
+
+      detail.querySelector('.btn-delete').addEventListener('click', async function () {
+        if (!window.confirm('Delete project client ' + row.client_no + ' (' + row.full_name + ')? This cannot be undone.')) return;
+        var btn = detail.querySelector('.btn-delete');
+        btn.disabled = true;
+        try {
+          var res = await sb.from('site_clients').delete().eq('id', row.id);
+          if (res.error) throw res.error;
+          showStatus('Deleted ' + row.client_no + '.', 'ok');
+          await loadClients();
+          refreshBadges();
+        } catch (error) {
+          handleError(error);
+          btn.disabled = false;
+        }
+      });
+
+      return { main: main, detail: detail };
+    }
+
+    function showClientsSetupMessage() {
+      var tbody = $('#clientRows');
+      tbody.innerHTML = '';
+      var empty = $('#clientEmpty');
+      empty.innerHTML = '<strong>Project Clients table is not set up yet.</strong><br>Run section 11 of <code>supabase/site-schema.sql</code> once in the Supabase SQL Editor, then reload this page.';
+      empty.hidden = false;
+      $('#clientPageInfo').textContent = '';
+      $('#clientPrev').disabled = true;
+      $('#clientNext').disabled = true;
+    }
+
+    async function loadClients() {
+      try {
+        var from = (state.clients.page - 1) * state.clients.limit;
+        var res = await clientQuery('*', { count: true })
+          .order('created_at', { ascending: false })
+          .range(from, from + state.clients.limit - 1);
+        if (res.error) throw res.error;
+
+        state.clients.total = res.count || 0;
+        var rows = res.data || [];
+        var tbody = $('#clientRows');
+        tbody.innerHTML = '';
+        rows.forEach(function (row) {
+          var parts = buildClientRow(row);
+          tbody.appendChild(parts.main);
+          tbody.appendChild(parts.detail);
+        });
+
+        var empty = $('#clientEmpty');
+        if (!rows.length) {
+          empty.textContent = 'No project clients match these filters.';
+        }
+        empty.hidden = rows.length > 0;
+        var total = state.clients.total;
+        var to = Math.min(from + state.clients.limit, total);
+        $('#clientPageInfo').textContent = 'Showing ' + (total ? from + 1 : 0) + '–' + to + ' of ' + total;
+        $('#clientPrev').disabled = state.clients.page <= 1;
+        $('#clientNext').disabled = from + state.clients.limit >= total;
+        refreshBadges();
+      } catch (error) {
+        if (isMissingClientsTable(error)) {
+          showClientsSetupMessage();
+          return;
+        }
+        handleError(error);
+      }
+    }
+
+    async function exportClients() {
+      try {
+        var res = await clientQuery('client_no,agreement_no,full_name,company,email,phone,city,project_title,service,budget,advance,status,source,timeline,notes,created_at')
+          .order('created_at', { ascending: false })
+          .limit(5000);
+        if (res.error) throw res.error;
+        var headers = ['Client No', 'Agreement Ref', 'Client Name', 'Company', 'Email', 'Phone', 'City', 'Project', 'Service', 'Budget', 'Advance', 'Status', 'Source', 'Timeline', 'Notes', 'Added On'];
+        var rows = (res.data || []).map(function (r) {
+          return [r.client_no, r.agreement_no || '', r.full_name, r.company || '', r.email, r.phone, r.city || '', r.project_title || '', r.service || '', r.budget == null ? '' : r.budget, r.advance == null ? '' : r.advance, r.status, r.source, r.timeline || '', r.notes || '', r.created_at];
+        });
+        downloadCsv('infycortex-project-clients-' + todayStamp() + '.csv', headers, rows);
+        showStatus('Exported ' + rows.length + ' client(s).', 'ok');
+      } catch (error) {
+        if (isMissingClientsTable(error)) {
+          showStatus('Project Clients table is not set up yet. Run section 11 of supabase/site-schema.sql once in the Supabase SQL Editor.', 'error');
+          return;
+        }
+        handleError(error);
+      }
+    }
+
+    function wireClientFilters() {
+      var apply = function () {
+        state.clients.status = $('#clientFilterStatus').value;
+        state.clients.q = $('#clientFilterSearch').value.trim();
+        state.clients.page = 1;
+        loadClients();
+      };
+      $('#clientApplyFilters').addEventListener('click', apply);
+      $('#clientFilterStatus').addEventListener('change', apply);
+      $('#clientFilterSearch').addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') { event.preventDefault(); apply(); }
+      });
+      $('#clientPrev').addEventListener('click', function () {
+        if (state.clients.page > 1) { state.clients.page--; loadClients(); }
+      });
+      $('#clientNext').addEventListener('click', function () {
+        if (state.clients.page * state.clients.limit < state.clients.total) { state.clients.page++; loadClients(); }
+      });
+      $('#clientExport').addEventListener('click', exportClients);
+    }
+
+    function wireWalkinClients() {
+      var form = $('#clientWalkinForm');
+      if (!form) return;
+      $('#cwNew').addEventListener('click', function () {
+        form.hidden = false;
+        setFormStatus('cwStatusLine', '', '');
+        $('#cwName').focus();
+      });
+      $('#cwCancel').addEventListener('click', function () { closeWalkin('clientWalkinForm'); });
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var val = function (id) { return $('#' + id).value.trim(); };
+        var name = val('cwName'), email = val('cwEmail'), phone = val('cwPhone');
+        var title = val('cwTitle');
+        if (name.length < 2) return setFormStatus('cwStatusLine', 'Enter the client name.', 'error');
+        if (!emailLooksValid(email)) return setFormStatus('cwStatusLine', 'Enter a valid email address.', 'error');
+        var digits = phoneDigits(phone);
+        if (digits.length < 10 || digits.length > 15) return setFormStatus('cwStatusLine', 'Enter a valid phone number (10–15 digits).', 'error');
+        if (!title) return setFormStatus('cwStatusLine', 'Enter the project title.', 'error');
+        var budgetRaw = val('cwBudget'), advRaw = val('cwAdvance');
+        var budgetNum = budgetRaw === '' ? null : parseInt(budgetRaw, 10);
+        var advNum = advRaw === '' ? null : parseInt(advRaw, 10);
+        if (budgetNum != null && (isNaN(budgetNum) || budgetNum < 0)) return setFormStatus('cwStatusLine', 'Budget must be a whole number.', 'error');
+        if (advNum != null && (isNaN(advNum) || advNum < 0)) return setFormStatus('cwStatusLine', 'Advance must be a whole number.', 'error');
+
+        var btn = $('#cwSave');
+        btn.disabled = true;
+        btn.textContent = 'Saving…';
+        try {
+          var payload = {
+            full_name: name,
+            company: val('cwCompany') || null,
+            email: email,
+            phone: phone,
+            city: val('cwCity') || null,
+            project_title: title,
+            service: val('cwService'),
+            budget: budgetNum,
+            advance: advNum,
+            timeline: val('cwTimeline') || null,
+            source: val('cwSource'),
+            status: val('cwStatus'),
+            notes: val('cwNotes') || null
+          };
+          var res = await sb.from('site_clients').insert(payload).select('client_no').maybeSingle();
+          if (res.error) {
+            if (isMissingClientsTable(res.error)) throw new Error('Project Clients table is not set up yet. Run section 11 of supabase/site-schema.sql once in the Supabase SQL Editor, then try again.');
+            throw res.error;
+          }
+          showStatus('Project client ' + ((res.data && res.data.client_no) || name) + ' saved.', 'ok');
+          closeWalkin('clientWalkinForm');
+          state.clients.page = 1;
+          await loadClients();
+          refreshBadges();
+        } catch (error) {
+          setFormStatus('cwStatusLine', (error && error.message) || 'Could not save the client.', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Save client';
+        }
+      });
     }
 
     /* ---------- Our Work (projects) ---------- */
@@ -4264,6 +5545,10 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
 
     wireAppFilters();
     wireEnqFilters();
+    wireWalkinApps();
+    wireWalkinEnq();
+    wireClientFilters();
+    wireWalkinClients();
     Object.keys(SAMPLES).forEach(function (key) { wireSample(SAMPLES[key]); });
     Object.keys(BRAND).forEach(function (key) { wireBrand(BRAND[key]); });
 

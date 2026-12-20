@@ -1787,6 +1787,10 @@
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
     }
 
+    function gmailComposeHref(email) {
+      return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(String(email || '').trim());
+    }
+
     function phoneDigits(value) {
       return String(value || '').replace(/\D/g, '');
     }
@@ -1946,7 +1950,7 @@
             '<div><label>Internal notes</label><textarea maxlength="3000" data-f="notes">' + esc(row.notes || '') + '</textarea></div>' +
             '<div class="row-actions">' +
               '<button type="button" class="btn btn-save">Save changes</button>' +
-              '<a class="btn btn-secondary" href="mailto:' + esc(row.email) + '">Email</a>' +
+              '<a class="btn btn-secondary" target="_blank" rel="noopener noreferrer" href="' + esc(gmailComposeHref(row.email)) + '">Email</a>' +
               '<a class="btn btn-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(waPhone(row.phone)) + '">Message on WhatsApp</a>' +
               '<button type="button" class="btn btn-danger btn-delete">Delete</button>' +
             '</div>' +
@@ -3445,7 +3449,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
             '<div class="row-actions">' +
               '<button type="button" class="btn btn-save">Save changes</button>' +
               '<a class="btn btn-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(waPhone(row.phone)) + '">WhatsApp</a>' +
-              '<a class="btn btn-secondary" href="mailto:' + esc(row.email) + '">Email</a>' +
+              '<a class="btn btn-secondary" target="_blank" rel="noopener noreferrer" href="' + esc(gmailComposeHref(row.email)) + '">Email</a>' +
               '<button type="button" class="btn btn-danger btn-delete">Delete</button>' +
             '</div>' +
           '</div>' +
@@ -3710,7 +3714,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
             '<div><label>Internal notes</label><textarea maxlength="3000" data-f="notes">' + esc(row.notes || '') + '</textarea></div>' +
             '<div class="row-actions">' +
               '<button type="button" class="btn btn-save">Save changes</button>' +
-              '<a class="btn btn-secondary" href="mailto:' + esc(row.email) + '">Email</a>' +
+              '<a class="btn btn-secondary" target="_blank" rel="noopener noreferrer" href="' + esc(gmailComposeHref(row.email)) + '">Email</a>' +
               '<a class="btn btn-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(waPhone(row.phone)) + '">Message on WhatsApp</a>' +
               '<button type="button" class="btn btn-danger btn-delete">Delete</button>' +
             '</div>' +

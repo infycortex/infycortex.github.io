@@ -315,6 +315,58 @@
     .detail-app .row-actions .btn-save { flex: 1 1 100%; }
     .detail-app-wrap .doc-box { margin-top: 18px; }
 
+    /* Student progress timeline */
+    .app-tl { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px 18px; margin-bottom: 18px; overflow: hidden; }
+    .app-tl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .app-tl-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
+    .app-tl-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; line-height: 1.25; background: #EFF6FF; color: var(--blue); }
+    .app-tl-chip::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+    .app-tl-chip.is-done { background: var(--ok-bg); color: var(--ok); }
+    .app-tl-chip.is-wait { background: var(--warn-bg); color: var(--warn); }
+    .app-tl-chip.is-off { background: var(--danger-bg); color: var(--danger); }
+    .app-tl-chip.is-current::before { animation: ptBlink 1.4s ease-in-out infinite; }
+    .tl-track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .tl-step { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; min-width: 0; opacity: 0; animation: ptStepIn 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 40ms); }
+    .tl-step::after { content: ''; position: absolute; top: 17px; left: calc(50% + 23px); right: calc(-50% + 23px); height: 3px; border-radius: 3px; background: var(--border); }
+    .tl-step:last-child::after { display: none; }
+    .tl-step.is-done::after { background: linear-gradient(90deg, var(--blue), var(--cyan)); transform-origin: left center; animation: ptLineIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 180ms); }
+    .tl-dot { position: relative; z-index: 1; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; background: #fff; border: 2px solid var(--border); color: var(--muted); font-size: 0.78rem; font-weight: 700; line-height: 1; }
+    .tl-dot svg { width: 15px; height: 15px; display: block; }
+    .tl-step.is-done .tl-dot { border-color: transparent; background: linear-gradient(135deg, var(--blue), var(--cyan)); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28); }
+    .tl-step.is-current .tl-dot { border-color: var(--blue); background: #fff; color: var(--blue); animation: ptPulse 1.8s ease-out infinite; }
+    .tl-step.is-current .tl-dot::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--blue); }
+    .tl-step.is-wait .tl-dot { border-color: #F59E0B; background: var(--warn-bg); color: var(--warn); animation: ptPulseWarn 1.8s ease-out infinite; }
+    .tl-step.is-off .tl-dot { border-color: #FCA5A5; background: var(--danger-bg); color: var(--danger); }
+    .tl-step.is-upcoming .tl-dot { color: var(--muted); opacity: 0.85; }
+    .tl-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 0 4px; }
+    .tl-label { font-size: 0.84rem; font-weight: 600; color: var(--text); }
+    .tl-date { font-size: 0.74rem; line-height: 1.35; color: var(--muted); }
+    .tl-note { font-style: normal; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.2px; color: var(--muted); margin-top: 1px; }
+    .tl-step.is-done .tl-note { color: var(--ok); }
+    .tl-step.is-current .tl-note { color: var(--blue); }
+    .tl-step.is-wait .tl-note { color: var(--warn); }
+    .tl-step.is-off .tl-note { color: var(--danger); }
+    .tl-step.is-upcoming .tl-label { color: var(--muted); }
+    @keyframes ptStepIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes ptLineIn { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes ptLineDown { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    @keyframes ptPulse { 0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.35); } 70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); } 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); } }
+    @keyframes ptPulseWarn { 0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); } 70% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); } 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } }
+    @keyframes ptBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @media (max-width: 680px) {
+      .app-tl { padding: 14px 14px 12px; }
+      .app-tl-head { margin-bottom: 14px; }
+      .tl-track { display: block; padding-top: 2px; }
+      .tl-step { flex-direction: row; align-items: flex-start; text-align: left; gap: 12px; padding-bottom: 16px; }
+      .tl-step:last-child { padding-bottom: 0; }
+      .tl-step::after { top: 36px; left: 15.5px; right: auto; width: 3px; height: auto; bottom: 0; }
+      .tl-step.is-done::after { transform-origin: top center; animation-name: ptLineDown; }
+      .tl-body { padding: 4px 0 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tl-step, .tl-step.is-done::after, .tl-dot, .app-tl-chip::before { animation: none !important; opacity: 1 !important; }
+    }
+
     .settings-card {
       background: var(--white);
       border-radius: var(--radius);
@@ -1878,6 +1930,114 @@
       return q;
     }
 
+    function ptDiffDays(fromIso, toIso) {
+      var a = parseIsoDate(fromIso), b = parseIsoDate(toIso);
+      if (!a || !b) return 0;
+      return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+    }
+    function ptDayShort(iso) {
+      var d = parseIsoDate(iso);
+      if (!d) return '';
+      return docPad2(d.getDate()) + ' ' + DOC_MONTHS[d.getMonth()].slice(0, 3);
+    }
+    function ptRange(a, b) {
+      var da = parseIsoDate(a), db = parseIsoDate(b);
+      if (!da || !db) return '';
+      if (da.getFullYear() === db.getFullYear() && da.getMonth() === db.getMonth()) {
+        return docPad2(da.getDate()) + '–' + docPad2(db.getDate()) + ' ' + DOC_MONTHS[db.getMonth()].slice(0, 3) + ' ' + db.getFullYear();
+      }
+      return ptDayShort(a) + ' – ' + ptDayShort(b) + ' ' + db.getFullYear();
+    }
+    function progressTimelineHtml(row) {
+      var today = todayStamp();
+      var start = row.start_date && parseIsoDate(String(row.start_date).slice(0, 10)) ? String(row.start_date).slice(0, 10) : '';
+      var end = row.end_date && parseIsoDate(String(row.end_date).slice(0, 10)) ? String(row.end_date).slice(0, 10) : '';
+      var issue = row.cert_issue_date && parseIsoDate(String(row.cert_issue_date).slice(0, 10)) ? String(row.cert_issue_date).slice(0, 10) : '';
+      var pay = row.payment_status || 'unpaid';
+      var status = row.status || 'new';
+      var completed = status === 'completed';
+      var paid = pay === 'paid' || status === 'active' || completed;
+      var closed = status === 'rejected' || pay === 'refunded';
+      var steps = [];
+
+      steps.push({ label: 'Application', date: row.created_at ? formatDate(row.created_at) : '—', note: 'Done', state: 'done' });
+
+      var startState = 'wait', startNote = 'Waiting for payment';
+      if (paid) { startState = 'done'; startNote = 'Paid'; }
+      else if (closed) { startState = 'off'; startNote = pay === 'refunded' ? 'Refunded' : 'Closed'; }
+      steps.push({
+        label: 'Start',
+        date: start ? fmtLongDate(start) : (paid ? 'Date not set' : 'After payment'),
+        note: startNote,
+        state: startState
+      });
+
+      for (var w = 1; w <= 3; w++) {
+        var ws = start ? addDaysIso(start, (w - 1) * 7) : '';
+        var we = start ? addDaysIso(start, w * 7 - 1) : '';
+        var wState = 'upcoming', wNote = 'Upcoming';
+        if (completed) { wState = 'done'; wNote = 'Done'; }
+        else if (closed) { wState = 'off'; wNote = 'Closed'; }
+        else if (!paid) { wState = 'upcoming'; wNote = 'Locked'; }
+        else if (!start) { wState = 'upcoming'; wNote = 'After start date'; }
+        else if (today > we) { wState = 'done'; wNote = 'Done'; }
+        else if (today >= ws) { wState = 'current'; wNote = 'In progress'; }
+        steps.push({ label: 'Week ' + w, date: start ? ptRange(ws, we) : '—', note: wNote, state: wState });
+      }
+
+      var doneDate = completed && issue ? issue : (end || issue);
+      var cState = 'upcoming', cNote = end ? 'Upcoming' : 'Set end date';
+      if (completed) { cState = 'done'; cNote = 'Done'; }
+      else if (closed) { cState = 'off'; cNote = 'Closed'; }
+      else if (!paid) { cState = 'upcoming'; cNote = 'Locked'; }
+      else if (end && today >= end) { cState = 'current'; cNote = 'Due now'; }
+      steps.push({ label: 'Completion', date: doneDate ? fmtLongDate(doneDate) : '—', note: cNote, state: cState });
+
+      var chipText = '', chipCls = 'is-current';
+      if (completed) { chipText = 'Completed'; chipCls = 'is-done'; }
+      else if (status === 'rejected') { chipText = 'Closed — rejected'; chipCls = 'is-off'; }
+      else if (pay === 'refunded') { chipText = 'Closed — refunded'; chipCls = 'is-off'; }
+      else if (!paid) { chipText = 'Waiting for payment'; chipCls = 'is-wait'; }
+      else if (!start) { chipText = 'Paid — start date not set'; chipCls = 'is-current'; }
+      else if (today < start) {
+        var inDays = ptDiffDays(today, start);
+        chipText = 'Starts ' + (inDays === 1 ? 'tomorrow' : 'in ' + inDays + ' days');
+        chipCls = 'is-current';
+      } else if (end && today >= end) {
+        chipText = 'Completion due';
+        chipCls = 'is-current';
+      } else {
+        var dayN = ptDiffDays(start, today);
+        var total = end ? ptDiffDays(start, end) + 1 : 28;
+        if (total < 1) total = 28;
+        var dayNo = Math.min(total, dayN + 1);
+        var weekNo = Math.min(4, Math.floor(dayN / 7) + 1);
+        chipText = (weekNo >= 4 ? 'Final week' : 'Week ' + weekNo + ' in progress') + ' · Day ' + dayNo + ' of ' + total;
+        chipCls = 'is-current';
+      }
+
+      var checkSvg = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4l3.1 3.1 6.5-6.9"/></svg>';
+      var track = steps.map(function (step, idx) {
+        var dot = step.state === 'done' ? checkSvg : step.state === 'off' ? '&times;' : step.state === 'current' ? '' : String(idx + 1);
+        return '<li class="tl-step is-' + step.state + '" style="--i:' + idx + '">' +
+          '<span class="tl-dot" aria-hidden="true">' + dot + '</span>' +
+          '<div class="tl-body">' +
+            '<b class="tl-label">' + esc(step.label) + '</b>' +
+            '<span class="tl-date">' + esc(step.date || '—') + '</span>' +
+            '<em class="tl-note">' + esc(step.note) + '</em>' +
+          '</div>' +
+        '</li>';
+      }).join('');
+
+      return '<div class="app-tl" role="group" aria-label="Student progress">' +
+        '<div class="app-tl-head">' +
+          '<span class="app-tl-title">Student Progress</span>' +
+          '<span class="app-tl-chip ' + chipCls + '">' + esc(chipText) + '</span>' +
+        '</div>' +
+        '<ol class="tl-track">' + track + '</ol>' +
+      '</div>';
+    }
+
     function buildAppRow(row) {
       var main = document.createElement('tr');
       main.className = 'main';
@@ -1926,7 +2086,7 @@
         '</div>';
 
       detail.innerHTML =
-        '<td colspan="8"><div class="detail-app-wrap"><div class="detail-grid detail-app">' +
+        '<td colspan="8"><div class="detail-app-wrap">' + progressTimelineHtml(row) + '<div class="detail-grid detail-app">' +
           '<div class="detail-card">' +
             '<h4 class="detail-card-title">Applicant Details</h4>' +
             '<div class="info">' +
@@ -1969,6 +2129,10 @@
         detail.hidden = !detail.hidden;
         main.classList.toggle('open', !detail.hidden);
         main.querySelector('.chev').textContent = detail.hidden ? '+' : '−';
+        if (!detail.hidden) {
+          var tl = detail.querySelector('.app-tl');
+          if (tl) { tl.style.display = 'none'; void tl.offsetWidth; tl.style.display = ''; }
+        }
       });
 
       detail.querySelector('.btn-save').addEventListener('click', async function () {
@@ -3315,6 +3479,8 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       if (docState.mainEl && docState.mainEl.children.length > 2) {
         docState.mainEl.children[2].textContent = d.domain;
       }
+      var tlHost = docState.mainEl && docState.mainEl.nextElementSibling ? docState.mainEl.nextElementSibling.querySelector('.app-tl') : null;
+      if (tlHost) tlHost.outerHTML = progressTimelineHtml(row);
       return d;
     }
 

@@ -1491,6 +1491,7 @@ main .legal a,
 .footer-brand .brand-sub { font-size: 0.64rem; color: #AFC0D8; }
 .footer-tagline { margin: 20px 0 0; font-size: 0.92rem; line-height: 1.8; max-width: 320px; }
 .footer-loc { margin: 8px 0 0; font-size: 0.88rem; color: #C9D6E8; }
+.footer-udyam { margin-top: 5px; font-size: 0.8rem; letter-spacing: 0.2px; color: #AFC0D8; }
 
 /* shared social icon row — footer and contact card */
 .social-list { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; padding: 0; }

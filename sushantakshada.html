@@ -213,7 +213,7 @@
     .walkin-card textarea { min-height: 76px; }
     .walkin-card .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+    .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
     .stat {
       background: var(--white);
       border-radius: var(--radius);
@@ -279,6 +279,7 @@
     .b-unpaid, .b-new { background: var(--warn-bg); color: var(--warn); }
     .b-refunded, .b-rejected { background: var(--danger-bg); color: var(--danger); }
     .b-shortlisted, .b-active { background: #EFF6FF; color: #1D4ED8; }
+    .b-responded { background: #F5F3FF; color: #6D28D9; }
     .b-closed { background: #F1F5F9; color: #475569; }
     .b-cancelled { background: #F1F5F9; color: #475569; }
 
@@ -504,6 +505,43 @@
     @media (prefers-reduced-motion: reduce) {
       .rp-wrap, .rp-stage { animation: none !important; opacity: 1 !important; }
       .detail-tab, .rp-stage, .rp-stage-ico, .rp-stage-check, .rp-channel, .rp-channel-ico { transition: none !important; }
+    }
+
+    /* Applications master-detail workspace */
+    .apps-workspace { display: grid; grid-template-columns: minmax(280px, 330px) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .apps-side { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; position: sticky; top: 16px; max-height: calc(100vh - 32px); }
+    .apps-side-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 13px 16px; border-bottom: 1px solid var(--border); background: #F8FAFC; flex: none; }
+    .apps-side-head strong { font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+    .apps-side-head span { font-size: 0.76rem; color: var(--muted); }
+    .apps-list { overflow-y: auto; flex: 1 1 auto; min-height: 0; }
+    .app-item { display: flex; align-items: flex-start; gap: 11px; width: 100%; padding: 12px 14px; border: 0; border-bottom: 1px solid var(--border); border-left: 3px solid transparent; background: transparent; text-align: left; font: inherit; color: inherit; transition: background 0.15s ease, border-color 0.15s ease; -webkit-tap-highlight-color: transparent; }
+    .app-item:hover { background: #F8FAFC; }
+    .app-item.is-active { background: #EFF6FF; border-left-color: var(--blue); }
+    .app-item-av { width: 36px; height: 36px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #2563EB, #0A97B5); color: #fff; font-weight: 700; font-size: 0.76rem; letter-spacing: 0.3px; }
+    .app-item-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+    .app-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .app-item-name { font-size: 0.9rem; font-weight: 600; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .app-item-meta { font-size: 0.76rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .app-item-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
+    .app-item .badge { padding: 2px 8px; font-size: 0.66rem; }
+    .app-item-date { font-size: 0.72rem; color: var(--muted); }
+    .apps-side .empty { padding: 30px 16px; font-size: 0.86rem; }
+    .apps-side .pager { padding: 10px 12px; font-size: 0.76rem; flex-wrap: wrap; border-top: 1px solid var(--border); flex: none; }
+    .apps-side .pager .btn { padding: 7px 12px; font-size: 0.78rem; }
+    .apps-main { min-width: 0; }
+    .apps-main .detail-app-wrap { border: 1px solid var(--border); border-radius: 14px; background: #F5F8FC; padding: 18px; animation: rpIn 0.22s ease both; }
+    .apps-main .detail-app-wrap .rp-wrap { animation: none; }
+    .apps-placeholder { background: var(--white); border: 1.5px dashed #CBD5E1; border-radius: 14px; padding: 60px 24px; text-align: center; color: var(--muted); }
+    .apps-placeholder strong { display: block; color: var(--navy); font-size: 1rem; margin-bottom: 4px; }
+    .apps-placeholder span { font-size: 0.86rem; line-height: 1.5; }
+    .apps-back { display: none; align-items: center; gap: 6px; margin-bottom: 12px; padding: 9px 14px; font-size: 0.84rem; }
+    .status-hint { margin: 5px 0 0; font-size: 0.72rem; line-height: 1.4; color: var(--muted); }
+    @media (max-width: 900px) {
+      .apps-workspace { grid-template-columns: 1fr; }
+      .apps-side { position: static; max-height: none; }
+      .apps-workspace.is-selected .apps-side { display: none; }
+      .apps-workspace:not(.is-selected) .apps-main { display: none; }
+      .apps-back { display: inline-flex; }
     }
 
     .settings-card {
@@ -870,6 +908,7 @@
         <div class="stats">
           <div class="stat"><span>Total</span><b id="statTotal">0</b></div>
           <div class="stat"><span>New</span><b id="statNew">0</b></div>
+          <div class="stat"><span>Responded</span><b id="statResponded">0</b></div>
           <div class="stat"><span>Payment pending</span><b id="statUnpaid">0</b></div>
           <div class="stat"><span>Paid</span><b id="statPaid">0</b></div>
         </div>
@@ -880,6 +919,7 @@
             <select id="appFilterStatus">
               <option value="">All statuses</option>
               <option value="new">New</option>
+              <option value="responded">Responded</option>
               <option value="shortlisted">Shortlisted</option>
               <option value="active">Active</option>
               <option value="completed">Completed</option>
@@ -988,6 +1028,7 @@
               <label for="awStatus">Status</label>
               <select id="awStatus">
                 <option value="new">New</option>
+                <option value="responded">Responded</option>
                 <option value="shortlisted">Shortlisted</option>
                 <option value="active">Active</option>
                 <option value="completed">Completed</option>
@@ -1025,32 +1066,29 @@
           <p class="status-line" id="awStatusLine" role="status"></p>
         </form>
 
-        <div class="table-card">
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Application</th>
-                  <th>Student</th>
-                  <th>Domain</th>
-                  <th>Start</th>
-                  <th>Applied</th>
-                  <th>Payment</th>
-                  <th>Status</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody id="appRows"></tbody>
-            </table>
-          </div>
-          <p class="empty" id="appEmpty" hidden>No applications match these filters.</p>
-          <div class="pager">
-            <span id="appPageInfo"></span>
-            <div class="actions">
-              <button type="button" class="btn btn-secondary" id="appPrev" disabled>Previous</button>
-              <button type="button" class="btn btn-secondary" id="appNext" disabled>Next</button>
+        <div class="apps-workspace" id="appsWorkspace">
+          <aside class="apps-side" aria-label="Internship applications list">
+            <div class="apps-side-head">
+              <strong>Applications</strong>
+              <span id="appListCount"></span>
             </div>
-          </div>
+            <div class="apps-list" id="appList" role="listbox" aria-label="Internship applications"></div>
+            <p class="empty" id="appEmpty" hidden>No applications match these filters.</p>
+            <div class="pager">
+              <span id="appPageInfo"></span>
+              <div class="actions">
+                <button type="button" class="btn btn-secondary" id="appPrev" disabled>Previous</button>
+                <button type="button" class="btn btn-secondary" id="appNext" disabled>Next</button>
+              </div>
+            </div>
+          </aside>
+          <section class="apps-main" id="appsMain" aria-label="Selected application">
+            <div class="apps-placeholder" id="appDetailEmpty">
+              <strong>Select an application</strong>
+              <span>Click any student in the list on the left to see their details, update the status or send a response.</span>
+            </div>
+            <div id="appDetail" hidden></div>
+          </section>
         </div>
       </div>
 
@@ -1827,7 +1865,16 @@
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = './js/vendor/pdf.worker.min.js';
     }
 
-    var statusNames = ['new', 'shortlisted', 'active', 'completed', 'rejected'];
+    var statusNames = ['new', 'responded', 'shortlisted', 'active', 'completed', 'rejected'];
+    var STATUS_HINTS = {
+      'new': 'New application — not reviewed yet.',
+      'responded': 'Shortlisted message sent to the student. Waiting for the student to accept.',
+      'shortlisted': 'Student accepted the shortlist — send the Offer Letter next.',
+      'active': 'Fee paid — internship in progress.',
+      'completed': 'Internship completed — certificate issued.',
+      'rejected': 'Application closed — not selected.'
+    };
+    function statusLabel(name) { name = String(name || ''); return name ? name.charAt(0).toUpperCase() + name.slice(1) : ''; }
     var paymentNames = ['unpaid', 'paid', 'refunded'];
     var enqStatusNames = ['new', 'replied', 'closed'];
     var clientStatusNames = ['new', 'active', 'completed', 'cancelled'];
@@ -1835,7 +1882,7 @@
 
     var state = {
       tab: 'apps',
-      apps: { page: 1, limit: 50, total: 0, status: '', payment: '', q: '', docCols: false },
+      apps: { page: 1, limit: 50, total: 0, status: '', payment: '', q: '', docCols: false, selectedId: null, rows: [] },
       enq: { page: 1, limit: 50, total: 0, status: '', q: '' },
       clients: { page: 1, limit: 50, total: 0, status: '', q: '' },
       settings: null,
@@ -2104,9 +2151,10 @@
       var startState = 'wait', startNote = 'Waiting for payment';
       if (paid) { startState = 'done'; startNote = 'Paid'; }
       else if (closed) { startState = 'off'; startNote = pay === 'refunded' ? 'Refunded' : 'Closed'; }
+      else if (status === 'responded') { startNote = 'After student accepts'; }
       steps.push({
         label: 'Start',
-        date: start ? fmtLongDate(start) : (paid ? 'Date not set' : 'After payment'),
+        date: start ? fmtLongDate(start) : (paid ? 'Date not set' : (!closed && status === 'responded') ? 'After acceptance' : 'After payment'),
         note: startNote,
         state: startState
       });
@@ -2136,6 +2184,7 @@
       if (completed) { chipText = 'Completed'; chipCls = 'is-done'; }
       else if (status === 'rejected') { chipText = 'Closed — rejected'; chipCls = 'is-off'; }
       else if (pay === 'refunded') { chipText = 'Closed — refunded'; chipCls = 'is-off'; }
+      else if (status === 'responded' && !paid) { chipText = 'Shortlist message sent — awaiting student acceptance'; chipCls = 'is-wait'; }
       else if (!paid) { chipText = 'Waiting for payment'; chipCls = 'is-wait'; }
       else if (!start) { chipText = 'Paid — start date not set'; chipCls = 'is-current'; }
       else if (today < start) {
@@ -2288,7 +2337,7 @@
       if (status === 'rejected' || pay === 'refunded') return 'decline';
       if (status === 'completed') return 'certificate';
       if (status === 'active' || pay === 'paid') return 'onboarding';
-      if (status === 'shortlisted') return 'offer';
+      if (status === 'shortlisted' || status === 'responded') return 'offer';
       if (row && row.offer_date) return 'payment';
       return 'received';
     }
@@ -3141,25 +3190,37 @@ ${RESPONSE_SIG_WA}`;
       renderCompose();
     }
 
-    function buildAppRow(row) {
-      var main = document.createElement('tr');
-      main.className = 'main';
-      main.innerHTML =
-        '<td class="mono">' + esc(row.public_id) + (row.cert_id ? '<span class="sub">' + esc(row.cert_id) + '</span>' : '') + '</td>' +
-        '<td><strong>' + esc(row.full_name) + '</strong><span class="sub">' + esc(row.email) + ' · ' + esc(row.phone) + '</span></td>' +
-        '<td>' + esc(row.domain) + '</td>' +
-        '<td>' + esc(row.start_month) + '</td>' +
-        '<td>' + esc(formatDate(row.created_at)) + '</td>' +
-        '<td>' + badge(row.payment_status) + '</td>' +
-        '<td>' + badge(row.status) + '</td>' +
-        '<td class="chev" aria-hidden="true">+</td>';
+    function appInitials(name) {
+      var parts = String(name || '').trim().split(/\s+/).slice(0, 2);
+      var out = '';
+      for (var i = 0; i < parts.length; i++) out += parts[i].charAt(0) || '';
+      return out.toUpperCase() || 'S';
+    }
 
-      var detail = document.createElement('tr');
-      detail.className = 'detail';
-      detail.hidden = true;
+    function buildAppListItem(row) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'app-item';
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('data-id', row.id);
+      btn.setAttribute('aria-selected', 'false');
+      btn.innerHTML =
+        '<span class="app-item-av" aria-hidden="true">' + esc(appInitials(row.full_name)) + '</span>' +
+        '<span class="app-item-body">' +
+          '<span class="app-item-top"><span class="app-item-name">' + esc(row.full_name) + '</span>' + badge(row.status) + '</span>' +
+          '<span class="app-item-meta">' + esc(row.public_id) + ' · ' + esc(row.domain || '—') + '</span>' +
+          '<span class="app-item-tags">' + badge(row.payment_status) + '<span class="app-item-date">' + esc(formatDate(row.created_at)) + '</span></span>' +
+        '</span>';
+      btn.addEventListener('click', function () { selectApp(row.id); });
+      return btn;
+    }
+
+    function buildAppDetail(row) {
+      var detail = document.createElement('div');
+      detail.className = 'detail-app-wrap';
 
       var statusOptions = statusNames.map(function (name) {
-        return '<option value="' + name + '"' + (row.status === name ? ' selected' : '') + '>' + name + '</option>';
+        return '<option value="' + name + '"' + (row.status === name ? ' selected' : '') + '>' + esc(statusLabel(name)) + '</option>';
       }).join('');
       var paymentOptions = paymentNames.map(function (name) {
         return '<option value="' + name + '"' + (row.payment_status === name ? ' selected' : '') + '>' + name + '</option>';
@@ -3189,7 +3250,7 @@ ${RESPONSE_SIG_WA}`;
         '</div>';
 
       detail.innerHTML =
-        '<td colspan="8"><div class="detail-app-wrap">' +
+        '<button type="button" class="btn btn-secondary apps-back">&larr; All applications</button>' +
           '<div class="detail-tabs" role="tablist" aria-label="Application sections">' +
             '<button type="button" class="detail-tab is-active" role="tab" aria-selected="true" data-tab="overview">' + rpSvg('list') + 'Overview</button>' +
             '<button type="button" class="detail-tab" role="tab" aria-selected="false" data-tab="response">' + rpSvg('chat') + 'Response</button>' +
@@ -3198,6 +3259,7 @@ ${RESPONSE_SIG_WA}`;
           '<div class="detail-card">' +
             '<h4 class="detail-card-title">Applicant Details</h4>' +
             '<div class="info">' +
+              '<div class="info-item info-wide"><span>Domain</span><b data-info="domain">' + esc(row.domain) + '</b></div>' +
               '<div class="info-item"><span>City</span><b>' + esc(row.city) + '</b></div>' +
               '<div class="info-item"><span>College</span><b>' + esc(row.college) + '</b></div>' +
               '<div class="info-item"><span>Course &amp; Year</span><b>' + esc(row.course) + '</b></div>' +
@@ -3211,7 +3273,7 @@ ${RESPONSE_SIG_WA}`;
           '<div class="detail-card controls">' +
             '<h4 class="detail-card-title">Update Record</h4>' +
             '<div class="controls-grid">' +
-              '<div><label>Status</label><select data-f="status">' + statusOptions + '</select></div>' +
+              '<div><label>Status</label><select data-f="status">' + statusOptions + '</select><p class="status-hint" data-status-hint>' + esc(STATUS_HINTS[row.status] || '') + '</p></div>' +
               '<div><label>Payment</label><select data-f="payment_status">' + paymentOptions + '</select></div>' +
             '</div>' +
             '<div><label>Payment reference / UTR</label><input type="text" maxlength="120" data-f="payment_ref" value="' + esc(row.payment_ref || '') + '"></div>' +
@@ -3222,8 +3284,7 @@ ${RESPONSE_SIG_WA}`;
             '</div>' +
           '</div>' +
         '</div>' + docBox + '</div>' +
-          '<div class="detail-pane" data-pane="response" role="tabpanel" aria-label="Response" hidden><div class="rp-host">' + responsePaneHtml(row) + '</div></div>' +
-        '</div></td>';
+          '<div class="detail-pane" data-pane="response" role="tabpanel" aria-label="Response" hidden><div class="rp-host">' + responsePaneHtml(row) + '</div></div>';
 
       var rpHost = detail.querySelector('.rp-host');
       initResponse(rpHost, row);
@@ -3249,29 +3310,22 @@ ${RESPONSE_SIG_WA}`;
         btn.addEventListener('click', function () { showAppPane(btn.getAttribute('data-tab')); });
       });
 
+      detail.querySelector('.apps-back').addEventListener('click', function () {
+        state.apps.selectedId = null;
+        renderAppDetail();
+        var ws = $('#appsWorkspace');
+        if (ws) ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      var statusSel = detail.querySelector('[data-f="status"]');
+      statusSel.addEventListener('change', function () {
+        var hint = detail.querySelector('[data-status-hint]');
+        if (hint) hint.textContent = STATUS_HINTS[statusSel.value] || '';
+      });
       detail.querySelector('.btn-doc-offer').addEventListener('click', function () {
-        openDocModal(row, 'offer', main);
+        openDocModal(row, 'offer');
       });
       detail.querySelector('.btn-doc-cert').addEventListener('click', function () {
-        openDocModal(row, 'cert', main);
-      });
-
-      main.addEventListener('click', function (event) {
-        if (event.target.closest('a, button, select, input, textarea')) return;
-        detail.hidden = !detail.hidden;
-        main.classList.toggle('open', !detail.hidden);
-        main.querySelector('.chev').textContent = detail.hidden ? '+' : '−';
-        if (!detail.hidden) {
-          var responseShown = !detail.querySelector('.detail-pane[data-pane="response"]').hidden;
-          if (responseShown) {
-            var rp = detail.querySelector('.rp-wrap');
-            if (rp) { rp.style.display = 'none'; void rp.offsetWidth; rp.style.display = ''; }
-            if (rpHost && typeof rpHost._rpResize === 'function') rpHost._rpResize();
-          } else {
-            var tl = detail.querySelector('.app-tl');
-            if (tl) { tl.style.display = 'none'; void tl.offsetWidth; tl.style.display = ''; }
-          }
-        }
+        openDocModal(row, 'cert');
       });
 
       detail.querySelector('.btn-save').addEventListener('click', async function () {
@@ -3302,6 +3356,7 @@ ${RESPONSE_SIG_WA}`;
           var res = await sb.from('site_applications').delete().eq('id', row.id);
           if (res.error) throw res.error;
           showStatus('Deleted ' + row.public_id + '.', 'ok');
+          state.apps.selectedId = null;
           await loadApps();
         } catch (error) {
           handleError(error);
@@ -3309,21 +3364,70 @@ ${RESPONSE_SIG_WA}`;
         }
       });
 
-      return { main: main, detail: detail };
+      return detail;
+    }
+
+    function renderAppDetail() {
+      var ws = $('#appsWorkspace');
+      var host = $('#appDetail');
+      var empty = $('#appDetailEmpty');
+      if (!ws || !host || !empty) return;
+      var rows = state.apps.rows || [];
+      var row = null;
+      if (state.apps.selectedId != null) {
+        for (var i = 0; i < rows.length; i++) {
+          if (String(rows[i].id) === String(state.apps.selectedId)) { row = rows[i]; break; }
+        }
+      }
+      if (!row) {
+        state.apps.selectedId = null;
+        host.hidden = true;
+        host.innerHTML = '';
+        empty.hidden = false;
+        ws.classList.remove('is-selected');
+      } else {
+        empty.hidden = true;
+        host.hidden = false;
+        host.innerHTML = '';
+        host.appendChild(buildAppDetail(row));
+        ws.classList.add('is-selected');
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('#appList .app-item'), function (el) {
+        var on = !!row && String(el.getAttribute('data-id')) === String(row.id);
+        el.classList.toggle('is-active', on);
+        el.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+
+    function selectApp(id) {
+      var rows = state.apps.rows || [];
+      var found = false;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === String(id)) { found = true; break; }
+      }
+      if (!found) return;
+      state.apps.selectedId = id;
+      renderAppDetail();
+      if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) {
+        var ws = $('#appsWorkspace');
+        if (ws) ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     async function loadAppStats() {
       var results = await Promise.all([
         sb.from('site_applications').select('*', { count: 'exact', head: true }),
         sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('status', 'new'),
+        sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('status', 'responded'),
         sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('payment_status', 'unpaid'),
         sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('payment_status', 'paid')
       ]);
       var counts = results.map(function (r) { return r.count || 0; });
       $('#statTotal').textContent = counts[0];
       $('#statNew').textContent = counts[1];
-      $('#statUnpaid').textContent = counts[2];
-      $('#statPaid').textContent = counts[3];
+      $('#statResponded').textContent = counts[2];
+      $('#statUnpaid').textContent = counts[3];
+      $('#statPaid').textContent = counts[4];
     }
 
     async function loadApps() {
@@ -3337,14 +3441,16 @@ ${RESPONSE_SIG_WA}`;
 
         state.apps.total = res.count || 0;
         var rows = res.data || [];
+        state.apps.rows = rows;
         state.apps.docCols = !!(rows[0] && Object.prototype.hasOwnProperty.call(rows[0], 'cert_id'));
-        var tbody = $('#appRows');
-        tbody.innerHTML = '';
+        var listEl = $('#appList');
+        listEl.innerHTML = '';
         rows.forEach(function (row) {
-          var parts = buildAppRow(row);
-          tbody.appendChild(parts.main);
-          tbody.appendChild(parts.detail);
+          listEl.appendChild(buildAppListItem(row));
         });
+        listEl.hidden = rows.length === 0;
+        $('#appListCount').textContent = state.apps.total ? state.apps.total + ' total' : '';
+        renderAppDetail();
 
         $('#appEmpty').hidden = rows.length > 0;
         var total = state.apps.total;
@@ -5152,13 +5258,17 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       var res = await sb.from('site_applications').update(payload).eq('id', row.id);
       if (res.error) throw res.error;
       Object.keys(payload).forEach(function (key) { row[key] = payload[key]; });
-      if (docState.mainEl && docState.mainEl.children.length > 2) {
-        docState.mainEl.children[2].textContent = d.domain;
+      var detailEl = document.querySelector('#appDetail .detail-app-wrap');
+      if (detailEl) {
+        var domainEl = detailEl.querySelector('[data-info="domain"]');
+        if (domainEl) domainEl.textContent = d.domain;
+        var tlHost = detailEl.querySelector('.app-tl');
+        if (tlHost) tlHost.outerHTML = progressTimelineHtml(row);
+        var rpHostEl = detailEl.querySelector('.rp-host');
+        if (rpHostEl) { rpHostEl.innerHTML = responsePaneHtml(row); initResponse(rpHostEl, row); }
       }
-      var tlHost = docState.mainEl && docState.mainEl.nextElementSibling ? docState.mainEl.nextElementSibling.querySelector('.app-tl') : null;
-      if (tlHost) tlHost.outerHTML = progressTimelineHtml(row);
-      var rpHostEl = docState.mainEl && docState.mainEl.nextElementSibling ? docState.mainEl.nextElementSibling.querySelector('.rp-host') : null;
-      if (rpHostEl) { rpHostEl.innerHTML = responsePaneHtml(row); initResponse(rpHostEl, row); }
+      var itemMetaEl = document.querySelector('#appList .app-item.is-active .app-item-meta');
+      if (itemMetaEl) itemMetaEl.textContent = row.public_id + ' · ' + (d.domain || '—');
       return d;
     }
 

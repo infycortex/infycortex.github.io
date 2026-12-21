@@ -1952,6 +1952,10 @@
         showLogin('Your session expired. Please log in again.');
         return;
       }
+      if (/site_applications_status_check/i.test(msg)) {
+        showStatus('The database does not allow the "Responded" status yet. In Supabase → SQL Editor run the one-time status SQL (section 1 of supabase/site-schema.sql), then save again.', 'error');
+        return;
+      }
       showStatus(msg || 'Something went wrong.', 'error');
     }
 
@@ -2853,7 +2857,6 @@ ${RESPONSE_SIG_WA}`;
 
         var fields = responseEl('div', 'rp-fields');
         fields.appendChild(grid);
-        fields.appendChild(bodyWrap);
 
         var statusEl = responseEl('p', 'rp-status');
         statusEl.setAttribute('role', 'status');
@@ -3074,7 +3077,7 @@ ${RESPONSE_SIG_WA}`;
         actions.appendChild(copyBtn);
 
         var frag = document.createDocumentFragment();
-        var parts = [composeHead(), fields, attachRow, paymentWarn(), actions, statusEl].filter(Boolean);
+        var parts = [composeHead(), fields, attachRow, paymentWarn(), actions, statusEl, bodyWrap].filter(Boolean);
         for (var i = 0; i < parts.length; i++) frag.appendChild(parts[i]);
         syncHref();
         return frag;
@@ -3141,7 +3144,7 @@ ${RESPONSE_SIG_WA}`;
         actions.appendChild(copyBtn);
 
         var frag = document.createDocumentFragment();
-        var parts = [composeHead(), fields, note, paymentWarn(), actions, statusEl].filter(Boolean);
+        var parts = [composeHead(), actions, statusEl, fields, note, paymentWarn()].filter(Boolean);
         for (var i = 0; i < parts.length; i++) frag.appendChild(parts[i]);
         syncHref();
         return frag;

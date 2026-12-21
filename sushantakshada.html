@@ -987,7 +987,6 @@
                 <option value="Software Development">Software Development</option>
                 <option value="AI &amp; Machine Learning">AI &amp; Machine Learning</option>
                 <option value="IoT &amp; Embedded Systems">IoT &amp; Embedded Systems</option>
-                <option value="Not sure — recommend for me">Not sure — recommend for me</option>
               </select>
             </div>
             <div class="field">
@@ -2990,8 +2989,8 @@ ${RESPONSE_SIG_WA}`;
           busyPdf = true;
           if (!multi) {
             say('Gmail opened in a new tab. Creating the ' + firstLabel + ' PDF…');
-            makePdf(attachKinds[0]).then(function (name) {
-              say('Gmail opened in a new tab. PDF downloaded (' + name + ') — attach it in Gmail with the paperclip icon, then press Send.');
+            makePdf(attachKinds[0]).then(function (res) {
+              say('Gmail opened in a new tab. PDF ' + pdfSavedWords(res) + ' — attach it in Gmail with the paperclip icon, then press Send.');
             }, function () {
               say('Gmail opened in a new tab, but the PDF could not be created. Use the Download button below, then attach the PDF in Gmail.', true);
             }).then(function () {
@@ -3001,13 +3000,15 @@ ${RESPONSE_SIG_WA}`;
           }
           var names = [];
           var failed = [];
+          var savedInFolder = 0;
           var chain = Promise.resolve();
           attachKinds.forEach(function (kind, idx) {
             var label = responseAttachLabel(kind);
             chain = chain.then(function () {
               say('Gmail opened in a new tab. Creating PDF ' + (idx + 1) + ' of ' + attachKinds.length + ': ' + label + '…');
-              return makePdf(kind).then(function (name) {
-                names.push(name);
+              return makePdf(kind).then(function (res) {
+                names.push(res.name);
+                if (res.folder) savedInFolder++;
               }, function () {
                 failed.push(label);
               }).then(function () {
@@ -3019,7 +3020,7 @@ ${RESPONSE_SIG_WA}`;
           });
           chain.then(function () {
             if (!failed.length) {
-              say('Gmail opened in a new tab. ' + names.length + ' PDFs downloaded — attach them in Gmail with the paperclip icon, then press Send.');
+              say('Gmail opened in a new tab. ' + names.length + ' PDFs ' + (savedInFolder === names.length ? 'saved to Internship Documents (each in its own subfolder)' : 'downloaded') + ' — attach them in Gmail with the paperclip icon, then press Send.');
             } else {
               say('Gmail opened in a new tab. ' + names.length + ' of ' + attachKinds.length + ' PDFs downloaded. Could not create: ' + failed.join(', ') + '. Use the Download button next to it, then attach all PDFs in Gmail.', true);
             }
@@ -3042,8 +3043,8 @@ ${RESPONSE_SIG_WA}`;
             if (busyPdf) return;
             busyPdf = true;
             say('Creating the ' + label + ' PDF…');
-            makePdf(kind).then(function (name) {
-              say(label + ' PDF downloaded (' + name + '). Attach it in Gmail with the paperclip icon.');
+            makePdf(kind).then(function (res) {
+              say(label + ' PDF ' + pdfSavedWords(res) + '. Attach it in Gmail with the paperclip icon.');
             }, function (error) {
               say('Could not create the ' + label + ' PDF: ' + (error && error.message ? error.message : 'unknown error'), true);
             }).then(function () {
@@ -3164,8 +3165,8 @@ ${RESPONSE_SIG_WA}`;
             if (busyPdf) return;
             busyPdf = true;
             say('Creating the ' + label + ' PDF…');
-            makePdf(kind).then(function (name) {
-              say(label + ' PDF downloaded (' + name + '). Attach it in WhatsApp with the paperclip icon.');
+            makePdf(kind).then(function (res) {
+              say(label + ' PDF ' + pdfSavedWords(res) + '. Attach it in WhatsApp with the paperclip icon.');
             }, function (error) {
               say('Could not create the ' + label + ' PDF: ' + (error && error.message ? error.message : 'unknown error'), true);
             }).then(function () {
@@ -4908,14 +4909,143 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       }
     }
 
+    // ---------- Folder-aware PDF saving (File System Access API) ----------
+    // PDFs are written into the folder the user picked once:
+    //   Internship Documents/<Document kind>/<file>.pdf   (or Client Documents/...)
+    // The folder handle is remembered in IndexedDB. When the browser cannot do
+    // this (phone browsers, Firefox, Safari) or the picker is cancelled, the
+    // PDF falls back to the normal Downloads download.
+
+    var DOC_FOLDERS = {
+      offer: ['Internship Documents', 'Offer Letter'],
+      receipt: ['Internship Documents', 'Fee Receipt'],
+      schedule: ['Internship Documents', 'Internship Schedule'],
+      brief: ['Internship Documents', 'Project Brief & Setup Checklist'],
+      syllabus: ['Internship Documents', 'Internship Syllabus'],
+      guide: ['Internship Documents', 'Final Submission Guide'],
+      cert: ['Internship Documents', 'Completion Certificate'],
+      agreement: ['Client Documents', 'Project Agreement'],
+      thanks: ['Client Documents', 'Thank You Letter']
+    };
+    var FOLDER_DB = 'icx_docs_folder';
+    var FOLDER_KEY = 'root';
+    var folderRoot = null;
+    var folderSkipUntil = 0;
+
+    function folderIdb() {
+      return new Promise(function (resolve, reject) {
+        var req = indexedDB.open(FOLDER_DB, 1);
+        req.onupgradeneeded = function () { req.result.createObjectStore('kv'); };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error); };
+      });
+    }
+
+    async function folderRemember(handle) {
+      var db = await folderIdb();
+      try {
+        await new Promise(function (resolve, reject) {
+          var tx = db.transaction('kv', 'readwrite');
+          if (handle) tx.objectStore('kv').put(handle, FOLDER_KEY);
+          else tx.objectStore('kv').delete(FOLDER_KEY);
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { reject(tx.error); };
+          tx.onabort = function () { reject(tx.error); };
+        });
+      } finally { db.close(); }
+    }
+
+    async function folderRecall() {
+      try {
+        var db = await folderIdb();
+        try {
+          return await new Promise(function (resolve) {
+            var req = db.transaction('kv', 'readonly').objectStore('kv').get(FOLDER_KEY);
+            req.onsuccess = function () { resolve(req.result || null); };
+            req.onerror = function () { resolve(null); };
+          });
+        } finally { db.close(); }
+      } catch (e) { return null; }
+    }
+
+    async function folderAllowed(dir) {
+      var opts = { mode: 'readwrite' };
+      try {
+        if ((await dir.queryPermission(opts)) === 'granted') return true;
+        return (await dir.requestPermission(opts)) === 'granted';
+      } catch (e) { return false; }
+    }
+
+    function folderSkip() { folderSkipUntil = Date.now() + 60000; }
+
+    async function folderTarget(kind) {
+      if (Date.now() < folderSkipUntil) return null;
+      if (typeof window === 'undefined' || typeof window.showDirectoryPicker !== 'function' || typeof indexedDB === 'undefined') return null;
+      var pair = DOC_FOLDERS[kind] || ['Internship Documents', 'Other Documents'];
+      var root = folderRoot || await folderRecall();
+      if (root) {
+        if (await folderAllowed(root)) {
+          folderRoot = root;
+          return { root: root, group: pair[0], folder: pair[1] };
+        }
+        folderSkip();
+        return null;
+      }
+      var picked = null;
+      try {
+        picked = await window.showDirectoryPicker({ id: 'icx-docs-root', mode: 'readwrite', startIn: 'documents' });
+      } catch (e) {
+        folderSkip();
+        return null;
+      }
+      folderRoot = picked;
+      try { await folderRemember(picked); } catch (e) { /* session-only handle */ }
+      return { root: picked, group: pair[0], folder: pair[1] };
+    }
+
+    async function folderWrite(target, blob, name) {
+      try {
+        var groupDir = target.root.name === target.group ? target.root : await target.root.getDirectoryHandle(target.group, { create: true });
+        var kindDir = await groupDir.getDirectoryHandle(target.folder, { create: true });
+        var file = await kindDir.getFileHandle(name, { create: true });
+        var writer = await file.createWritable();
+        await writer.write(blob);
+        await writer.close();
+        return target.group + '/' + target.folder;
+      } catch (error) {
+        var code = error && error.name;
+        if (code === 'NotFoundError' || code === 'InvalidStateError') {
+          folderRoot = null;
+          try { await folderRemember(null); } catch (e) { /* ignore */ }
+        } else if (code === 'NotAllowedError' || code === 'SecurityError') {
+          folderSkip();
+        }
+        return '';
+      }
+    }
+
+    function pdfSavedWords(res) {
+      return res && res.folder
+        ? 'saved to ' + res.folder + ' (' + res.name + ')'
+        : 'downloaded (' + ((res && res.name) || '') + ')';
+    }
+
+    // Resolves to { name, folder } — folder is e.g. "Internship Documents/Offer Letter"
+    // when saved into the chosen folder, or "" when it went to Downloads.
     async function downloadDocPdf(kind, d) {
+      // Ask for the save folder before building the PDF, while the click still
+      // counts as a user gesture (directory pickers need one).
+      var target = await folderTarget(kind);
       var built = await buildDocPdf(kind, d, PDF_SCALE, PDF_JPEG_Q);
-      var bytes = built.bytes;
-      var name = built.name;
-      var pdfUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      var blob = new Blob([built.bytes], { type: 'application/pdf' });
+      if (target) {
+        var folder = await folderWrite(target, blob, built.name);
+        if (folder) return { name: built.name, folder: folder };
+      }
+      var pdfUrl = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = pdfUrl;
-      a.download = name;
+      a.download = built.name;
       a.style.display = 'none';
       document.body.appendChild(a);
       a.click();
@@ -4923,7 +5053,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         try { a.parentNode.removeChild(a); } catch (e) { /* ignore */ }
         URL.revokeObjectURL(pdfUrl);
       }, 8000);
-      return name;
+      return { name: built.name, folder: '' };
     }
 
     // Same PDF, sized for emailing: returned as base64 (no download).
@@ -5433,8 +5563,8 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         if (saved) {
           setDocStatus('Creating the PDF…', 'ok');
           btn.textContent = 'Downloading…';
-          var name = await downloadDocPdf(docState.kind, saved);
-          setDocStatus('PDF saved to your Downloads folder: ' + name, 'ok');
+          var res = await downloadDocPdf(docState.kind, saved);
+          setDocStatus(res.folder ? 'PDF saved to ' + res.folder + '/' + res.name : 'PDF saved to your Downloads folder: ' + res.name, 'ok');
         }
       } catch (error) {
         setDocStatus('Could not create the PDF directly in this browser — use “Print / Save PDF” and choose “Save as PDF”.', 'error');

@@ -2334,7 +2334,7 @@
       { v: 'offer', label: 'Confirmed – Offer Letter', tag: 'Attach Offer Letter PDF', icon: 'file', tone: 'accent', attach: 'offer' },
       { v: 'payment', label: 'Fee pending – Payment link', tag: 'After "I accept"', icon: 'link', tone: 'warn', attach: null },
       { v: 'reminder', label: 'Fee pending – Reminder', tag: 'Gentle follow-up', icon: 'bell', tone: 'warn', attach: null },
-      { v: 'onboarding', label: 'Fee paid – Seat confirmed', tag: 'Fee receipt + onboarding kit', icon: 'badge', tone: 'ok', attach: ['receipt', 'schedule', 'brief', 'syllabus', 'guide'] },
+      { v: 'onboarding', label: 'Fee paid – Seat confirmed', tag: 'Fee receipt + Program Guide', icon: 'badge', tone: 'ok', attach: ['receipt', 'program'] },
       { v: 'submitted', label: 'Submission received', tag: 'Final ZIP received', icon: 'box', tone: 'accent', attach: null },
       { v: 'pending', label: 'Submission pending', tag: 'Reminder + due date', icon: 'clock', tone: 'warn', attach: null },
       { v: 'certificate', label: 'Completed – Certificate', tag: 'Attach Certificate PDF', icon: 'award', tone: 'ok', attach: 'cert' },
@@ -2390,6 +2390,7 @@
         : kind === 'brief' ? 'Project Brief & Setup Checklist'
         : kind === 'syllabus' ? 'Internship Syllabus'
         : kind === 'guide' ? 'Final Submission Guide'
+        : kind === 'program' ? 'Internship Program Guide'
         : '';
     }
 
@@ -2480,7 +2481,7 @@ ${c.paymentLink}
 Program fee: ${c.fee} (one-time, online, non-refundable once paid)
 Domain: ${c.domain}
 
-Your seat is confirmed as soon as the payment is received. After that we will share the schedule, project brief and setup checklist. If you have already paid, reply to this email with the payment reference or screenshot so we can verify it quickly.
+Your seat is confirmed as soon as the payment is received. After that we will share your Fee Receipt and your Internship Program Guide (schedule, syllabus, project brief and final submission guide in one document). If you have already paid, reply to this email with the payment reference or screenshot so we can verify it quickly.
 
 Payment is accepted only through the secure link above. We never ask for payment on any other link or phone number.
 
@@ -2497,20 +2498,17 @@ Domain: ${c.domain}
 Application reference: ${c.ref}
 Commitment: about 2–3 hours per day for 4 weeks
 
-Please find your onboarding documents attached as PDFs:
+Please find attached as PDFs:
 1. Fee Receipt — confirmation of your program fee payment.
-2. Internship Schedule — your week-by-week plan with dates.
-3. Project Brief & Setup Checklist — what you will build and what to set up in Week 1.
-4. Internship Syllabus — learning outcomes and the topics for each week.
-5. Final Submission Guide — what to put in your final ZIP and how to submit it.
+2. Internship Program Guide — your complete guide for the ${c.domain} domain, with the Internship Schedule, Internship Syllabus, Project Brief & Setup Checklist and Final Submission Guide in one document.
 
 What happens next:
-1. Complete the Setup Checklist in Week 1 and follow the Internship Schedule.
-2. You will work on a real project in your domain with weekly code reviews and feedback.
+1. Complete the Setup Checklist in Week 1 of the Program Guide and follow the Schedule from Week 1 to Week 4.
+2. Follow the Syllabus each week and build the real project in your domain with weekly code reviews and feedback.
 3. Send us a short 3-line progress report on WhatsApp ${c.whatsapp} every week.
-4. Submit your final ZIP by the due date in your schedule. After final evaluation, you will receive your Completion Certificate.
+4. Submit your final ZIP in Week 4, on or before the end date on your Offer Letter, as per the Final Submission Guide in your Program Guide. After final evaluation, you will receive your Completion Certificate.
 
-Please keep this email and the attached documents for your records. For any questions, reply to this email or WhatsApp ${c.whatsapp}.
+Please keep this email and the attached PDFs for your records. For any questions, reply to this email or WhatsApp ${c.whatsapp}.
 
 ${RESPONSE_SIGNATURE}`;
       } else if (stage === 'reminder') {
@@ -2524,7 +2522,7 @@ ${c.paymentLink}
 
 Program fee: ${c.fee} (one-time, online, non-refundable once paid)
 
-Once the payment is received, your seat is confirmed and we will share the schedule, project brief and setup checklist. If you have already paid or have any questions, just reply to this email or WhatsApp ${c.whatsapp}.
+Once the payment is received, your seat is confirmed and we will share your Fee Receipt and your Internship Program Guide. If you have already paid or have any questions, just reply to this email or WhatsApp ${c.whatsapp}.
 
 Payment is accepted only through the secure link above. We never ask for payment on any other link or phone number.
 
@@ -2555,7 +2553,7 @@ Application No: ${c.appNo}
 Offer reference: ${c.ref}
 Due date: ${c.endDate || 'as mentioned in your Offer Letter'}
 
-Please send your final ZIP as per the Final Submission Guide shared with your onboarding kit. Name the ZIP as:
+Please send your final ZIP as per the Final Submission Guide in your Internship Program Guide. Name the ZIP as:
 ${c.zipName}
 
 If you need a few more days or have any difficulty, reply to this email or WhatsApp ${c.whatsapp} before the due date.
@@ -2603,7 +2601,7 @@ Includes: assigned real project, weekly code reviews, final evaluation and Compl
 Program fee: ${c.fee} (one-time, online, non-refundable once paid)
 
 Next steps
-Reply to this email with "I accept" if you would like to join. After your confirmation, we will send you the secure payment link for the ${c.fee} program fee. Your seat is confirmed once the payment is received; we will then share the schedule, project brief and setup checklist.
+Reply to this email with "I accept" if you would like to join. After your confirmation, we will send you the secure payment link for the ${c.fee} program fee. Your seat is confirmed once the payment is received; we will then share your Fee Receipt and your Internship Program Guide.
 
 Sharing on LinkedIn
 You can also post your Offer Letter on LinkedIn and tag our company page: https://www.linkedin.com/company/infycortex-solution
@@ -2675,19 +2673,19 @@ ${RESPONSE_SIG_WA}`;
       }
       if (stage === 'onboarding') {
         var startLine = c.startDate ? `\nStart date: ${c.startDate}` : '';
-        return `Hi ${c.name}, your payment is received — your seat is confirmed for the One-Month Internship Program at InfyCortex Solution. Your Fee Receipt is attached with this message.
+        return `Hi ${c.name}, your payment is received — your seat is confirmed for the One-Month Internship Program at InfyCortex Solution. Your Fee Receipt and Internship Program Guide are attached with this message.
 
 Domain: ${c.domain}
 Application No: ${c.appNo}
 Duration: 4 weeks · Self-paced · Online${startLine}
 
-Your onboarding documents are attached with this message: Fee Receipt, Internship Schedule, Project Brief & Setup Checklist, Internship Syllabus and Final Submission Guide.
+Your Internship Program Guide has everything in one place: Internship Schedule, Internship Syllabus, Project Brief & Setup Checklist and Final Submission Guide.
 
 How it works:
-1. Complete the Setup Checklist in Week 1 and follow the Internship Schedule.
-2. Follow the syllabus each week, build your project and apply the feedback from every code review.
+1. Complete the Setup Checklist in Week 1 and follow the Schedule from Week 1 to Week 4.
+2. Follow the Syllabus each week, build your project and apply the feedback from every code review.
 3. Send us a short 3-line progress report on WhatsApp every week.
-4. After Week 4, submit your final ZIP as per the Final Submission Guide. After evaluation, you will receive your Completion Certificate.
+4. In Week 4, submit your final ZIP as per the Final Submission Guide. After evaluation, you will receive your Completion Certificate.
 
 Welcome aboard!
 ${RESPONSE_SIG_WA}`;
@@ -2710,7 +2708,7 @@ Application No: ${c.appNo}
 Offer reference: ${c.ref}
 Due date: ${c.endDate || 'as mentioned in your Offer Letter'}
 
-Please send your final ZIP as per the Final Submission Guide shared with your onboarding kit. ZIP file name:
+Please send your final ZIP as per the Final Submission Guide in your Internship Program Guide. ZIP file name:
 ${c.zipName}
 
 If you need a few more days or have any difficulty, just reply here before the due date.
@@ -3120,7 +3118,7 @@ ${RESPONSE_SIG_WA}`;
           });
           chain.then(function () {
             if (!failed.length) {
-              say('Gmail opened in a new tab. ' + names.length + ' PDFs ' + (savedInFolder === names.length ? 'saved to Internship Documents (each in its own subfolder)' : 'downloaded') + ' — attach them in Gmail with the paperclip icon, then press Send.');
+              say('Gmail opened in a new tab. ' + names.length + ' PDFs ' + (savedInFolder === names.length ? 'saved to the Internship Documents folder (each in its own folder)' : 'downloaded') + ' — attach them in Gmail with the paperclip icon, then press Send.');
             } else {
               say('Gmail opened in a new tab. ' + names.length + ' of ' + attachKinds.length + ' PDFs downloaded. Could not create: ' + failed.join(', ') + '. Use the Download button next to it, then attach all PDFs in Gmail.', true);
             }
@@ -3918,6 +3916,138 @@ ${RESPONSE_SIG_WA}`;
     ];
     var DOC_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+    var DOC_PROGRAM = {
+      web: {
+        weeks: [
+          {
+            title: 'Foundations & setup',
+            plan: 'Complete the Setup Checklist, set up your tools and build the first page of your website.',
+            study: 'How the web works — browser, server and HTTP basics; HTML structure and semantic tags (headings, sections, links, images, lists, forms); CSS selectors, box model, colours, typography and spacing; responsive layout basics with Flexbox, CSS Grid and media queries.',
+            tasks: 'Install your tools — a code editor such as VS Code and Chrome or Edge — and create your GitHub account. Create your project folder and build the first page of your website: header, hero, about and contact sections. Make the page responsive at mobile and desktop widths and push the code to GitHub.',
+            deliver: 'Project skeleton with the first responsive page, pushed to GitHub.'
+          },
+          {
+            title: 'Core build',
+            plan: 'Build the main pages and interactive features of your website; first code review.',
+            study: 'JavaScript basics — variables, functions, arrays, objects and DOM events; building interactive components such as a navigation menu, tabs, sliders and form validation; organising a multi-page website and reusing styles.',
+            tasks: 'Build the main pages of your website and connect navigation between them. Add the main interactive features, commit and push each feature to GitHub and share your work for the first weekly code review. Apply the written feedback you receive.',
+            deliver: 'Main pages and interactive features working; first code review feedback applied.'
+          },
+          {
+            title: 'Testing, polish & documentation',
+            plan: 'Test on mobile and desktop, fix bugs, improve SEO and accessibility and start the README.',
+            study: 'Basic SEO — page titles, meta description, heading structure and image alt text; cross-device and cross-browser testing; finding and fixing common HTML, CSS and JavaScript errors; writing clear project documentation.',
+            tasks: 'Test every page at mobile and desktop widths and fix layout or console errors. Improve accessibility with labels, good colour contrast and keyboard-friendly navigation. Start your project README — what the project is, the tools used, how to run it, the features and screenshots.',
+            deliver: 'Tested, polished website and README draft; weekly review.'
+          },
+          {
+            title: 'Final submission & evaluation',
+            plan: 'Finalise the website and README and submit the final ZIP as per the Final Submission Guide.',
+            study: 'The final review checklist — cleaning up the code, completing the README, testing from a fresh folder and packaging the ZIP correctly as per the Final Submission Guide.',
+            tasks: 'Finish the remaining features and complete your README. Test the website from a fresh folder using only the README steps. Push the final code to GitHub, then create one ZIP with all weekly tasks, the project code and the README, and submit it on or before the end date on your Offer Letter.',
+            deliver: 'Final submission evaluated; written performance evaluation and Completion Certificate on satisfactory completion.'
+          }
+        ]
+      },
+      software: {
+        weeks: [
+          {
+            title: 'Foundations & setup',
+            plan: 'Complete the Setup Checklist, set up your development environment and build the first working module.',
+            study: 'Programming fundamentals — variables, data types, conditions, loops and functions; logic building and breaking a problem into small steps; clean code practices such as clear names, small functions and simple structure; how a software project is organised.',
+            tasks: 'Install Python or Java and a code editor such as VS Code, then create your project folder and a README skeleton. Build the first working module — take an input, process it with your logic and show the output. Push the code to GitHub.',
+            deliver: 'Project structure with the first working module, pushed to GitHub.'
+          },
+          {
+            title: 'Core build',
+            plan: 'Build the main features of your application; first code review.',
+            study: 'Application logic and modular code; handling data with files, collections or a simple database; calling and structuring APIs; input validation and error handling.',
+            tasks: 'Build the main features of your application and split the code into clear modules or functions. Add data storage and input validation. Commit and push each feature to GitHub and share your work for the first weekly code review; apply the written feedback you receive.',
+            deliver: 'Main features working; first code review feedback applied.'
+          },
+          {
+            title: 'Testing, debugging & documentation',
+            plan: 'Test and debug the application, improve code quality and start the README.',
+            study: 'Writing simple test cases; debugging step by step and reading error messages; refactoring for readability and reliability; documenting a project so someone else can run it.',
+            tasks: 'Test every feature with normal inputs and edge cases and fix the issues you find. Clean up and simplify your code. Start your project README — what the application does, the tools used, how to run it, the features and screenshots.',
+            deliver: 'Tested application and README draft; weekly review.'
+          },
+          {
+            title: 'Final submission & evaluation',
+            plan: 'Finalise the application and README and submit the final ZIP as per the Final Submission Guide.',
+            study: 'The final review checklist — cleaning up the code, completing the README, testing from a fresh folder and packaging the ZIP correctly as per the Final Submission Guide.',
+            tasks: 'Finish the remaining features and complete your README. Test the application from a fresh folder using only the README steps. Push the final code to GitHub, then create one ZIP with all weekly tasks, the project code and the README, and submit it on or before the end date on your Offer Letter.',
+            deliver: 'Final submission evaluated; written performance evaluation and Completion Certificate on satisfactory completion.'
+          }
+        ]
+      },
+      ai: {
+        weeks: [
+          {
+            title: 'Foundations & setup',
+            plan: 'Complete the Setup Checklist, set up Python and prepare your dataset.',
+            study: 'Python basics — variables, lists, functions and working with libraries such as NumPy and pandas; what a machine learning model is — features, labels, training and testing; the model workflow: prepare data, train, evaluate.',
+            tasks: 'Install Python with a code editor or Jupyter Notebook. Pick a small, clearly defined problem for your project, collect a small dataset and clean it — fix missing values and split the data into training and test sets. Create your project folder and push it to GitHub.',
+            deliver: 'Dataset ready and project structure set up, pushed to GitHub.'
+          },
+          {
+            title: 'Core build',
+            plan: 'Train and evaluate your model step by step; first code review.',
+            study: 'Training a simple model with standard libraries such as scikit-learn; accuracy checks and evaluation measures; reading training and test results to understand how well the model works.',
+            tasks: 'Train your model step by step and record the accuracy results. Try simple improvements such as cleaner data or better features. Commit and push your work and share it for the first weekly code review; apply the written feedback you receive.',
+            deliver: 'Trained model with accuracy results; first code review feedback applied.'
+          },
+          {
+            title: 'Testing, polish & demo',
+            plan: 'Test the model on new inputs, build a simple demo interface and start the README.',
+            study: 'Testing a model on new, unseen inputs; improving and fixing weak results; building a simple demo interface that takes an input and shows the prediction; documenting data, model and results.',
+            tasks: 'Test the model on new inputs and fix the weak areas. Build a simple demo — a small script or form that takes input and shows the prediction. Start your project README — problem, dataset, model, accuracy, how to run it, screenshots.',
+            deliver: 'Working demo and README draft; weekly review.'
+          },
+          {
+            title: 'Final submission & evaluation',
+            plan: 'Finalise the model and demo, complete the documentation and submit the final ZIP as per the Final Submission Guide.',
+            study: 'The final review checklist — cleaning up the code, completing the README, testing from a fresh folder and packaging the ZIP correctly as per the Final Submission Guide.',
+            tasks: 'Finish the remaining improvements and complete your README. Run the demo from a fresh folder using only the README steps. Push the final code to GitHub, then create one ZIP with all weekly tasks, the model and demo code and the README, and submit it on or before the end date on your Offer Letter.',
+            deliver: 'Final submission evaluated; written performance evaluation and Completion Certificate on satisfactory completion.'
+          }
+        ]
+      },
+      iot: {
+        weeks: [
+          {
+            title: 'Foundations & setup',
+            plan: 'Complete the Setup Checklist, connect your board and get your first sensor reading.',
+            study: 'Microcontroller basics — Arduino or ESP32 board, pins, power and safe wiring; the Arduino IDE and uploading a sketch; reading analog and digital sensor values; breadboard and circuit basics.',
+            tasks: 'Install the Arduino IDE and keep your board, sensors and cables ready. Connect the board, upload your first sketch and test your first sensor circuit — read the values on the Serial Monitor and note what the sensor outputs. Push your code to GitHub.',
+            deliver: 'Board connected and first sensor reading working, pushed to GitHub.'
+          },
+          {
+            title: 'Core build',
+            plan: 'Read sensor data, control outputs and build the main features of your device project; first code review.',
+            study: 'Reading sensor data reliably; controlling outputs such as LEDs, a buzzer or a relay; combining sensor input with logic and conditions; building a stable, well-wired circuit.',
+            tasks: 'Build the main features of your device project — for example read a sensor, decide with your code and control an output. Keep your code clean and commented, push it to GitHub and share your work for the first weekly code review; apply the written feedback you receive.',
+            deliver: 'Main device features working; first code review feedback applied.'
+          },
+          {
+            title: 'Testing, polish & dashboard',
+            plan: 'Show live readings on a dashboard, test the prototype and fix issues; start the README.',
+            study: 'Showing live sensor readings on a dashboard or display; testing the prototype for accuracy and reliability; fixing wiring, sensor and code issues; documenting hardware projects.',
+            tasks: 'Build a dashboard that shows live readings from your device. Test the prototype carefully, fix wiring or code problems and make the readings stable. Start your project README — components used, circuit diagram or photo, how to run it and the features built.',
+            deliver: 'Tested prototype with dashboard and README draft; weekly review.'
+          },
+          {
+            title: 'Final submission & evaluation',
+            plan: 'Finalise the prototype and README and submit the final ZIP as per the Final Submission Guide.',
+            study: 'The final review checklist — cleaning up the code, completing the README, testing from a fresh folder and packaging the ZIP correctly as per the Final Submission Guide.',
+            tasks: 'Finish the remaining improvements and complete your README with the circuit diagram or photo. Test the prototype once more using only the README steps. Push the final code to GitHub, then create one ZIP with all weekly tasks, the project code, the README and the circuit diagram or photos, and submit it on or before the end date on your Offer Letter.',
+            deliver: 'Final submission evaluated; written performance evaluation and Completion Certificate on satisfactory completion.'
+          }
+        ]
+      }
+    };
+    function docProgram(domain) { return DOC_PROGRAM[docDomainKey(domain)] || DOC_PROGRAM.web; }
+
     function docBrief(domain) { return DOC_BRIEF[docDomainKey(domain)]; }
     function docSyllabusWeeks(domain) { return DOC_SYLLABUS[docDomainKey(domain)]; }
     function docScheduleWeeks() { return DOC_SCHEDULE_WEEKS; }
@@ -4129,6 +4259,27 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
 .r-box{margin:0 0 2.4mm; padding:2.2mm 3.4mm; border:.6pt solid var(--line); border-left:2.2pt solid var(--blue); border-radius:1.2mm; background:var(--soft); font-size:8.6pt; line-height:1.45;}
 .r-box b{color:var(--navy);}
 .r-mono{font-family:Consolas,'Courier New',monospace; font-weight:700; color:var(--navy); letter-spacing:.2pt; font-size:.94em;}
+/* INTERNSHIP PROGRAM GUIDE (A4 portrait, multi-page) */
+.guide-page{min-height:297mm; height:297mm; padding:10mm 13mm 7mm; overflow:hidden;}
+.g-head{display:flex; justify-content:space-between; align-items:center; gap:6mm; border-bottom:1.6pt solid var(--navy); padding-bottom:1.8mm; margin-bottom:3mm; font-family:'Sora',sans-serif; font-size:7.2pt; font-weight:600; letter-spacing:.6pt; text-transform:uppercase; color:var(--slate);}
+.g-head .g-l{display:flex; align-items:center; gap:2.2mm; color:var(--navy);}
+.g-head .g-l img{height:6.4mm; width:auto; display:block;}
+.g-part{margin:0 0 .7mm; font-family:'Sora',sans-serif; font-size:7pt; font-weight:700; letter-spacing:2pt; text-transform:uppercase; color:var(--blue);}
+.g-title{margin:0 0 1.8mm; font-family:'Sora',sans-serif; font-size:19pt; font-weight:800; color:var(--navy); letter-spacing:-.2pt; line-height:1.12;}
+.g-lead{margin:0 0 2.8mm; font-size:9.4pt; line-height:1.5; color:var(--slate); text-align:justify;}
+.g-lead b{color:var(--navy);}
+.g-grid{display:grid; grid-template-columns:1fr 1fr; gap:1.8mm 2.6mm; margin:0 0 2.4mm;}
+.g-card{border:.6pt solid var(--line); border-left:2.2pt solid var(--blue); border-radius:1.2mm; background:var(--soft); padding:1.8mm 2.6mm; font-size:8.3pt; line-height:1.4;}
+.g-card b{display:block; font-family:'Sora',sans-serif; font-size:8pt; color:var(--navy); margin-bottom:.4mm;}
+.g-card span{color:var(--slate);}
+.g-week{border:.6pt solid var(--line); border-radius:1.4mm; padding:2mm 3mm 2.2mm; margin:0 0 2.2mm; background:#fff;}
+.g-week-h{display:flex; align-items:center; gap:2.4mm; margin:0 0 1.1mm; padding-bottom:.9mm; border-bottom:.6pt solid var(--line);}
+.g-week-h b{font-family:'Sora',sans-serif; font-size:9.6pt; font-weight:700; color:var(--navy);}
+.wk-badge{display:inline-block; flex:none; font-family:'Sora',sans-serif; font-size:6.8pt; font-weight:700; letter-spacing:.8pt; text-transform:uppercase; color:#fff; background:var(--navy); border-radius:3mm; padding:.6mm 2.2mm;}
+.g-week p{margin:0 0 1mm; font-size:8.5pt; line-height:1.44; text-align:justify; color:var(--ink);}
+.g-week p:last-child{margin-bottom:0;}
+.g-week p b{color:var(--navy);}
+.g-week .mile{color:var(--navy); font-weight:600;}
 /* Print */
 @page{ size:A4 portrait; margin:0; }
 @page letterPage{ size:A4 portrait; margin:0; }
@@ -4143,6 +4294,8 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
   html,body{background:#fff !important;}
   body{padding:0 !important; display:block !important;}
   .sheet{margin:0 !important; box-shadow:none !important; border-radius:0;}
+  .guide-page{height:296.4mm; min-height:296.4mm; break-after:page;}
+  .guide-page:last-child{break-after:auto;}
 }
 `;
     }
@@ -4416,7 +4569,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
   </table>
   <div class="l-sec">
     <h2>Note</h2>
-    <p>This receipt confirms your one-time program fee for the One-Month Internship Program in ${esc(d.domain)}. Your seat is confirmed, and your onboarding documents — Internship Schedule, Project Brief &amp; Setup Checklist, Internship Syllabus and Final Submission Guide — have been shared with you by email.</p>
+    <p>This receipt confirms your one-time program fee for the One-Month Internship Program in ${esc(d.domain)}. Your seat is confirmed, and your <b>Internship Program Guide</b> — Schedule, Syllabus, Project Brief &amp; Setup Checklist and Final Submission Guide, common for your domain — has been shared with you by email.</p>
     <p>Please keep this receipt for your records. For any questions, email <b>infycortex@gmail.com</b> or WhatsApp <b>+91 90214 96257</b>.</p>
   </div>
   <div class="l-spacer"></div>
@@ -4717,6 +4870,274 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     <span>infycortex.com &nbsp;·&nbsp; infycortex@gmail.com &nbsp;·&nbsp; +91 90214 96257</span>
   </div>
 </section>`;
+      } else if (kind === 'program') {
+        var domain = d.domain || 'Software Development';
+        var key = docDomainKey(domain);
+        var b = DOC_BRIEF[key] || DOC_BRIEF.general;
+        var prog = DOC_PROGRAM[key] || DOC_PROGRAM.web;
+        var syl = DOC_SYLLABUS[key] || DOC_SYLLABUS.general;
+        var short = DOC_DOMAIN_SHORT[domain] || 'Domain';
+        var zipExample = 'ICS-INT-YYYY-NNN_YourName_' + short + '.zip';
+        var learnParas = String((DOC_DEFAULTS[key] || DOC_DEFAULTS.general).learning || '').split(/\n\s*\n/).map(function (t) { return t.trim(); }).filter(Boolean);
+        var learnHtml = learnParas.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+        var TOTAL = 6;
+        var guideHead = `
+  <div class="g-head">
+    <span class="g-l"><img src="${base}assets/docs/logo.png" alt="InfyCortex Solution"> InfyCortex Solution · Internship Program Guide</span>
+    <span>${esc(domain)} · Week 1–4</span>
+  </div>`;
+        var guideFoot = function (n) {
+          return `
+  <div class="l-foot">
+    <span><b>InfyCortex Solution</b> &nbsp;·&nbsp; Think. Build. Deliver. &nbsp;·&nbsp; infycortex.com &nbsp;·&nbsp; infycortex@gmail.com &nbsp;·&nbsp; +91 90214 96257</span>
+    <span>Page ${n} of ${TOTAL}</span>
+  </div>`;
+        };
+        var roadmapRows = prog.weeks.map(function (w, i) {
+          return `<tr><td class="wk">Week ${i + 1}</td><td class="fc">${esc(syl[i][0])}</td><td>${esc(w.plan)} <b>Deliverable:</b> ${esc(syl[i][2])}.</td></tr>`;
+        }).join('');
+        var sylRows = syl.map(function (w, i) {
+          return `<tr><td class="wk">Week ${i + 1}</td><td class="fc">${esc(w[0])}</td><td>${esc(w[1])}</td><td>${esc(w[2])}</td></tr>`;
+        }).join('');
+        var weekBlocks = prog.weeks.map(function (w, i) {
+          return `<div class="g-week">
+      <div class="g-week-h"><span class="wk-badge">Week ${i + 1}</span><b>${esc(w.title)}</b></div>
+      <p><b>Study:</b> ${esc(w.study)}</p>
+      <p><b>Hands-on tasks:</b> ${esc(w.tasks)}</p>
+      <p><b>Deliverable:</b> <span class="mile">${esc(w.deliver)}</span> &nbsp; <b>Report:</b> send your 3-line progress report on WhatsApp at +91 90214 96257 at the end of the week.</p>
+    </div>`;
+        }).join('');
+        var p1 = `
+<section class="sheet page-letter guide-page" aria-label="Internship Program Guide — Overview">
+  <div class="l-head">
+    <div class="brand">
+      <img src="${base}assets/docs/logo.png" alt="InfyCortex Solution">
+      <p>Think. Build. Deliver.</p>
+    </div>
+    <div class="l-meta">
+      <strong>INTERNSHIP PROGRAM GUIDE</strong>
+      One-Month Internship Program<br>
+      4 Weeks · Self-Paced · Online
+    </div>
+  </div>
+  <div class="l-strip">
+    <span>Pune, Maharashtra, India</span>
+    <span>infycortex@gmail.com &nbsp;·&nbsp; +91 90214 96257 &nbsp;·&nbsp; infycortex.com</span>
+    <span class="u">Udyam Registered MSME — UDYAM-MH-26-1297435</span>
+  </div>
+  <div class="l-title">
+    <h1>Internship Program Guide</h1>
+    <p>One-Month Internship Program &nbsp;·&nbsp; ${esc(domain)}</p>
+  </div>
+  <p class="l-p">This guide is common for every intern in the <b>${esc(domain)}</b> domain. It brings together everything you need for the four weeks — your <b>Schedule, Syllabus, Project Brief &amp; Setup Checklist and Final Submission Guide</b>. Your exact start and end dates are printed on your <b>Offer Letter</b>; inside this guide the program is organised simply as <b>Week 1, Week 2, Week 3 and Week 4</b>.</p>
+  <div class="l-sec">
+    <h2>Program at a Glance</h2>
+    <table class="l-details">
+      <tbody>
+        <tr><td class="k">Program</td><td class="v">One-Month Internship Program (4 weeks)</td></tr>
+        <tr><td class="k">Domain</td><td class="v">${esc(domain)}</td></tr>
+        <tr><td class="k">Mode</td><td class="v">Fully online · self-paced</td></tr>
+        <tr><td class="k">Commitment</td><td class="v">About 2–3 hours per day for 4 weeks</td></tr>
+        <tr><td class="k">Weekly rhythm</td><td class="v">Weekly code review with written feedback + 3-line WhatsApp progress report</td></tr>
+        <tr><td class="k">Final submission</td><td class="v">One ZIP in Week 4, on or before the end date on your Offer Letter</td></tr>
+        <tr><td class="k">On completion</td><td class="v">Written performance evaluation and Completion Certificate after satisfactory evaluation</td></tr>
+        <tr><td class="k">Nature</td><td class="v">Learning-focused internship — unpaid, no stipend; not an offer of employment</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="l-sec">
+    <h2>What This Guide Contains</h2>
+    <div class="g-grid">
+      <div class="g-card"><b>1 · Internship Schedule</b><span>Your four-week roadmap from Week 1 to Week 4, the weekly rhythm and the 3-line progress report format.</span></div>
+      <div class="g-card"><b>2 · Internship Syllabus</b><span>What you learn each week, the topics covered, the milestone you deliver and a detailed week-by-week plan.</span></div>
+      <div class="g-card"><b>3 · Project Brief &amp; Setup Checklist</b><span>The project you will build, the skills you will use, what you will deliver and how you will be guided.</span></div>
+      <div class="g-card"><b>4 · Final Submission Guide</b><span>What goes in your final ZIP, how to name and send it and the checklist to complete before you submit.</span></div>
+    </div>
+  </div>
+  <div class="l-sec">
+    <h2>How the Program Works</h2>
+    <ol class="l-terms">
+      <li><b>Week 1 · Setup &amp; start:</b> complete the Setup Checklist, set up your tools and begin the first module of your project.</li>
+      <li><b>Every week · Learn &amp; build:</b> study the topics of the week, complete the Roadmap tasks and build your project step by step, about 2–3 hours per day.</li>
+      <li><b>Every week · Review &amp; report:</b> share your work for a weekly code review with written feedback, and send a short 3-line progress report on WhatsApp at +91 90214 96257.</li>
+      <li><b>Week 4 · Final submission:</b> finalise your project and documentation, put everything in one ZIP and submit it as per the Final Submission Guide.</li>
+      <li><b>After submission · Evaluation:</b> your weekly work and final project are evaluated. On satisfactory performance you receive a written performance evaluation and your Completion Certificate.</li>
+    </ol>
+  </div>
+  <div class="l-spacer"></div>
+  ${guideFoot(1)}
+</section>`;
+        var p2 = `
+<section class="sheet page-letter guide-page" aria-label="Internship Schedule">
+  ${guideHead}
+  <p class="g-part">Part 1</p>
+  <h1 class="g-title">Internship Schedule</h1>
+  <p class="g-lead">The program runs for four weeks. <b>Week 1 begins on the start date printed on your Offer Letter</b> and <b>Week 4 ends on your end date</b>. Plan for about 2–3 hours per day on learning tasks and your project.</p>
+  <div class="l-sec">
+    <h2>Four-Week Roadmap</h2>
+    <table class="r-table">
+      <thead><tr><th>Week</th><th>Focus</th><th>What you do &amp; deliver</th></tr></thead>
+      <tbody>${roadmapRows}</tbody>
+    </table>
+  </div>
+  <div class="l-sec">
+    <h2>Weekly Rhythm</h2>
+    <ol class="l-terms">
+      <li><b>Daily study:</b> spend about 2–3 hours per day on the topics of the week and your project.</li>
+      <li><b>Weekly code review:</b> share your work of the week for a code review and apply the written feedback you receive.</li>
+      <li><b>Weekly progress report:</b> send a short 3-line progress report on WhatsApp at <b>+91 90214 96257</b> every week.</li>
+      <li><b>Back up your work:</b> push your project code to GitHub at the end of every week.</li>
+      <li><b>Evaluation:</b> after Week 4 and your final submission, your weekly work and final project are evaluated and your Completion Certificate is issued on satisfactory performance.</li>
+    </ol>
+  </div>
+  <div class="l-sec">
+    <h2>Weekly Progress Report — 3 Lines on WhatsApp</h2>
+    <div class="g-grid">
+      <div class="g-card"><b>Line 1 · What I learned</b><span>The topics you studied this week.</span></div>
+      <div class="g-card"><b>Line 2 · What I built</b><span>The tasks or features you completed — add your GitHub link.</span></div>
+      <div class="g-card"><b>Line 3 · Next step or blocker</b><span>What you will do next and anything you need help with.</span></div>
+      <div class="g-card"><b>Where to send it</b><span>WhatsApp +91 90214 96257, every week of the program.</span></div>
+    </div>
+  </div>
+  <div class="r-box"><b>Final submission (Week 4):</b> put all weekly tasks, your final project code and the project documentation in one ZIP named <span class="r-mono">${esc(zipExample)}</span> (use your Offer Reference with “/” written as “-”) and submit it on or before the end date printed on your Offer Letter, as per the Final Submission Guide in Part 4 of this guide.</div>
+  <div class="l-spacer"></div>
+  ${guideFoot(2)}
+</section>`;
+        var p3 = `
+<section class="sheet page-letter guide-page" aria-label="Internship Syllabus">
+  ${guideHead}
+  <p class="g-part">Part 2</p>
+  <h1 class="g-title">Internship Syllabus</h1>
+  <p class="g-lead">This syllabus covers the four weeks of your internship in <b>${esc(domain)}</b> — what you will learn each week, what you will build and how you will be evaluated.</p>
+  <div class="l-sec">
+    <h2>Learning Outcomes</h2>
+    ${learnHtml}
+  </div>
+  <div class="l-sec">
+    <h2>Week-by-Week Syllabus</h2>
+    <table class="r-table">
+      <thead><tr><th>Week</th><th>Module</th><th>What you cover</th><th>Milestone</th></tr></thead>
+      <tbody>${sylRows}</tbody>
+    </table>
+  </div>
+  <div class="l-sec">
+    <h2>How You Will Learn</h2>
+    <ol class="l-terms">
+      <li><b>Self-paced study:</b> study the topics of the week from the Study Material and take notes at your own pace.</li>
+      <li><b>Hands-on tasks:</b> complete the Roadmap tasks of the week and build your project feature by feature.</li>
+      <li><b>Weekly code review:</b> share your work of the week and apply the written feedback you receive.</li>
+      <li><b>Weekly progress report:</b> send a short 3-line progress report on WhatsApp at +91 90214 96257 every week.</li>
+      <li><b>Final submission:</b> finish all tasks and submit your project ZIP on or before the end date on your Offer Letter, as per the Final Submission Guide.</li>
+    </ol>
+  </div>
+  <div class="r-box"><b>Evaluation &amp; certificate:</b> you are assessed on your weekly tasks, project quality, documentation and final submission. The Completion Certificate is issued only after you complete the assigned work and your performance is found satisfactory.</div>
+  <div class="l-spacer"></div>
+  ${guideFoot(3)}
+</section>`;
+        var p4 = `
+<section class="sheet page-letter guide-page" aria-label="Week-by-Week Detailed Plan">
+  ${guideHead}
+  <p class="g-part">Part 2 · Detailed Plan</p>
+  <h1 class="g-title">Week-by-Week Detailed Plan</h1>
+  <p class="g-lead">Below is a detailed plan for each week of the <b>${esc(domain)}</b> internship: what to study, what to build and what to deliver. Your exact calendar dates are on your Offer Letter — Week 1 starts on your start date and Week 4 ends on your end date.</p>
+  ${weekBlocks}
+  <div class="l-spacer"></div>
+  ${guideFoot(4)}
+</section>`;
+        var p5 = `
+<section class="sheet page-letter guide-page" aria-label="Project Brief and Setup Checklist">
+  ${guideHead}
+  <p class="g-part">Part 3</p>
+  <h1 class="g-title">Project Brief &amp; Setup Checklist</h1>
+  <p class="g-lead">This part explains what you will build during the internship in <b>${esc(domain)}</b> and what you need to set up in Week 1 before you start.</p>
+  <div class="l-sec">
+    <h2>Your Project Brief</h2>
+    <p><b>Project:</b> ${esc(b.text)}</p>
+    <p><b>Skills focus:</b> ${esc(b.skills)}</p>
+    <p><b>Outcome:</b> a working demo of your project, clean code and complete project documentation, submitted as one ZIP in Week 4.</p>
+    <p><b>Timeline:</b> you build the project step by step over four weeks — from the Setup Checklist in Week 1 to the final ZIP in Week 4. Your calendar dates are printed on your Offer Letter.</p>
+  </div>
+  <div class="l-sec">
+    <h2>What You Will Deliver</h2>
+    <ol class="l-terms">
+      <li><b>Real project:</b> a project in your domain that you can showcase on GitHub and in your portfolio.</li>
+      <li><b>Weekly tasks:</b> learning tasks and project features completed every week, with code reviews and written feedback.</li>
+      <li><b>Project documentation:</b> a README written with our guidance that explains your project and how to run it.</li>
+      <li><b>Weekly progress report:</b> a short 3-line update on WhatsApp every week so we can follow your progress and help early.</li>
+      <li><b>Final evaluation:</b> a written performance evaluation and your Completion Certificate after successful evaluation.</li>
+    </ol>
+  </div>
+  <div class="l-sec">
+    <h2>How You Will Be Guided</h2>
+    <ol class="l-terms">
+      <li><b>Self-paced study:</b> study the topics of the week and build your project about 2–3 hours per day.</li>
+      <li><b>Weekly code review:</b> share the work of the week with us and apply the written feedback you receive.</li>
+      <li><b>Weekly progress report:</b> send a short 3-line progress report on WhatsApp at +91 90214 96257 every week.</li>
+      <li><b>Back up your work:</b> push your project code to GitHub at the end of every week.</li>
+      <li><b>Help &amp; questions:</b> email infycortex@gmail.com or message us on WhatsApp +91 90214 96257 with what you tried and a screenshot of any error.</li>
+    </ol>
+  </div>
+  <div class="l-sec">
+    <h2>Setup Checklist — complete in Week 1</h2>
+    <ul class="r-checks">
+      <li>Laptop or desktop with a stable internet connection.</li>
+      <li>About 2–3 hours per day for the next 4 weeks.</li>
+      <li>An active email address for documents and updates.</li>
+      <li>WhatsApp for your weekly 3-line progress report.</li>
+      <li>A GitHub account to host your project code.</li>
+      <li class="wide">${esc(b.setup)}</li>
+    </ul>
+  </div>
+  <div class="r-box"><b>Final submission (Week 4):</b> put all weekly tasks, your final project code and the project documentation in one ZIP named <span class="r-mono">${esc(zipExample)}</span>, and submit it on or before the end date printed on your Offer Letter, as per the Final Submission Guide in Part 4 of this guide.</div>
+  <div class="l-spacer"></div>
+  ${guideFoot(5)}
+</section>`;
+        var p6 = `
+<section class="sheet page-letter guide-page" aria-label="Final Submission Guide">
+  ${guideHead}
+  <p class="g-part">Part 4</p>
+  <h1 class="g-title">Final Submission Guide</h1>
+  <p class="g-lead">Your final submission for the One-Month Internship Program in <b>${esc(domain)}</b> is due in <b>Week 4</b> — on or before the end date printed on your <b>Offer Letter</b>. Follow this guide to prepare your files and submit them correctly.</p>
+  <div class="l-sec">
+    <h2>What Goes in Your Final ZIP</h2>
+    <ol class="l-terms">
+      <li><b>All weekly tasks:</b> every task and exercise you completed during the four weeks.</li>
+      <li><b>Final project:</b> the complete source code of your project (for hardware projects, include the circuit diagram or photo of your setup).</li>
+      <li><b>Project documentation:</b> a README that explains what your project does, the tools and technologies used, the steps to run it and the features you built. Add screenshots of your project if possible.</li>
+      <li><b>Your details:</b> your full name, college, course, domain and Offer reference at the top of the README.</li>
+    </ol>
+  </div>
+  <div class="l-sec">
+    <h2>How to Name and Send It</h2>
+    <p>Zip everything into one file named <span class="r-mono">${esc(zipExample)}</span> — replace <span class="r-mono">YYYY-NNN</span> with your own Offer Reference (write “/” as “-”) and <span class="r-mono">YourName</span> with your name. Email it to <b>infycortex@gmail.com</b> from your registered email address, on or before the end date printed on your Offer Letter (end of Week 4).</p>
+    <p>If the ZIP is too large for email, upload it to Google Drive and send the share link on WhatsApp at <b>+91 90214 96257</b>.</p>
+  </div>
+  <div class="l-sec">
+    <h2>Final Week — Step by Step</h2>
+    <ol class="l-terms">
+      <li><b>Finish:</b> complete the remaining project features and all weekly tasks.</li>
+      <li><b>Document:</b> write the README with what your project does, the tools used, how to run it and the features you built.</li>
+      <li><b>Test:</b> run your project from a fresh folder using only the steps written in your README.</li>
+      <li><b>Back up:</b> push your code to GitHub and keep a copy of the ZIP on Google Drive.</li>
+      <li><b>Submit:</b> email the ZIP on or before the end date on your Offer Letter and send your final 3-line report on WhatsApp.</li>
+    </ol>
+  </div>
+  <div class="l-sec">
+    <h2>Before You Submit — Checklist</h2>
+    <ul class="r-checks one">
+      <li>The ZIP opens correctly and has all weekly tasks, the final project and the README.</li>
+      <li>The project runs using the steps written in your README.</li>
+      <li>No passwords, API keys or private data are inside the ZIP.</li>
+      <li>The ZIP is named in the pattern <span class="r-mono">${esc(zipExample)}</span> with your own Offer Reference and name.</li>
+      <li>Your weekly 3-line progress reports are sent on WhatsApp.</li>
+      <li>You submit on or before the end date printed on your Offer Letter (end of Week 4).</li>
+    </ul>
+  </div>
+  <div class="r-box"><b>After you submit:</b> we review your weekly work and final project. If anything needs a correction, we reply by email with the exact fix list. After satisfactory evaluation, your Completion Certificate and written performance evaluation are sent to you by email. For any questions, email infycortex@gmail.com or WhatsApp +91 90214 96257.</div>
+  <div class="l-spacer"></div>
+  ${guideFoot(6)}
+</section>`;
+        page = p1 + p2 + p3 + p4 + p5 + p6;
       } else {
         var tParas = String(d.thankMessage || '').split(/\n\s*\n/).map(function (t) { return t.trim(); }).filter(Boolean);
         if (!tParas.length) tParas = [defaultThankMessage(null, d.service, d.projectTitle)];
@@ -4770,9 +5191,10 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       }
       var DOC_TITLES = {
         offer: 'Internship Offer Letter', cert: 'Internship Completion Certificate', agreement: 'Project Agreement', thanks: 'Thank You Letter',
-        receipt: 'Fee Receipt', schedule: 'Internship Schedule', brief: 'Project Brief & Setup Checklist', syllabus: 'Internship Syllabus', guide: 'Final Submission Guide'
+        receipt: 'Fee Receipt', schedule: 'Internship Schedule', brief: 'Project Brief & Setup Checklist', syllabus: 'Internship Syllabus', guide: 'Final Submission Guide',
+        program: 'Internship Program Guide'
       };
-      var title = (DOC_TITLES[kind] || 'Document') + (d.name ? ' — ' + d.name : '');
+      var title = (DOC_TITLES[kind] || 'Document') + (kind === 'program' ? ' — ' + (d.domain || 'Internship Program') : (d.name ? ' — ' + d.name : ''));
       return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
         '<title>' + esc(title) + '</title><style>' + docCss() + '</style></head><body>' + page + '</body></html>';
     }
@@ -4882,7 +5304,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       });
     }
 
-    function pdfFromJpeg(jpegBuf, cw, ch, pageWpt, pageHpt) {
+    function pdfFromJpegs(jpegs, cw, ch, pageWpt, pageHpt) {
       var enc = new TextEncoder();
       var parts = [];
       var len = 0;
@@ -4894,39 +5316,51 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       var pw = pageWpt.toFixed(2);
       var ph = pageHpt.toFixed(2);
       var content = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
-      var offsets = [0, 0, 0, 0, 0, 0];
+      var n = jpegs.length;
+      var total = 3 + 3 * n;
+      var offsets = new Array(total + 1).fill(0);
       push('%PDF-1.4\n');
       push(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
       offsets[1] = len;
       push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
       offsets[2] = len;
-      push('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
-      offsets[3] = len;
-      push('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 4 0 R >> /ProcSet [/PDF /ImageC] >> /Contents 5 0 R >>\nendobj\n');
-      offsets[4] = len;
-      push('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + cw + ' /Height ' + ch + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpegBuf.length + ' >>\nstream\n');
-      push(jpegBuf);
-      push('\nendstream\nendobj\n');
-      offsets[5] = len;
-      push('5 0 obj\n<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream\nendobj\n');
+      var kids = jpegs.map(function (_, i) { return (3 + 3 * i) + ' 0 R'; }).join(' ');
+      push('2 0 obj\n<< /Type /Pages /Kids [' + kids + '] /Count ' + n + ' >>\nendobj\n');
+      for (var i = 0; i < n; i++) {
+        var p = 3 + 3 * i, im = p + 1, ct = p + 2;
+        offsets[p] = len;
+        push(p + ' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 ' + im + ' 0 R >> /ProcSet [/PDF /ImageC] >> /Contents ' + ct + ' 0 R >>\nendobj\n');
+        offsets[im] = len;
+        push(im + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + cw + ' /Height ' + ch + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpegs[i].length + ' >>\nstream\n');
+        push(jpegs[i]);
+        push('\nendstream\nendobj\n');
+        offsets[ct] = len;
+        push(ct + ' 0 obj\n<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream\nendobj\n');
+      }
       var xref = len;
-      var x = 'xref\n0 6\n0000000000 65535 f \n';
-      for (var i = 1; i <= 5; i++) x += ('000000000' + offsets[i]).slice(-10) + ' 00000 n \n';
+      var x = 'xref\n0 ' + (total + 1) + '\n0000000000 65535 f \n';
+      for (var k = 1; k <= total; k++) x += ('000000000' + offsets[k]).slice(-10) + ' 00000 n \n';
       push(x);
-      push('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+      push('trailer\n<< /Size ' + (total + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
       var out = new Uint8Array(len);
       var pos = 0;
       for (var j = 0; j < parts.length; j++) { out.set(parts[j], pos); pos += parts[j].length; }
       return out;
     }
 
+    function pdfFromJpeg(jpegBuf, cw, ch, pageWpt, pageHpt) {
+      return pdfFromJpegs([jpegBuf], cw, ch, pageWpt, pageHpt);
+    }
+
     var DOC_FILE_TYPES = {
       offer: 'Offer-Letter', cert: 'Completion-Certificate', agreement: 'Project-Agreement', thanks: 'Thank-You',
-      receipt: 'Fee-Receipt', schedule: 'Internship-Schedule', brief: 'Project-Brief-Setup-Checklist', syllabus: 'Internship-Syllabus', guide: 'Final-Submission-Guide'
+      receipt: 'Fee-Receipt', schedule: 'Internship-Schedule', brief: 'Project-Brief-Setup-Checklist', syllabus: 'Internship-Syllabus', guide: 'Final-Submission-Guide',
+      program: 'Internship-Program-Guide'
     };
 
     function docFileName(kind, d) {
       var slug = function (s) { return String(s || '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); };
+      if (kind === 'program') return 'InfyCortex-Internship-Program-Guide_' + (DOC_DOMAIN_SHORT[d.domain] || 'Domain') + '.pdf';
       var ref = slug(d.refNo);
       var nm = slug(d.name);
       var typeName = DOC_FILE_TYPES[kind] || 'Document';
@@ -4942,72 +5376,91 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       var frame = await docFrameReady(buildDocHtml(kind, d));
       try {
         var doc = frame.contentDocument;
-        var sheet = doc && doc.querySelector('.sheet');
-        if (!sheet) throw new Error('Document layout not found.');
-        var rect = sheet.getBoundingClientRect();
-        var W = Math.round(rect.width);
-        var H = Math.round(rect.height);
-        if (W < 500 || H < 500) throw new Error('Document layout is not ready.');
+        var sheets = doc ? Array.prototype.slice.call(doc.querySelectorAll('.sheet')) : [];
+        if (!sheets.length) throw new Error('Document layout not found.');
+        var rects = sheets.map(function (s) { return s.getBoundingClientRect(); });
 
         var srcImgs = Array.prototype.slice.call(doc.images || []);
-        var dataUrls = await Promise.all(srcImgs.map(function (im) {
+        var urlMap = {};
+        await Promise.all(srcImgs.map(function (im) {
           var s = im.getAttribute('src') || '';
-          if (!s) return Promise.resolve('');
+          if (!s) return Promise.resolve();
           var must = s.indexOf('assets/docs/logo.png') !== -1 || s.indexOf('assets/docs/icon.svg') !== -1;
-          return docDataUrl(s).catch(function (err) { if (must) throw err; return ''; });
+          return docDataUrl(s)
+            .then(function (u) { urlMap[s] = u; })
+            .catch(function (err) { if (must) throw err; });
         }));
 
-        var clone = doc.documentElement.cloneNode(true);
-        var styleEl = clone.querySelector('style');
-        if (!styleEl) throw new Error('Document styles not found.');
-        var css = styleEl.textContent;
-        css = css.split(base + 'assets/fonts/sora-latin.woff2').join(fonts[0]);
-        css = css.split(base + 'assets/fonts/inter-latin.woff2').join(fonts[1]);
-        styleEl.textContent = css;
+        // One A4 page per .sheet (the Program Guide has six sheets; other
+        // documents have one), so multi-page documents stay sharp instead of
+        // being squeezed into a single page.
+        var sheetJpeg = async function (index) {
+          var rect = rects[index];
+          var W = Math.round(rect.width);
+          var H = Math.round(rect.height);
+          if (W < 500 || H < 500) throw new Error('Document layout is not ready.');
 
-        var cloneImgs = Array.prototype.slice.call(clone.querySelectorAll('img'));
-        cloneImgs.forEach(function (im, i) {
-          var u = dataUrls[i] || '';
-          if (u) im.setAttribute('src', u);
-          else { im.removeAttribute('src'); im.setAttribute('hidden', ''); }
-        });
+          var clone = doc.documentElement.cloneNode(true);
+          var styleEl = clone.querySelector('style');
+          if (!styleEl) throw new Error('Document styles not found.');
+          var css = styleEl.textContent;
+          css = css.split(base + 'assets/fonts/sora-latin.woff2').join(fonts[0]);
+          css = css.split(base + 'assets/fonts/inter-latin.woff2').join(fonts[1]);
+          styleEl.textContent = css;
 
-        var fix = clone.ownerDocument.createElement('style');
-        fix.textContent = 'html,body{background:#fff !important;margin:0 !important;padding:0 !important;} body{display:block !important;padding:0 !important;} .sheet{margin:0 !important;box-shadow:none !important;border-radius:0 !important;}';
-        var head = clone.querySelector('head');
-        if (!head) throw new Error('Document head not found.');
-        head.appendChild(fix);
+          var cloneSheets = Array.prototype.slice.call(clone.querySelectorAll('.sheet'));
+          cloneSheets.forEach(function (s, i) { if (i !== index && s.parentNode) s.parentNode.removeChild(s); });
 
-        var xml = new XMLSerializer().serializeToString(clone);
-        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + (W * scale) + '" height="' + (H * scale) + '" viewBox="0 0 ' + W + ' ' + H + '">' +
-          '<foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + xml + '</foreignObject></svg>';
-        // A data: URL keeps the SVG image origin-clean (blob: URLs taint the canvas in Chrome).
-        var svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+          var cloneImgs = Array.prototype.slice.call(clone.querySelectorAll('img'));
+          cloneImgs.forEach(function (im) {
+            var u = urlMap[im.getAttribute('src') || ''] || '';
+            if (u) im.setAttribute('src', u);
+            else { im.removeAttribute('src'); im.setAttribute('hidden', ''); }
+          });
 
-        var raster = await new Promise(function (resolve, reject) {
-          var img = new Image();
-          img.onload = function () { resolve(img); };
-          img.onerror = function () { reject(new Error('Could not render the document.')); };
-          img.src = svgUrl;
-        });
+          var fix = clone.ownerDocument.createElement('style');
+          fix.textContent = 'html,body{background:#fff !important;margin:0 !important;padding:0 !important;} body{display:block !important;padding:0 !important;} .sheet{margin:0 !important;box-shadow:none !important;border-radius:0 !important;}';
+          var head = clone.querySelector('head');
+          if (!head) throw new Error('Document head not found.');
+          head.appendChild(fix);
 
-        var canvas = document.createElement('canvas');
-        canvas.width = W * scale;
-        canvas.height = H * scale;
-        var ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error('Canvas not available.');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(raster, 0, 0, canvas.width, canvas.height);
+          var xml = new XMLSerializer().serializeToString(clone);
+          var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + (W * scale) + '" height="' + (H * scale) + '" viewBox="0 0 ' + W + ' ' + H + '">' +
+            '<foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + xml + '</foreignObject></svg>';
+          // A data: URL keeps the SVG image origin-clean (blob: URLs taint the canvas in Chrome).
+          var svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 
-        var jpeg = await new Promise(function (resolve, reject) {
-          canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error('Could not create the PDF image.')); }, 'image/jpeg', jpegQ);
-        });
-        var jpegBuf = new Uint8Array(await jpeg.arrayBuffer());
-        if (jpegBuf.length < 2000) throw new Error('Could not create the PDF image.');
+          var raster = await new Promise(function (resolve, reject) {
+            var img = new Image();
+            img.onload = function () { resolve(img); };
+            img.onerror = function () { reject(new Error('Could not render the document.')); };
+            img.src = svgUrl;
+          });
+
+          var canvas = document.createElement('canvas');
+          canvas.width = W * scale;
+          canvas.height = H * scale;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Canvas not available.');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(raster, 0, 0, canvas.width, canvas.height);
+
+          var jpeg = await new Promise(function (resolve, reject) {
+            canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error('Could not create the PDF image.')); }, 'image/jpeg', jpegQ);
+          });
+          var jpegBuf = new Uint8Array(await jpeg.arrayBuffer());
+          if (jpegBuf.length < 2000) throw new Error('Could not create the PDF image.');
+          return { buf: jpegBuf, w: canvas.width, h: canvas.height };
+        };
+
+        var pages = [];
+        for (var p = 0; p < sheets.length; p++) pages.push(await sheetJpeg(p));
 
         var isPortrait = kind !== 'cert';
-        var bytes = pdfFromJpeg(jpegBuf, canvas.width, canvas.height, isPortrait ? 595.28 : 841.89, isPortrait ? 841.89 : 595.28);
+        var pw = isPortrait ? 595.28 : 841.89;
+        var ph = isPortrait ? 841.89 : 595.28;
+        var bytes = pdfFromJpegs(pages.map(function (pg) { return pg.buf; }), pages[0].w, pages[0].h, pw, ph);
         var name = docFileName(kind, d);
         return { bytes: bytes, name: name };
       } finally {
@@ -5018,20 +5471,30 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     // ---------- Folder-aware PDF saving (File System Access API) ----------
     // PDFs are written into the folder the user picked once:
     //   Internship Documents/<Document kind>/<file>.pdf   (or Client Documents/...)
+    // The Program Guide goes into the domain folder instead:
+    //   Internship Documents/01_Web Development/<file>.pdf ...
     // The folder handle is remembered in IndexedDB. When the browser cannot do
     // this (phone browsers, Firefox, Safari) or the picker is cancelled, the
     // PDF falls back to the normal Downloads download.
 
+    var DOC_DOMAIN_FOLDERS = {
+      web: '01_Web Development',
+      software: '02_Software Development',
+      ai: '03_AI & Machine Learning',
+      iot: '04_IoT & Embedded Systems'
+    };
+
     var DOC_FOLDERS = {
-      offer: ['Internship Documents', 'Offer Letter'],
-      receipt: ['Internship Documents', 'Fee Receipt'],
+      offer: ['Internship Documents', '05_Offer Letter'],
+      receipt: ['Internship Documents', '06_Fee Receipt'],
+      program: ['Internship Documents', '@domain'],
+      cert: ['Internship Documents', '07_Completion Certificate'],
+      thanks: ['Internship Documents', '08_Thank You Letter'],
+      agreement: ['Internship Documents', 'Project Agreement'],
       schedule: ['Internship Documents', 'Internship Schedule'],
       brief: ['Internship Documents', 'Project Brief & Setup Checklist'],
       syllabus: ['Internship Documents', 'Internship Syllabus'],
-      guide: ['Internship Documents', 'Final Submission Guide'],
-      cert: ['Internship Documents', 'Completion Certificate'],
-      agreement: ['Client Documents', 'Project Agreement'],
-      thanks: ['Client Documents', 'Thank You Letter']
+      guide: ['Internship Documents', 'Final Submission Guide']
     };
     var FOLDER_DB = 'icx_docs_folder';
     var FOLDER_KEY = 'root';
@@ -5084,18 +5547,35 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
 
     function folderSkip() { folderSkipUntil = Date.now() + 60000; }
 
-    async function folderTarget(kind) {
+    // A remembered folder can be renamed, moved or deleted between sessions;
+    // touching it tells us whether the handle is still alive.
+    async function folderUsable(root) {
+      try {
+        if (root && typeof root.keys === 'function') await root.keys().next();
+        return true;
+      } catch (error) {
+        return !(error && (error.name === 'NotFoundError' || error.name === 'InvalidStateError'));
+      }
+    }
+
+    async function folderTarget(kind, d) {
       if (Date.now() < folderSkipUntil) return null;
       if (typeof window === 'undefined' || typeof window.showDirectoryPicker !== 'function' || typeof indexedDB === 'undefined') return null;
       var pair = DOC_FOLDERS[kind] || ['Internship Documents', 'Other Documents'];
+      var folder = pair[1] === '@domain' ? (DOC_DOMAIN_FOLDERS[docDomainKey(d && d.domain)] || 'Internship Program Guide') : pair[1];
       var root = folderRoot || await folderRecall();
       if (root) {
         if (await folderAllowed(root)) {
-          folderRoot = root;
-          return { root: root, group: pair[0], folder: pair[1] };
+          if (await folderUsable(root)) {
+            folderRoot = root;
+            return { root: root, group: pair[0], folder: folder };
+          }
+          folderRoot = null;
+          try { await folderRemember(null); } catch (e) { /* ignore */ }
+        } else {
+          folderSkip();
+          return null;
         }
-        folderSkip();
-        return null;
       }
       var picked = null;
       try {
@@ -5106,18 +5586,25 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       }
       folderRoot = picked;
       try { await folderRemember(picked); } catch (e) { /* session-only handle */ }
-      return { root: picked, group: pair[0], folder: pair[1] };
+      return { root: picked, group: pair[0], folder: folder };
     }
 
     async function folderWrite(target, blob, name) {
       try {
-        var groupDir = target.root.name === target.group ? target.root : await target.root.getDirectoryHandle(target.group, { create: true });
-        var kindDir = await groupDir.getDirectoryHandle(target.folder, { create: true });
+        var direct = target.root.name === target.folder;
+        var kindDir;
+        if (direct) {
+          // The user picked the document's own folder (e.g. "Fee Receipt").
+          kindDir = target.root;
+        } else {
+          var groupDir = target.root.name === target.group ? target.root : await target.root.getDirectoryHandle(target.group, { create: true });
+          kindDir = await groupDir.getDirectoryHandle(target.folder, { create: true });
+        }
         var file = await kindDir.getFileHandle(name, { create: true });
         var writer = await file.createWritable();
         await writer.write(blob);
         await writer.close();
-        return target.group + '/' + target.folder;
+        return direct ? target.folder : target.group + '/' + target.folder;
       } catch (error) {
         var code = error && error.name;
         if (code === 'NotFoundError' || code === 'InvalidStateError') {
@@ -5136,16 +5623,23 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         : 'downloaded (' + ((res && res.name) || '') + ')';
     }
 
-    // Resolves to { name, folder } — folder is e.g. "Internship Documents/Offer Letter"
+    // Resolves to { name, folder } — folder is e.g. "Internship Documents/05_Offer Letter"
     // when saved into the chosen folder, or "" when it went to Downloads.
     async function downloadDocPdf(kind, d) {
       // Ask for the save folder before building the PDF, while the click still
       // counts as a user gesture (directory pickers need one).
-      var target = await folderTarget(kind);
+      var target = await folderTarget(kind, d);
       var built = await buildDocPdf(kind, d, PDF_SCALE, PDF_JPEG_Q);
       var blob = new Blob([built.bytes], { type: 'application/pdf' });
       if (target) {
         var folder = await folderWrite(target, blob, built.name);
+        // The remembered folder can go stale when it is renamed, moved or
+        // recreated: ask once more with a fresh picker before falling back to
+        // the Downloads folder.
+        if (!folder && !folderRoot && Date.now() >= folderSkipUntil) {
+          target = await folderTarget(kind, d);
+          if (target) folder = await folderWrite(target, blob, built.name);
+        }
         if (folder) return { name: built.name, folder: folder };
       }
       var pdfUrl = URL.createObjectURL(blob);

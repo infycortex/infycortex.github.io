@@ -2522,7 +2522,7 @@ We have received your application and will review it shortly.
 Application No: ${c.appNo}
 Domain: ${c.domain}
 
-We will get back to you by email. If your profile is a good fit, you will receive your Offer Letter PDF on your email address.
+We will review your application and reply to you here on WhatsApp. If your profile is a good fit, we will send you your Offer Letter PDF on this chat.
 
 For any questions, just reply here.
 ${RESPONSE_SIG_WA}`;
@@ -2533,9 +2533,9 @@ ${RESPONSE_SIG_WA}`;
 Domain: ${c.domain}
 Application No: ${c.appNo}
 
-Your Offer Letter PDF has been sent to your email (${c.email}). Please check your inbox and spam folder.
+Your Offer Letter PDF is attached with this message. Please read it carefully.
 
-To confirm your seat, reply to that email with "I accept". After that, we will send you the secure payment link.
+To confirm your seat, reply "I accept" to this message. After that, we will send you the secure payment link.
 ${RESPONSE_SIG_WA}`;
       }
       if (stage === 'payment') {
@@ -2566,13 +2566,13 @@ ${RESPONSE_SIG_WA}`;
       }
       if (stage === 'onboarding') {
         var startLine = c.startDate ? `\nStart date: ${c.startDate}` : '';
-        return `Hi ${c.name}, your payment is received — your seat is confirmed for the One-Month Internship Program at InfyCortex Solution. Your Fee Receipt has been sent to your email.
+        return `Hi ${c.name}, your payment is received — your seat is confirmed for the One-Month Internship Program at InfyCortex Solution. Your Fee Receipt is attached with this message.
 
 Domain: ${c.domain}
 Application No: ${c.appNo}
 Duration: 4 weeks · Self-paced · Online${startLine}
 
-Your onboarding kit has been sent to your email: Fee Receipt, Internship Schedule, Project Brief & Setup Checklist, Internship Syllabus and Final Submission Guide.
+Your onboarding documents are attached with this message: Fee Receipt, Internship Schedule, Project Brief & Setup Checklist, Internship Syllabus and Final Submission Guide.
 
 How it works:
 1. Complete the Setup Checklist in Week 1 and follow the Internship Schedule.
@@ -2589,7 +2589,7 @@ ${RESPONSE_SIG_WA}`;
 Application No: ${c.appNo}
 Offer reference: ${c.ref}
 
-We will review your weekly work and final project as per the Final Submission Guide. After evaluation, your Completion Certificate will be sent to your email.
+We will review your weekly work and final project as per the Final Submission Guide. After evaluation, your Completion Certificate will be sent to you here on WhatsApp.
 
 If anything needs a correction, we will send you the exact fix list.
 ${RESPONSE_SIG_WA}`;
@@ -2601,7 +2601,7 @@ Application No: ${c.appNo}
 Offer reference: ${c.ref}
 Due date: ${c.endDate || 'as mentioned in your Offer Letter'}
 
-Please send your final ZIP as per the Final Submission Guide shared on your email. ZIP file name:
+Please send your final ZIP as per the Final Submission Guide shared with your onboarding kit. ZIP file name:
 ${c.zipName}
 
 If you need a few more days or have any difficulty, just reply here before the due date.
@@ -2614,7 +2614,7 @@ Certificate ID: ${c.certId}
 Application No: ${c.appNo}
 Offer reference: ${c.ref}
 
-Your Completion Certificate PDF has been sent to your email. You can share it with your college and add it to your resume and LinkedIn profile.
+Your Completion Certificate PDF is attached with this message. You can share it with your college and add it to your resume and LinkedIn profile.
 
 It was great having you in the program. All the best for your future projects!
 ${RESPONSE_SIG_WA}`;
@@ -3062,7 +3062,7 @@ ${RESPONSE_SIG_WA}`;
           var many = rawAttach.length > 1;
           attachRow = responseEl('div', 'rp-attach is-warn',
             '<span class="rp-attach-ico">' + rpSvg('clip') + '</span>' +
-            '<div class="rp-attach-copy"><strong>' + esc(many ? 'Attach ' + rawAttach.length + ' PDFs' : 'Attach ' + firstLabel + ' PDF') + '</strong><span>' + (many
+            '<div class="rp-attach-copy"><strong>' + esc(many ? 'Attach ' + rawAttach.length + ' PDFs' : 'Attach ' + responseAttachLabel(rawAttach[0]) + ' PDF') + '</strong><span>' + (many
               ? 'No document numbers on this application yet, so the PDFs cannot be generated. They become available once the application has its reference numbers.'
               : 'No document number on this application yet, so the PDF cannot be generated. It becomes available once the application has its reference number.') + '</span></div>');
         } else {
@@ -3084,6 +3084,13 @@ ${RESPONSE_SIG_WA}`;
       }
 
       function composeWa(draft) {
+        var st = stageInfo();
+        var rawAttach = st.attach ? (Object.prototype.toString.call(st.attach) === '[object Array]' ? st.attach : [st.attach]) : [];
+        var attachKinds = hasDocs ? rawAttach : [];
+        var multi = attachKinds.length > 1;
+        var firstLabel = attachKinds.length ? responseAttachLabel(attachKinds[0]) : '';
+        var busyPdf = false;
+
         var bodyWrap = responseEl('div', 'field', '<label>Message</label>');
         var bodyTa = document.createElement('textarea');
         bodyTa.rows = 11;
@@ -3119,7 +3126,10 @@ ${RESPONSE_SIG_WA}`;
         if (hasPhone) {
           goBtn.addEventListener('click', function () {
             syncHref();
-            say('WhatsApp opened in a new tab with this message pre-filled. Check it and press Send.');
+            var hint = attachKinds.length
+              ? ' Attach ' + (multi ? 'all ' + attachKinds.length + ' downloaded PDFs' : 'the downloaded PDF') + ' in the chat with the paperclip icon, then press Send.'
+              : '';
+            say('WhatsApp opened in a new tab with this message pre-filled. Check it and press Send.' + hint);
           });
         } else {
           goBtn.classList.add('disabled');
@@ -3131,6 +3141,57 @@ ${RESPONSE_SIG_WA}`;
             say(ok ? 'Message copied. Paste it in WhatsApp.' : 'Could not copy automatically. Select the text and copy it.', !ok);
           });
         });
+
+        function makeDlBtn(kind, text) {
+          var label = responseAttachLabel(kind);
+          var btn = responseEl('button', 'btn small rp-dl', rpSvg('download') + esc(text));
+          btn.type = 'button';
+          btn.addEventListener('click', function () {
+            if (busyPdf) return;
+            busyPdf = true;
+            say('Creating the ' + label + ' PDF…');
+            makePdf(kind).then(function (name) {
+              say(label + ' PDF downloaded (' + name + '). Attach it in WhatsApp with the paperclip icon.');
+            }, function (error) {
+              say('Could not create the ' + label + ' PDF: ' + (error && error.message ? error.message : 'unknown error'), true);
+            }).then(function () {
+              busyPdf = false;
+            });
+          });
+          return btn;
+        }
+
+        var attachRow;
+        if (attachKinds.length) {
+          if (multi) {
+            attachRow = responseEl('div', 'rp-attach rp-attach-multi',
+              '<div class="rp-attach-head"><span class="rp-attach-ico">' + rpSvg('clip') + '</span>' +
+              '<div class="rp-attach-copy"><strong>Attach ' + attachKinds.length + ' PDFs</strong><span>Download each PDF, then attach all of them in WhatsApp with the paperclip icon before pressing Send.</span></div></div>');
+            var docList = responseEl('ul', 'rp-docs');
+            attachKinds.forEach(function (kind, idx) {
+              var li = responseEl('li', 'rp-doc', '<span class="rp-doc-n" aria-hidden="true">' + (idx + 1) + '</span><span class="rp-doc-name">' + esc(responseAttachLabel(kind)) + '</span>');
+              li.appendChild(makeDlBtn(kind, 'Download'));
+              docList.appendChild(li);
+            });
+            attachRow.appendChild(docList);
+          } else {
+            attachRow = responseEl('div', 'rp-attach',
+              '<span class="rp-attach-ico">' + rpSvg('clip') + '</span>' +
+              '<div class="rp-attach-copy"><strong>Attach ' + esc(firstLabel) + ' PDF</strong><span>Download the PDF, open WhatsApp, then attach it with the paperclip icon before pressing Send.</span></div>');
+            attachRow.appendChild(makeDlBtn(attachKinds[0], 'Download PDF'));
+          }
+        } else if (rawAttach.length) {
+          var many = rawAttach.length > 1;
+          attachRow = responseEl('div', 'rp-attach is-warn',
+            '<span class="rp-attach-ico">' + rpSvg('clip') + '</span>' +
+            '<div class="rp-attach-copy"><strong>' + esc(many ? 'Attach ' + rawAttach.length + ' PDFs' : 'Attach ' + responseAttachLabel(rawAttach[0]) + ' PDF') + '</strong><span>' + (many
+              ? 'No document numbers on this application yet, so the PDFs cannot be generated. They become available once the application has its reference numbers.'
+              : 'No document number on this application yet, so the PDF cannot be generated. It becomes available once the application has its reference number.') + '</span></div>');
+        } else {
+          attachRow = responseEl('div', 'rp-attach is-none',
+            '<span class="rp-attach-ico">' + rpSvg('check') + '</span>' +
+            '<div class="rp-attach-copy"><strong>No attachment needed</strong><span>This WhatsApp message only needs the text.</span></div>');
+        }
 
         var note = hasPhone
           ? responseEl('div', 'rp-wa-note', rpSvg('info') + '<span>Opens a WhatsApp chat with +' + esc(waPhone(row.phone)) + '. The message is pre-filled — you can still edit it in WhatsApp before sending.</span>')
@@ -3144,7 +3205,7 @@ ${RESPONSE_SIG_WA}`;
         actions.appendChild(copyBtn);
 
         var frag = document.createDocumentFragment();
-        var parts = [composeHead(), actions, statusEl, fields, note, paymentWarn()].filter(Boolean);
+        var parts = [composeHead(), attachRow, paymentWarn(), actions, statusEl, fields, note].filter(Boolean);
         for (var i = 0; i < parts.length; i++) frag.appendChild(parts[i]);
         syncHref();
         return frag;

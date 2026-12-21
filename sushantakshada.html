@@ -2448,144 +2448,163 @@
       var body = '';
 
       if (stage === 'payment') {
-        subject = 'Secure payment link for your internship program fee';
+        subject = 'Secure payment link – One-Month Internship Program at InfyCortex Solution';
         body = `Dear ${c.name},
 
-Please complete the program fee payment for the One-Month Internship Program at InfyCortex Solution using the secure link below:
+Thank you for confirming that you would like to join the One-Month Internship Program at InfyCortex Solution. Please complete your program fee payment using the secure payment link below.
+
+Secure payment link
 ${c.paymentLink}
 
-Program fee: ${c.fee} (one-time, online, non-refundable once paid)
+Payment details
+Program: One-Month Internship Program (fully online, self-paced)
 Domain: ${c.domain}
 Offer reference: ${c.ref}
+Program fee: ${c.fee} (one-time payment; non-refundable once paid)
 
-Your seat is confirmed as soon as the payment is received. After that we will share your Fee Receipt and your Internship Program Guide (schedule, syllabus, project brief and final submission guide in one document). If you have already paid, reply to this email with the payment reference or screenshot so we can verify it quickly.
+After payment
+Your seat is confirmed as soon as the payment is received. We will then send you your Fee Receipt and your Internship Program Guide, which contains the Internship Schedule, Internship Syllabus, Project Brief & Setup Checklist and Final Submission Guide in one document. If you have already paid, please reply with the payment reference or screenshot so we can verify it quickly.
 
-Payment is accepted only through the secure link above. We never ask for payment on any other link or phone number.
+Please note
+Payment is accepted only through the secure link above. We never ask for payment on any other link, phone number or personal account.
 
-For any questions, reply to this email or WhatsApp ${c.whatsapp}.
+If you have any questions, reply to this email or WhatsApp ${c.whatsapp}.
 
 ${RESPONSE_SIGNATURE}`;
       } else if (stage === 'onboarding') {
-        subject = 'Welcome to the InfyCortex Internship – your seat is confirmed (documents attached)';
+        subject = 'Welcome to the InfyCortex Internship – seat confirmed (Fee Receipt & Program Guide attached)';
         body = `Dear ${c.name},
 
-Your payment has been received and your seat is confirmed for the One-Month Internship Program at InfyCortex Solution.
+Thank you for your payment. We are pleased to confirm that your seat for the One-Month Internship Program at InfyCortex Solution is now confirmed.
 
+Enrolment details
+Program: One-Month Internship Program (fully online, self-paced)
 Domain: ${c.domain}
-Application reference: ${c.ref}
-Commitment: about 2–3 hours per day for 4 weeks
+Duration: 4 weeks
+Commitment: about 2–3 hours per day
+Offer reference: ${c.ref}
 
-Please find attached as PDFs:
-1. Fee Receipt — confirmation of your program fee payment.
-2. Internship Program Guide — your complete guide for the ${c.domain} domain, with the Internship Schedule, Internship Syllabus, Project Brief & Setup Checklist and Final Submission Guide in one document.
+Attached documents (PDF)
+1. Fee Receipt – official confirmation of your program fee payment.
+2. Internship Program Guide – your complete guide for the ${c.domain} domain, with the Internship Schedule, Internship Syllabus, Project Brief & Setup Checklist and Final Submission Guide in one document.
 
-What happens next:
-1. Complete the Setup Checklist in Week 1 of the Program Guide and follow the Schedule from Week 1 to Week 4.
-2. Follow the Syllabus each week and build the real project in your domain with weekly code reviews and feedback.
-3. Send us a short 3-line progress report on WhatsApp ${c.whatsapp} every week.
-4. Submit your final ZIP in Week 4, on or before the end date on your Offer Letter, as per the Final Submission Guide in your Program Guide. After final evaluation, you will receive your Completion Certificate.
+What happens next
+1. Read the Internship Program Guide and complete the Setup Checklist in Week 1.
+2. Follow the weekly Schedule and Syllabus, build the real project in your domain and apply the feedback from each weekly code review.
+3. Send a short 3-line progress report on WhatsApp ${c.whatsapp} at the end of every week.
+4. Submit your final ZIP in Week 4, on or before the end date mentioned in your Offer Letter, as per the Final Submission Guide. Your Completion Certificate is issued after final evaluation.
 
-Please keep this email and the attached PDFs for your records. For any questions, reply to this email or WhatsApp ${c.whatsapp}.
+Please keep this email and the attached PDFs for your records. If you have any questions, reply to this email or WhatsApp ${c.whatsapp}.
 
 ${RESPONSE_SIGNATURE}`;
       } else if (stage === 'reminder') {
-        subject = 'Reminder – complete your InfyCortex internship seat confirmation';
+        subject = 'Payment reminder – confirm your seat for the One-Month Internship Program';
         body = `Dear ${c.name},
 
-This is a gentle reminder that your seat for the One-Month Internship Program at InfyCortex Solution (${c.domain}) is currently on hold. Offer reference: ${c.ref}.
+This is a friendly reminder that your seat for the One-Month Internship Program at InfyCortex Solution is currently on hold, as the program fee payment has not yet been received.
 
-To confirm your seat, please complete the program fee payment of ${c.fee} using the secure link below:
+Offer reference: ${c.ref}
+Domain: ${c.domain}
+Program fee: ${c.fee} (one-time payment; non-refundable once paid)
+
+Secure payment link
 ${c.paymentLink}
 
-Program fee: ${c.fee} (one-time, online, non-refundable once paid)
+Once the payment is received, your seat is confirmed and we will send you your Fee Receipt and Internship Program Guide. If you have already paid, please share the payment reference or screenshot so we can verify it. If you have any questions, reply to this email or WhatsApp ${c.whatsapp}.
 
-Once the payment is received, your seat is confirmed and we will share your Fee Receipt and your Internship Program Guide. If you have already paid or have any questions, just reply to this email or WhatsApp ${c.whatsapp}.
-
-Payment is accepted only through the secure link above. We never ask for payment on any other link or phone number.
+Please note: payment is accepted only through the secure link above. We never ask for payment on any other link, phone number or personal account.
 
 ${RESPONSE_SIGNATURE}`;
       } else if (stage === 'submitted') {
         subject = `Final submission received – InfyCortex Internship (${c.ref})`;
         body = `Dear ${c.name},
 
-Thank you — we have received your final submission for the One-Month Internship Program in ${c.domain} at InfyCortex Solution.
+Thank you for submitting your final project. We confirm that your final submission for the One-Month Internship Program in ${c.domain} at InfyCortex Solution has been received.
 
+Submission details
 Application No: ${c.appNo}
 Offer reference: ${c.ref}
 
-We will now review your weekly work and final project as per the Final Submission Guide. After evaluation, your Completion Certificate will be sent to you by email.
+What happens next
+We will review your weekly work and final project as per the Final Submission Guide. Your Completion Certificate will be sent to you by email after the evaluation is complete. If anything in your submission needs a correction, we will reply to this email with the exact list of changes.
 
-If anything in your submission needs a correction, we will reply to this email with the exact fix list.
-
-For any questions, reply to this email or WhatsApp ${c.whatsapp}.
+If you have any questions, reply to this email or WhatsApp ${c.whatsapp}.
 
 ${RESPONSE_SIGNATURE}`;
       } else if (stage === 'pending') {
-        subject = 'Reminder – submit your InfyCortex internship final ZIP';
+        subject = `Reminder – final submission pending for InfyCortex Internship (${c.ref})`;
         body = `Dear ${c.name},
 
-This is a gentle reminder that your final submission for the One-Month Internship Program in ${c.domain} at InfyCortex Solution is still pending.
+This is a friendly reminder that your final submission for the One-Month Internship Program in ${c.domain} at InfyCortex Solution is still pending.
 
+Submission details
 Application No: ${c.appNo}
 Offer reference: ${c.ref}
 Due date: ${c.endDate || 'as mentioned in your Offer Letter'}
 
-Please send your final ZIP as per the Final Submission Guide in your Internship Program Guide. Name the ZIP as:
+How to submit
+Please send your final ZIP as per the Final Submission Guide in your Internship Program Guide, named as follows:
 ${c.zipName}
 
-If you need a few more days or have any difficulty, reply to this email or WhatsApp ${c.whatsapp} before the due date.
+If you need a few more days or are facing any difficulty, please reply to this email or WhatsApp ${c.whatsapp} before the due date so we can guide you.
 
 ${RESPONSE_SIGNATURE}`;
       } else if (stage === 'certificate') {
         subject = 'Your Completion Certificate – InfyCortex Solution Internship';
         body = `Dear ${c.name},
 
-Congratulations! You have successfully completed the One-Month Internship Program in ${c.domain} at InfyCortex Solution.
+Congratulations on completing the One-Month Internship Program in ${c.domain} at InfyCortex Solution. Your Completion Certificate is attached to this email as a PDF.
 
+Certificate details
 Certificate ID: ${c.certId}
 Offer reference: ${c.ref}
 
-Please find your Completion Certificate attached as a PDF. You can share it with your college and add it to your resume and portfolio.
+Your certificate is an official record of your successful completion of the program. You are welcome to share it with your college and add it to your resume and portfolio.
 
 Sharing on LinkedIn
-Post your Completion Certificate on LinkedIn and tag our company page: https://www.linkedin.com/company/infycortex-solution
-You can also add the certificate to your LinkedIn profile under Licenses & Certifications.
+You can post your Completion Certificate on LinkedIn and tag our company page: https://www.linkedin.com/company/infycortex-solution
+You can also add it to your LinkedIn profile under Licenses & Certifications.
 
-It was great having you in the program. We wish you all the best for your future projects and career.
+It was a pleasure having you in the program. We wish you continued success in your projects and career.
 
 ${RESPONSE_SIGNATURE}`;
       } else if (stage === 'decline') {
         subject = 'Update on your InfyCortex internship application';
         body = `Dear ${c.name},
 
-Thank you for your interest in the One-Month Internship Program at InfyCortex Solution and for taking the time to apply for the ${c.domain} domain.
+Thank you for your interest in the One-Month Internship Program at InfyCortex Solution and for applying for the ${c.domain} domain.
 
-We received a large number of applications for this batch and are unable to offer you a seat right now. This is not a reflection of your skills or potential — we encourage you to keep building your projects and to apply again for a future batch.
+After reviewing your application, we are unable to offer you a seat for the current batch. This decision reflects our batch capacity and selection criteria for this round, and not your skills or potential. We encourage you to keep building your projects and to apply again for a future batch.
 
-We will keep your details on record and wish you the very best in your learning journey. For any questions, reply to this email or WhatsApp ${c.whatsapp}.
+We wish you the very best in your learning journey. If you have any questions, reply to this email or WhatsApp ${c.whatsapp}.
 
 ${RESPONSE_SIGNATURE}`;
       } else {
         subject = 'Shortlisted – Offer Letter | One-Month Internship Program at InfyCortex Solution';
         body = `Dear ${c.name},
 
-Good news — you have been shortlisted for the One-Month Internship Program at InfyCortex Solution. Please find your Offer Letter attached as a PDF.
+Congratulations — you have been shortlisted for the One-Month Internship Program at InfyCortex Solution. Please find your Offer Letter attached as a PDF.
 
-Program: One-Month Internship Program (fully online)
+Program details
+Program: One-Month Internship Program (fully online, self-paced)
 Domain: ${c.domain}
-Commitment: about 2–3 hours per day for 4 weeks
-Includes: assigned real project, weekly code reviews, final evaluation and Completion Certificate
-Program fee: ${c.fee} (one-time, online, non-refundable once paid)
+Duration: 4 weeks
+Commitment: about 2–3 hours per day
+Included: assigned real project, weekly code reviews, final evaluation and Completion Certificate on satisfactory completion
+Program fee: ${c.fee} (one-time payment; non-refundable once paid)
+Application No: ${c.appNo}
 
-Next steps
-Reply to this email with "I accept" if you would like to join. After your confirmation, we will send you the secure payment link for the ${c.fee} program fee. Your seat is confirmed once the payment is received; we will then share your Fee Receipt and your Internship Program Guide.
+Next step
+If you would like to join, reply to this email with "I accept". After your confirmation, we will send you the secure payment link for the program fee. Your seat is confirmed only after the payment is received, and we will then share your Fee Receipt and your Internship Program Guide.
+
+Please note
+- Payment is accepted only through the secure link we send from this email or our official WhatsApp number. We never ask for payment on any other link, phone number or personal account.
+- Your Offer Letter is an official document issued by InfyCortex Solution. You can verify any message by contacting us on WhatsApp ${c.whatsapp} or at infycortex@gmail.com.
 
 Sharing on LinkedIn
-You can also post your Offer Letter on LinkedIn and tag our company page: https://www.linkedin.com/company/infycortex-solution
+You are welcome to post your Offer Letter on LinkedIn and tag our company page: https://www.linkedin.com/company/infycortex-solution
 
-Payment is accepted only through the secure link we send. We never ask for payment on any other link or phone number.
-
-For any questions, reply to this email or WhatsApp ${c.whatsapp}.
+If you have any questions, reply to this email or WhatsApp ${c.whatsapp}. We will be glad to help.
 
 ${RESPONSE_SIGNATURE}`;
       }
@@ -2599,74 +2618,94 @@ ${RESPONSE_SIGNATURE}`;
       if (stage === 'offer') {
         return `Hi ${c.name}, good news — you have been shortlisted for the One-Month Internship Program at InfyCortex Solution.
 
-Domain: ${c.domain}
-Application No: ${c.appNo}
-
 Your Offer Letter PDF is attached with this message. Please read it carefully.
 
-To confirm your seat, reply "I accept" to this message. After that, we will send you the secure payment link.
+Program details
+Domain: ${c.domain}
+Duration: 4 weeks (fully online, self-paced)
+Commitment: about 2–3 hours per day
+Program fee: ${c.fee} (one-time payment; non-refundable once paid)
+Application No: ${c.appNo}
 
-You can also post your Offer Letter on LinkedIn and tag our company page:
+Next step
+If you would like to join, reply "I accept" to this message. We will then send you the secure payment link. Your seat is confirmed only after the payment is received.
+
+Please note: payment is accepted only through the secure link we send. We never ask for payment on any other link or number.
+
+You are welcome to post your Offer Letter on LinkedIn and tag our company page:
 https://www.linkedin.com/company/infycortex-solution
+
+For any questions, just reply here.
 ${RESPONSE_SIG_WA}`;
       }
       if (stage === 'payment') {
-        return `Hi ${c.name}, please complete the program fee of ${c.fee} for the One-Month Internship Program at InfyCortex Solution using the secure payment link below:
+        return `Hi ${c.name}, thank you for confirming your participation. Please complete the program fee payment for the One-Month Internship Program at InfyCortex Solution using the secure link below:
+
 ${c.paymentLink}
 
-Program: One-Month Internship Program
+Payment details
+Program: One-Month Internship Program (fully online, self-paced)
 Domain: ${c.domain}
 Offer reference: ${c.ref}
+Program fee: ${c.fee} (one-time payment; non-refundable once paid)
 
-The fee is one-time and non-refundable once paid. Your seat is confirmed as soon as the payment is received — please share the payment screenshot or reference here after paying.
+Your seat is confirmed as soon as the payment is received — please share the payment screenshot or reference here after paying. We will then send your Fee Receipt and Internship Program Guide.
+
+Payment is accepted only through the secure link above. We never ask for payment on any other link or number.
+
+For any questions, just reply here.
+${RESPONSE_SIG_WA}`;
+      }
+      if (stage === 'reminder') {
+        return `Hi ${c.name}, this is a friendly reminder that your seat for the One-Month Internship Program at InfyCortex Solution (${c.domain}) is currently on hold, as the program fee payment has not yet been received.
+
+Offer reference: ${c.ref}
+Program fee: ${c.fee} (one-time payment; non-refundable once paid)
+
+Secure payment link
+${c.paymentLink}
+
+Once the payment is received, your seat is confirmed and we will send your Fee Receipt and Internship Program Guide. If you have already paid, please share the payment screenshot or reference here so we can verify it.
 
 Payment is accepted only through the secure link above. We never ask for payment on any other link or number.
 ${RESPONSE_SIG_WA}`;
       }
-      if (stage === 'reminder') {
-        return `Hi ${c.name}, a gentle reminder — your seat for the One-Month Internship Program at InfyCortex Solution (${c.domain}) is currently on hold.
-
-To confirm your seat, please pay the program fee of ${c.fee} using the secure link:
-${c.paymentLink}
-
-The fee is one-time and non-refundable once paid. Once the payment is received, your seat is confirmed and we will share the next steps.
-
-If you have already paid, just share the screenshot or payment reference here.
-${RESPONSE_SIG_WA}`;
-      }
       if (stage === 'onboarding') {
         var startLine = c.startDate ? `\nStart date: ${c.startDate}` : '';
-        return `Hi ${c.name}, your payment is received — your seat is confirmed for the One-Month Internship Program at InfyCortex Solution. Your Fee Receipt and Internship Program Guide are attached with this message.
+        return `Hi ${c.name}, your payment has been received and your seat is confirmed for the One-Month Internship Program at InfyCortex Solution. Your Fee Receipt and Internship Program Guide are attached with this message.
 
+Enrolment details
+Program: One-Month Internship Program (fully online, self-paced)
 Domain: ${c.domain}
-Application No: ${c.appNo}
-Duration: 4 weeks · Self-paced · Online${startLine}
+Duration: 4 weeks${startLine}
+Commitment: about 2–3 hours per day
+Offer reference: ${c.ref}
 
-Your Internship Program Guide has everything in one place: Internship Schedule, Internship Syllabus, Project Brief & Setup Checklist and Final Submission Guide.
+What happens next
+1. Read the Internship Program Guide and complete the Setup Checklist in Week 1.
+2. Follow the weekly Schedule and Syllabus, build your project and apply the feedback from every code review.
+3. Send a short 3-line progress report on WhatsApp at the end of every week.
+4. Submit your final ZIP in Week 4 as per the Final Submission Guide. Your Completion Certificate is issued after final evaluation.
 
-How it works:
-1. Complete the Setup Checklist in Week 1 and follow the Schedule from Week 1 to Week 4.
-2. Follow the Syllabus each week, build your project and apply the feedback from every code review.
-3. Send us a short 3-line progress report on WhatsApp every week.
-4. In Week 4, submit your final ZIP as per the Final Submission Guide. After evaluation, you will receive your Completion Certificate.
-
-Welcome aboard!
+Welcome aboard! For any questions, just reply here.
 ${RESPONSE_SIG_WA}`;
       }
       if (stage === 'submitted') {
-        return `Hi ${c.name}, we have received your final submission for the One-Month Internship Program in ${c.domain}.
+        return `Hi ${c.name}, thank you for submitting your final project. We confirm that your final submission for the One-Month Internship Program in ${c.domain} at InfyCortex Solution has been received.
 
+Submission details
 Application No: ${c.appNo}
 Offer reference: ${c.ref}
 
-We will review your weekly work and final project as per the Final Submission Guide. After evaluation, your Completion Certificate will be sent to you here on WhatsApp.
+We will now review your weekly work and final project as per the Final Submission Guide. Your Completion Certificate will be sent to you here on WhatsApp after the evaluation is complete. If anything needs a correction, we will send you the exact fix list.
 
-If anything needs a correction, we will send you the exact fix list.
+For any questions, just reply here.
 ${RESPONSE_SIG_WA}`;
       }
       if (stage === 'pending') {
-        return `Hi ${c.name}, a gentle reminder — your final submission for the One-Month Internship Program (${c.domain}) is still pending.
+        return `Hi ${c.name}, this is a friendly reminder that your final submission for the One-Month Internship Program in ${c.domain} at InfyCortex Solution is still pending.
 
+Submission details
 Application No: ${c.appNo}
 Offer reference: ${c.ref}
 Due date: ${c.endDate || 'as mentioned in your Offer Letter'}
@@ -2674,29 +2713,30 @@ Due date: ${c.endDate || 'as mentioned in your Offer Letter'}
 Please send your final ZIP as per the Final Submission Guide in your Internship Program Guide. ZIP file name:
 ${c.zipName}
 
-If you need a few more days or have any difficulty, just reply here before the due date.
+If you need a few more days or are facing any difficulty, just reply here before the due date so we can guide you.
 ${RESPONSE_SIG_WA}`;
       }
       if (stage === 'certificate') {
-        return `Hi ${c.name}, congratulations — you have successfully completed the One-Month Internship Program in ${c.domain} at InfyCortex Solution.
+        return `Hi ${c.name}, congratulations on completing the One-Month Internship Program in ${c.domain} at InfyCortex Solution. Your Completion Certificate is attached to this message as a PDF.
 
+Certificate details
 Certificate ID: ${c.certId}
 Application No: ${c.appNo}
 Offer reference: ${c.ref}
 
-Your Completion Certificate PDF is attached with this message. You can share it with your college and add it to your resume.
+You are welcome to share it with your college and add it to your resume and portfolio.
 
 Post your Completion Certificate on LinkedIn and tag our company page:
 https://www.linkedin.com/company/infycortex-solution
 You can also add it to your LinkedIn profile under Licenses & Certifications.
 
-It was great having you in the program. All the best for your future projects!
+It was a pleasure having you in the program. All the best for your future projects!
 ${RESPONSE_SIG_WA}`;
       }
       if (stage === 'decline') {
         return `Hi ${c.name}, thank you for your interest in the One-Month Internship Program at InfyCortex Solution and for applying for the ${c.domain} domain.
 
-We received a large number of applications for this batch and are unable to offer you a seat right now. This is not a reflection of your skills — we encourage you to keep building your projects and to apply again for a future batch.
+After reviewing your application, we are unable to offer you a seat for the current batch. This decision reflects our batch capacity and selection criteria for this round, and not your skills or potential. We encourage you to keep building your projects and to apply again for a future batch.
 
 We wish you the very best in your learning journey. For any questions, just reply here.
 ${RESPONSE_SIG_WA}`;

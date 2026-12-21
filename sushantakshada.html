@@ -279,7 +279,6 @@
     .b-unpaid, .b-new { background: var(--warn-bg); color: var(--warn); }
     .b-refunded, .b-rejected { background: var(--danger-bg); color: var(--danger); }
     .b-shortlisted, .b-active { background: #EFF6FF; color: #1D4ED8; }
-    .b-responded { background: #F5F3FF; color: #6D28D9; }
     .b-closed { background: #F1F5F9; color: #475569; }
     .b-cancelled { background: #F1F5F9; color: #475569; }
 
@@ -931,7 +930,7 @@
         <div class="stats">
           <div class="stat"><span>Total</span><b id="statTotal">0</b></div>
           <div class="stat"><span>New</span><b id="statNew">0</b></div>
-          <div class="stat"><span>Responded</span><b id="statResponded">0</b></div>
+          <div class="stat"><span>Shortlisted</span><b id="statShortlisted">0</b></div>
           <div class="stat"><span>Payment pending</span><b id="statUnpaid">0</b></div>
           <div class="stat"><span>Paid</span><b id="statPaid">0</b></div>
         </div>
@@ -942,7 +941,6 @@
             <select id="appFilterStatus">
               <option value="">All statuses</option>
               <option value="new">New</option>
-              <option value="responded">Responded</option>
               <option value="shortlisted">Shortlisted</option>
               <option value="active">Active</option>
               <option value="completed">Completed</option>
@@ -1050,7 +1048,6 @@
               <label for="awStatus">Status</label>
               <select id="awStatus">
                 <option value="new">New</option>
-                <option value="responded">Responded</option>
                 <option value="shortlisted">Shortlisted</option>
                 <option value="active">Active</option>
                 <option value="completed">Completed</option>
@@ -1963,11 +1960,10 @@
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = './js/vendor/pdf.worker.min.js';
     }
 
-    var statusNames = ['new', 'responded', 'shortlisted', 'active', 'completed', 'rejected'];
+    var statusNames = ['new', 'shortlisted', 'active', 'completed', 'rejected'];
     var STATUS_HINTS = {
-      'new': 'New application — not reviewed yet.',
-      'responded': 'Shortlisted message sent to the student. Waiting for the student to accept.',
-      'shortlisted': 'Student accepted the shortlist — send the Offer Letter next.',
+      'new': 'New application — send the Shortlisted – Offer Letter message.',
+      'shortlisted': 'Shortlisted — offer letter sent. Waiting for the student to accept.',
       'active': 'Fee paid — internship in progress.',
       'completed': 'Internship completed — certificate issued.',
       'rejected': 'Application closed — not selected.'
@@ -2253,10 +2249,10 @@
       var startState = 'wait', startNote = 'Waiting for payment';
       if (paid) { startState = 'done'; startNote = 'Paid'; }
       else if (closed) { startState = 'off'; startNote = pay === 'refunded' ? 'Refunded' : 'Closed'; }
-      else if (status === 'responded') { startNote = 'After student accepts'; }
+      else if (status === 'shortlisted') { startNote = 'After student accepts'; }
       steps.push({
         label: 'Start',
-        date: start ? fmtLongDate(start) : (paid ? 'Date not set' : (!closed && status === 'responded') ? 'After acceptance' : 'After payment'),
+        date: start ? fmtLongDate(start) : (paid ? 'Date not set' : (!closed && status === 'shortlisted') ? 'After acceptance' : 'After payment'),
         note: startNote,
         state: startState
       });
@@ -2286,7 +2282,7 @@
       if (completed) { chipText = 'Completed'; chipCls = 'is-done'; }
       else if (status === 'rejected') { chipText = 'Closed — rejected'; chipCls = 'is-off'; }
       else if (pay === 'refunded') { chipText = 'Closed — refunded'; chipCls = 'is-off'; }
-      else if (status === 'responded' && !paid) { chipText = 'Shortlist message sent — awaiting student acceptance'; chipCls = 'is-wait'; }
+      else if (status === 'shortlisted' && !paid) { chipText = 'Offer letter sent — awaiting student acceptance'; chipCls = 'is-wait'; }
       else if (!paid) { chipText = 'Waiting for payment'; chipCls = 'is-wait'; }
       else if (!start) { chipText = 'Paid — start date not set'; chipCls = 'is-current'; }
       else if (today < start) {
@@ -2330,8 +2326,7 @@
 
     /* ---------- Response tab: stage -> channel -> ready-made message ---------- */
     var RESPONSE_STAGES = [
-      { v: 'received', label: 'Application received', tag: 'Thank-you reply', icon: 'inbox', tone: 'blue', attach: null },
-      { v: 'offer', label: 'Confirmed – Offer Letter', tag: 'Attach Offer Letter PDF', icon: 'file', tone: 'accent', attach: 'offer' },
+      { v: 'offer', label: 'Shortlisted – Offer Letter', tag: 'Attach Offer Letter PDF', icon: 'file', tone: 'accent', attach: 'offer' },
       { v: 'payment', label: 'Fee pending – Payment link', tag: 'After "I accept"', icon: 'link', tone: 'warn', attach: null },
       { v: 'reminder', label: 'Fee pending – Reminder', tag: 'Gentle follow-up', icon: 'bell', tone: 'warn', attach: null },
       { v: 'onboarding', label: 'Fee paid – Seat confirmed', tag: 'Fee receipt + Program Guide', icon: 'badge', tone: 'ok', attach: ['receipt', 'program'] },
@@ -2441,9 +2436,9 @@
       if (status === 'rejected' || pay === 'refunded') return 'decline';
       if (status === 'completed') return 'certificate';
       if (status === 'active' || pay === 'paid') return 'onboarding';
-      if (status === 'shortlisted' || status === 'responded') return 'offer';
+      if (status === 'shortlisted') return 'offer';
       if (row && row.offer_date) return 'payment';
-      return 'received';
+      return 'offer';
     }
 
     function buildResponseEmail(stage, row, settings) {
@@ -2452,34 +2447,16 @@
       var subject = '';
       var body = '';
 
-      if (stage === 'received') {
-        subject = 'Application received – InfyCortex One-Month Internship Program';
-        body = `Dear ${c.name},
-
-Thank you for applying to the One-Month Internship Program at InfyCortex Solution. This is to confirm that we have received your application.
-
-Application No: ${c.appNo}
-Domain: ${c.domain}
-
-What happens next
-1. We will review your application and get back to you by email.
-2. If your profile is a good fit, we will send your Offer Letter as a PDF on this email address.
-3. After you accept the Offer Letter, we will share the payment link and onboarding details.
-
-For any questions, reply to this email or WhatsApp ${c.whatsapp}.
-
-${RESPONSE_SIGNATURE}`;
-      } else if (stage === 'payment') {
+      if (stage === 'payment') {
         subject = 'Secure payment link for your internship program fee';
         body = `Dear ${c.name},
 
-Thank you for accepting the Offer Letter for the One-Month Internship Program at InfyCortex Solution. Your application reference is ${c.ref}.
-
-Please complete the program fee payment using the secure link below:
+Please complete the program fee payment for the One-Month Internship Program at InfyCortex Solution using the secure link below:
 ${c.paymentLink}
 
 Program fee: ${c.fee} (one-time, online, non-refundable once paid)
 Domain: ${c.domain}
+Offer reference: ${c.ref}
 
 Your seat is confirmed as soon as the payment is received. After that we will share your Fee Receipt and your Internship Program Guide (schedule, syllabus, project brief and final submission guide in one document). If you have already paid, reply to this email with the payment reference or screenshot so we can verify it quickly.
 
@@ -2515,7 +2492,7 @@ ${RESPONSE_SIGNATURE}`;
         subject = 'Reminder – complete your InfyCortex internship seat confirmation';
         body = `Dear ${c.name},
 
-This is a gentle reminder that your seat for the One-Month Internship Program at InfyCortex Solution (${c.domain}) is currently on hold. Your application reference is ${c.ref}.
+This is a gentle reminder that your seat for the One-Month Internship Program at InfyCortex Solution (${c.domain}) is currently on hold. Offer reference: ${c.ref}.
 
 To confirm your seat, please complete the program fee payment of ${c.fee} using the secure link below:
 ${c.paymentLink}
@@ -2589,10 +2566,10 @@ We will keep your details on record and wish you the very best in your learning 
 
 ${RESPONSE_SIGNATURE}`;
       } else {
-        subject = 'Offer Letter – One-Month Internship Program at InfyCortex Solution';
+        subject = 'Shortlisted – Offer Letter | One-Month Internship Program at InfyCortex Solution';
         body = `Dear ${c.name},
 
-Thank you for applying to the One-Month Internship Program at InfyCortex Solution. We reviewed your application and are pleased to share your Offer Letter — please find it attached as a PDF.
+Good news — you have been shortlisted for the One-Month Internship Program at InfyCortex Solution. Please find your Offer Letter attached as a PDF.
 
 Program: One-Month Internship Program (fully online)
 Domain: ${c.domain}
@@ -2619,20 +2596,8 @@ ${RESPONSE_SIGNATURE}`;
     function buildResponseWhatsApp(stage, row, settings) {
       var c = responseContext(row, settings);
 
-      if (stage === 'received') {
-        return `Hi ${c.name}, thanks for applying to the One-Month Internship Program at InfyCortex Solution.
-
-We have received your application and will review it shortly.
-Application No: ${c.appNo}
-Domain: ${c.domain}
-
-We will review your application and reply to you here on WhatsApp. If your profile is a good fit, we will send you your Offer Letter PDF on this chat.
-
-For any questions, just reply here.
-${RESPONSE_SIG_WA}`;
-      }
       if (stage === 'offer') {
-        return `Hi ${c.name}, good news — your application for the One-Month Internship Program at InfyCortex Solution is confirmed.
+        return `Hi ${c.name}, good news — you have been shortlisted for the One-Month Internship Program at InfyCortex Solution.
 
 Domain: ${c.domain}
 Application No: ${c.appNo}
@@ -2646,14 +2611,12 @@ https://www.linkedin.com/company/infycortex-solution
 ${RESPONSE_SIG_WA}`;
       }
       if (stage === 'payment') {
-        return `Hi ${c.name}, thank you for accepting your Offer Letter.
-
-Please complete the program fee of ${c.fee} using the secure payment link below:
+        return `Hi ${c.name}, please complete the program fee of ${c.fee} for the One-Month Internship Program at InfyCortex Solution using the secure payment link below:
 ${c.paymentLink}
 
 Program: One-Month Internship Program
 Domain: ${c.domain}
-Application No: ${c.appNo}
+Offer reference: ${c.ref}
 
 The fee is one-time and non-refundable once paid. Your seat is confirmed as soon as the payment is received — please share the payment screenshot or reference here after paying.
 
@@ -2738,7 +2701,7 @@ We received a large number of applications for this batch and are unable to offe
 We wish you the very best in your learning journey. For any questions, just reply here.
 ${RESPONSE_SIG_WA}`;
       }
-      return buildResponseWhatsApp('received', row, settings);
+      return buildResponseWhatsApp('offer', row, settings);
     }
 
     function gmailComposeHrefFull(to, subject, body) {
@@ -3601,14 +3564,14 @@ ${RESPONSE_SIG_WA}`;
       var results = await Promise.all([
         sb.from('site_applications').select('*', { count: 'exact', head: true }),
         sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('status', 'new'),
-        sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('status', 'responded'),
+        sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('status', 'shortlisted'),
         sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('payment_status', 'unpaid'),
         sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('payment_status', 'paid')
       ]);
       var counts = results.map(function (r) { return r.count || 0; });
       $('#statTotal').textContent = counts[0];
       $('#statNew').textContent = counts[1];
-      $('#statResponded').textContent = counts[2];
+      $('#statShortlisted').textContent = counts[2];
       $('#statUnpaid').textContent = counts[3];
       $('#statPaid').textContent = counts[4];
     }

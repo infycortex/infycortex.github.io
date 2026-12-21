@@ -26,16 +26,17 @@ create table if not exists public.site_applications (
     check (payment_status in ('unpaid', 'paid', 'refunded')),
   payment_ref text check (payment_ref is null or char_length(payment_ref) <= 120),
   status text not null default 'new'
-    check (status in ('new', 'responded', 'shortlisted', 'active', 'completed', 'rejected')),
+    check (status in ('new', 'shortlisted', 'active', 'completed', 'rejected')),
   notes text check (notes is null or char_length(notes) <= 3000),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
--- Existing databases: allow the "responded" status (shortlist message sent, waiting for the student to accept).
+-- Existing databases: the old "responded" status is merged into "shortlisted".
+update public.site_applications set status = 'shortlisted' where status = 'responded';
 alter table public.site_applications drop constraint if exists site_applications_status_check;
 alter table public.site_applications add constraint site_applications_status_check
-  check (status in ('new', 'responded', 'shortlisted', 'active', 'completed', 'rejected'));
+  check (status in ('new', 'shortlisted', 'active', 'completed', 'rejected'));
 
 create index if not exists site_applications_created_idx on public.site_applications (created_at desc);
 create index if not exists site_applications_email_idx on public.site_applications (lower(email));

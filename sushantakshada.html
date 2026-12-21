@@ -213,15 +213,16 @@
     .walkin-card textarea { min-height: 76px; }
     .walkin-card .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 
-    .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
     .stat {
       background: var(--white);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 18px 20px;
+      padding: 16px 18px;
     }
     .stat b { display: block; font-size: 1.6rem; color: var(--navy); line-height: 1.2; }
     .stat span { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+    .stat-amt { display: block; margin-top: 4px; font-style: normal; font-size: 0.92rem; font-weight: 700; color: var(--navy); opacity: 0.75; }
 
     .toolbar {
       display: flex;
@@ -840,6 +841,9 @@
 
     [hidden] { display: none !important; }
 
+    @media (max-width: 1080px) {
+      .stats { grid-template-columns: repeat(3, 1fr); }
+    }
     @media (max-width: 820px) {
       .stats { grid-template-columns: repeat(2, 1fr); }
       .detail-grid { grid-template-columns: 1fr; }
@@ -929,10 +933,11 @@
       <div id="panelApps">
         <div class="stats">
           <div class="stat"><span>Total</span><b id="statTotal">0</b></div>
-          <div class="stat"><span>New</span><b id="statNew">0</b></div>
           <div class="stat"><span>Shortlisted</span><b id="statShortlisted">0</b></div>
-          <div class="stat"><span>Payment pending</span><b id="statUnpaid">0</b></div>
-          <div class="stat"><span>Paid</span><b id="statPaid">0</b></div>
+          <div class="stat"><span>New</span><b id="statNew">0</b></div>
+          <div class="stat"><span>Payment pending</span><b id="statUnpaid">0</b><em class="stat-amt" id="statUnpaidAmt">₹0</em></div>
+          <div class="stat"><span>Paid</span><b id="statPaid">0</b><em class="stat-amt" id="statPaidAmt">₹0</em></div>
+          <div class="stat"><span>Active</span><b id="statActive">0</b></div>
         </div>
 
         <div class="toolbar">
@@ -3600,20 +3605,44 @@ ${RESPONSE_SIG_WA}`;
       }
     }
 
+    async function appFeeTotal(paymentStatus, feeFallback) {
+      var total = 0;
+      var pageSize = 1000;
+      for (var from = 0; ; from += pageSize) {
+        var res = await sb.from('site_applications').select('fee_amount')
+          .eq('payment_status', paymentStatus)
+          .range(from, from + pageSize - 1);
+        if (res.error) throw res.error;
+        var rows = res.data || [];
+        for (var i = 0; i < rows.length; i++) {
+          var f = rows[i].fee_amount != null && rows[i].fee_amount !== '' ? Number(rows[i].fee_amount) : NaN;
+          total += isFinite(f) && f > 0 ? f : feeFallback;
+        }
+        if (rows.length < pageSize) break;
+      }
+      return total;
+    }
+
     async function loadAppStats() {
       var results = await Promise.all([
         sb.from('site_applications').select('*', { count: 'exact', head: true }),
-        sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('status', 'new'),
         sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('status', 'shortlisted'),
+        sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('status', 'new'),
         sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('payment_status', 'unpaid'),
-        sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('payment_status', 'paid')
+        sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('payment_status', 'paid'),
+        sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('status', 'active')
       ]);
       var counts = results.map(function (r) { return r.count || 0; });
       $('#statTotal').textContent = counts[0];
-      $('#statNew').textContent = counts[1];
-      $('#statShortlisted').textContent = counts[2];
+      $('#statShortlisted').textContent = counts[1];
+      $('#statNew').textContent = counts[2];
       $('#statUnpaid').textContent = counts[3];
       $('#statPaid').textContent = counts[4];
+      $('#statActive').textContent = counts[5];
+      var feeFallback = state.settings && state.settings.fee_amount != null ? Number(state.settings.fee_amount) : 199;
+      var totals = await Promise.all([appFeeTotal('unpaid', feeFallback), appFeeTotal('paid', feeFallback)]);
+      $('#statUnpaidAmt').textContent = fmtMoney(totals[0]);
+      $('#statPaidAmt').textContent = fmtMoney(totals[1]);
     }
 
     async function loadApps() {

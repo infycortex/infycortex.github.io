@@ -3716,20 +3716,8 @@ ${RESPONSE_SIG_WA}`;
     function addMonthEnd(iso) {
       var d = parseIsoDate(iso);
       if (!d) return '';
-      return isoOfDate(new Date(d.getFullYear(), d.getMonth() + 1, d.getDate() - 1));
-    }
-    function defaultStartFromMonth(startMonth) {
-      var s = String(startMonth || '').trim();
-      var m = /^(\d{4})-(\d{1,2})/.exec(s);
-      if (m) return m[1] + '-' + docPad2(+m[2]) + '-01';
-      m = /^([A-Za-z]+)\s+(\d{4})$/.exec(s);
-      if (m) {
-        var part = m[1].toLowerCase().slice(0, 3);
-        for (var i = 0; i < DOC_MONTHS.length; i++) {
-          if (DOC_MONTHS[i].toLowerCase().indexOf(part) === 0) return m[2] + '-' + docPad2(i + 1) + '-01';
-        }
-      }
-      return todayStamp();
+      var nextMonthDays = new Date(d.getFullYear(), d.getMonth() + 2, 0).getDate();
+      return isoOfDate(new Date(d.getFullYear(), d.getMonth() + 1, Math.min(d.getDate(), nextMonthDays) - 1));
     }
     function defaultWeeklyHours(commitment) {
       var c = String(commitment || '').trim();
@@ -4992,7 +4980,14 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     }
 
     function docDataFromRow(row, settings) {
-      var start = row.start_date || defaultStartFromMonth(row.start_month);
+      var today = todayStamp();
+      var started = row.payment_status === 'paid' || row.status === 'active' || row.status === 'completed';
+      var storedStart = row.start_date ? String(row.start_date).slice(0, 10) : '';
+      var storedEnd = row.end_date ? String(row.end_date).slice(0, 10) : '';
+      // An unpaid applicant has not started yet: the offer is confirmed today,
+      // so the program runs from today for one month.
+      var useStored = storedStart && (started || storedStart >= today);
+      var start = useStored ? storedStart : today;
       var domain = DOC_DOMAINS.indexOf(row.domain) !== -1 ? row.domain : 'Software Development';
       var rawFee = row.fee_amount != null ? Number(row.fee_amount)
         : settings && settings.fee_amount != null ? Number(settings.fee_amount) : 199;
@@ -5007,7 +5002,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         phone: row.phone,
         domain: domain,
         startDate: start,
-        endDate: row.end_date || addMonthEnd(start),
+        endDate: useStored && storedEnd ? storedEnd : addMonthEnd(start),
         offerDate: row.offer_date || todayStamp(),
         issueDate: row.cert_issue_date || todayStamp(),
         receiptNo: receiptNoFromRow(row),
@@ -5377,6 +5372,11 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       if (learn.value.trim() === defaultLearning(oldDomain).trim()) learn.value = defaultLearning(newDomain);
       if (sum.value.trim() === defaultSummary(oldDomain).trim()) sum.value = defaultSummary(newDomain);
       docState.prevDomain = newDomain;
+      scheduleDocPreview();
+    });
+    $('#docStart').addEventListener('change', function () {
+      if (!docState.open || !this.value) return;
+      $('#docEnd').value = addMonthEnd(this.value);
       scheduleDocPreview();
     });
 

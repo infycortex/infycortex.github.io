@@ -2488,3 +2488,166 @@ body.modal-open { overflow: hidden; }
   }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ---------- 23. Fee payment page (internship-fee.html) ---------- */
+.pay-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.pay-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 34px 30px;
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+.pay-card h2 { font-size: 1.45rem; margin-bottom: 6px; }
+.pay-amount {
+  margin: 0 0 22px;
+  font-family: var(--font-brand);
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--navy);
+}
+.pay-amount span {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-main);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.pay-qr {
+  width: min(300px, 100%);
+  margin: 0 auto 22px;
+  padding: 12px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.pay-qr img { width: 100%; height: auto; }
+.pay-upi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+.pay-upi-label {
+  width: 100%;
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.pay-upi code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--navy);
+  background: var(--bg-soft);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  word-break: break-all;
+}
+.pay-btn { width: 100%; justify-content: center; }
+.pay-copy-status {
+  min-height: 1.5em;
+  margin: 10px 0 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #15803D;
+}
+.pay-copy-status.is-error { color: #B91C1C; }
+.pay-alt {
+  margin: 14px 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+.pay-steps-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 34px 30px;
+  box-shadow: var(--shadow-sm);
+}
+.pay-steps-card h2 { font-size: 1.45rem; margin-bottom: 22px; }
+.pay-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 22px;
+  counter-reset: paystep;
+}
+.pay-steps li { position: relative; padding-left: 52px; }
+.pay-steps li::before {
+  counter-increment: paystep;
+  content: counter(paystep);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+  font-family: var(--font-brand);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.pay-steps li h3 { font-size: 1.02rem; margin: 4px 0; }
+.pay-steps li p { margin: 0; font-size: 0.93rem; }
+.pay-steps .btn { margin-top: 12px; }
+.pay-note {
+  margin: 24px 0 0;
+  padding: 16px 18px;
+  background: var(--blue-soft);
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  border-radius: var(--radius);
+  font-size: 0.92rem;
+  color: var(--navy);
+}
+.pay-safe {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 16px;
+}
+.pay-safe li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--navy);
+  font-weight: 600;
+}
+.pay-safe li svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--blue-dark);
+}
+.pay-safe li small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: var(--slate);
+}
+@media (max-width: 900px) {
+  .pay-layout { grid-template-columns: 1fr; gap: 24px; }
+  .pay-card, .pay-steps-card { padding: 28px 22px; }
+}

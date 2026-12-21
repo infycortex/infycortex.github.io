@@ -479,6 +479,7 @@
     .rp-actions .btn.rp-wa-btn { background: #25D366; color: #06301C; }
     .rp-actions .btn.rp-wa-btn:hover { background: #1FBE5B; }
     .rp-actions .btn.disabled { opacity: 0.55; pointer-events: none; }
+    .rp-actions .btn[disabled] { opacity: 0.55; pointer-events: none; }
     .rp-status { font-size: 0.78rem; line-height: 1.45; margin-top: 10px; color: var(--muted); }
     .rp-status:empty { display: none; }
     .rp-status.bad { color: var(--danger); }
@@ -2582,6 +2583,36 @@ ${RESPONSE_SIG_WA}`;
         '&body=' + encodeURIComponent(body || '');
     }
 
+    // Sends through the Supabase Edge Function "send-email" (Brevo, from hello@infycortex.com).
+    function sendViaBrevo(payload) {
+      var token = '';
+      return sb.auth.getSession().then(function (res) {
+        token = res && res.data && res.data.session && res.data.session.access_token;
+        if (!token) throw new Error('Session not found. Sign in again.');
+        return fetch(cfg.url + '/functions/v1/send-email', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token,
+            'apikey': cfg.key
+          },
+          body: JSON.stringify(payload)
+        });
+      }, function () {
+        throw new Error('Could not reach the email service. Check the internet and try again.');
+      }).then(function (resp) {
+        return resp.json().catch(function () { return null; }).then(function (data) {
+          if (!resp.ok || !data || !data.ok) {
+            throw new Error((data && data.error) || ('Email service error (' + resp.status + ').'));
+          }
+          return data;
+        });
+      }, function (err) {
+        if (err && err.message && err.message !== 'Failed to fetch') throw err;
+        throw new Error('Could not reach the email service. Check the internet and try again.');
+      });
+    }
+
     function waHrefText(phone, text) {
       var p = waPhone(phone);
       return p ? 'https://wa.me/' + p + (text ? '?text=' + encodeURIComponent(text) : '') : '#';
@@ -2779,7 +2810,9 @@ ${RESPONSE_SIG_WA}`;
         statusEl.setAttribute('role', 'status');
         statusEl.setAttribute('aria-live', 'polite');
 
-        var goBtn = responseEl('a', 'btn primary rp-go', rpSvg('send') + (attachKinds.length ? (multi ? 'Open Gmail + ' + attachKinds.length + ' PDFs' : 'Open Gmail + PDF') : 'Open Gmail'));
+        var sendBtn = responseEl('button', 'btn primary rp-send', rpSvg('send') + (attachKinds.length ? (multi ? 'Send + ' + attachKinds.length + ' PDFs' : 'Send + PDF') : 'Send email'));
+        sendBtn.type = 'button';
+        var goBtn = responseEl('a', 'btn ghost rp-go', rpSvg('send') + (attachKinds.length ? (multi ? 'Open Gmail + ' + attachKinds.length + ' PDFs' : 'Open Gmail + PDF') : 'Open Gmail'));
         goBtn.setAttribute('href', '#');
         goBtn.setAttribute('target', '_blank');
         goBtn.setAttribute('rel', 'noopener noreferrer');
@@ -2792,6 +2825,69 @@ ${RESPONSE_SIG_WA}`;
           statusEl.classList.toggle('bad', !!bad);
           if (text && !bad) statusTimer = setTimeout(function () { statusEl.textContent = ''; }, 7000);
         }
+
+        function makePdfB64(kind) {
+          return docPdfBase64(kind, docDataFromRow(row, state.settings || settings));
+        }
+
+        sendBtn.addEventListener('click', function () {
+          var to = toInput.value.trim();
+          if (!emailLooksValid(to)) {
+            say('Enter a valid email address first.', true);
+            toInput.focus();
+            return;
+          }
+          var subject = subjInput.value.trim();
+          if (!subject) {
+            say('Enter a subject first.', true);
+            subjInput.focus();
+            return;
+          }
+          if (!bodyTa.value.trim()) {
+            say('The message is empty. Enter the message first.', true);
+            bodyTa.focus();
+            return;
+          }
+          if (busyPdf) return;
+          busyPdf = true;
+          sendBtn.disabled = true;
+          var attachments = [];
+          var chain = Promise.resolve();
+          attachKinds.forEach(function (kind, idx) {
+            var label = responseAttachLabel(kind);
+            chain = chain.then(function () {
+              say(attachKinds.length > 1
+                ? 'Creating PDF ' + (idx + 1) + ' of ' + attachKinds.length + ': ' + label + '…'
+                : 'Creating the ' + label + ' PDF…');
+              return makePdfB64(kind).then(function (out) {
+                attachments.push(out);
+              }, function (error) {
+                var msg = (error && error.message) ? error.message : 'unknown error';
+                throw new Error('Could not create the ' + label + ' PDF: ' + msg + '. Email not sent.');
+              });
+            });
+          });
+          chain.then(function () {
+            say(attachments.length
+              ? 'Sending email with ' + (attachments.length > 1 ? attachments.length + ' PDFs' : 'the PDF') + '…'
+              : 'Sending email…');
+            return sendViaBrevo({
+              to: to,
+              toName: row.full_name || '',
+              subject: subject,
+              text: bodyTa.value,
+              attachments: attachments
+            });
+          }).then(function () {
+            say('Email sent to ' + to + ' from InfyCortex Solution (hello@infycortex.com)' +
+              (attachments.length ? (attachments.length > 1 ? ' with ' + attachments.length + ' PDFs.' : ' with the PDF.') : '.'));
+          }, function (error) {
+            say((error && error.message) ? error.message : 'Could not send the email. Try again.', true);
+          }).then(function () {
+            busyPdf = false;
+            sendBtn.disabled = false;
+          });
+        });
 
         function syncHref() {
           var to = toInput.value.trim();
@@ -2896,7 +2992,7 @@ ${RESPONSE_SIG_WA}`;
           if (multi) {
             attachRow = responseEl('div', 'rp-attach rp-attach-multi',
               '<div class="rp-attach-head"><span class="rp-attach-ico">' + rpSvg('clip') + '</span>' +
-              '<div class="rp-attach-copy"><strong>Attach ' + attachKinds.length + ' PDFs</strong><span>Gmail cannot attach files by itself. Tap Open Gmail + PDFs, then add the downloaded PDFs with the paperclip icon before sending.</span></div></div>');
+              '<div class="rp-attach-copy"><strong>Attach ' + attachKinds.length + ' PDFs</strong><span>Send via Brevo attaches them automatically. For Gmail, open it and add the downloaded PDFs with the paperclip icon before sending.</span></div></div>');
             var docList = responseEl('ul', 'rp-docs');
             attachKinds.forEach(function (kind, idx) {
               var li = responseEl('li', 'rp-doc', '<span class="rp-doc-n" aria-hidden="true">' + (idx + 1) + '</span><span class="rp-doc-name">' + esc(responseAttachLabel(kind)) + '</span>');
@@ -2907,7 +3003,7 @@ ${RESPONSE_SIG_WA}`;
           } else {
             attachRow = responseEl('div', 'rp-attach',
               '<span class="rp-attach-ico">' + rpSvg('clip') + '</span>' +
-              '<div class="rp-attach-copy"><strong>Attach ' + esc(firstLabel) + ' PDF</strong><span>Gmail cannot attach files by itself. Tap Open Gmail, then add the downloaded PDF with the paperclip icon before sending.</span></div>');
+              '<div class="rp-attach-copy"><strong>Attach ' + esc(firstLabel) + ' PDF</strong><span>Send via Brevo attaches it automatically. For Gmail, open it and add the downloaded PDF with the paperclip icon before sending.</span></div>');
             attachRow.appendChild(makeDlBtn(attachKinds[0], 'Download PDF'));
           }
         } else if (rawAttach.length) {
@@ -2924,6 +3020,7 @@ ${RESPONSE_SIG_WA}`;
         }
 
         var actions = responseEl('div', 'rp-actions');
+        actions.appendChild(sendBtn);
         actions.appendChild(goBtn);
         actions.appendChild(copyBtn);
 
@@ -4460,6 +4557,8 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
        a minimal PDF and saved straight to the visitor's Downloads folder. */
     var PDF_SCALE = 3;
     var PDF_JPEG_Q = 0.94;
+    var PDF_EMAIL_SCALE = 2;
+    var PDF_EMAIL_Q = 0.85;
     var docAssetUrls = {};
 
     function docDataUrl(url) {
@@ -4555,7 +4654,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       return ref + '_' + typeName + (nm ? '_' + nm : '') + '.pdf';
     }
 
-    async function downloadDocPdf(kind, d) {
+    async function buildDocPdf(kind, d, scale, jpegQ) {
       var base = siteBase();
       var fonts = await Promise.all([
         docDataUrl(base + 'assets/fonts/sora-latin.woff2'),
@@ -4601,7 +4700,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         head.appendChild(fix);
 
         var xml = new XMLSerializer().serializeToString(clone);
-        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + (W * PDF_SCALE) + '" height="' + (H * PDF_SCALE) + '" viewBox="0 0 ' + W + ' ' + H + '">' +
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + (W * scale) + '" height="' + (H * scale) + '" viewBox="0 0 ' + W + ' ' + H + '">' +
           '<foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + xml + '</foreignObject></svg>';
         // A data: URL keeps the SVG image origin-clean (blob: URLs taint the canvas in Chrome).
         var svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -4614,8 +4713,8 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         });
 
         var canvas = document.createElement('canvas');
-        canvas.width = W * PDF_SCALE;
-        canvas.height = H * PDF_SCALE;
+        canvas.width = W * scale;
+        canvas.height = H * scale;
         var ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('Canvas not available.');
         ctx.fillStyle = '#ffffff';
@@ -4623,7 +4722,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         ctx.drawImage(raster, 0, 0, canvas.width, canvas.height);
 
         var jpeg = await new Promise(function (resolve, reject) {
-          canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error('Could not create the PDF image.')); }, 'image/jpeg', PDF_JPEG_Q);
+          canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error('Could not create the PDF image.')); }, 'image/jpeg', jpegQ);
         });
         var jpegBuf = new Uint8Array(await jpeg.arrayBuffer());
         if (jpegBuf.length < 2000) throw new Error('Could not create the PDF image.');
@@ -4631,21 +4730,43 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         var isPortrait = kind !== 'cert';
         var bytes = pdfFromJpeg(jpegBuf, canvas.width, canvas.height, isPortrait ? 595.28 : 841.89, isPortrait ? 841.89 : 595.28);
         var name = docFileName(kind, d);
-        var pdfUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-        var a = document.createElement('a');
-        a.href = pdfUrl;
-        a.download = name;
-        a.style.display = 'none';
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(function () {
-          try { a.parentNode.removeChild(a); } catch (e) { /* ignore */ }
-          URL.revokeObjectURL(pdfUrl);
-        }, 8000);
-        return name;
+        return { bytes: bytes, name: name };
       } finally {
         try { if (frame.parentNode) frame.parentNode.removeChild(frame); } catch (e) { /* ignore */ }
       }
+    }
+
+    async function downloadDocPdf(kind, d) {
+      var built = await buildDocPdf(kind, d, PDF_SCALE, PDF_JPEG_Q);
+      var bytes = built.bytes;
+      var name = built.name;
+      var pdfUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      var a = document.createElement('a');
+      a.href = pdfUrl;
+      a.download = name;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { a.parentNode.removeChild(a); } catch (e) { /* ignore */ }
+        URL.revokeObjectURL(pdfUrl);
+      }, 8000);
+      return name;
+    }
+
+    // Same PDF, sized for emailing: returned as base64 (no download).
+    async function docPdfBase64(kind, d) {
+      var built = await buildDocPdf(kind, d, PDF_EMAIL_SCALE, PDF_EMAIL_Q);
+      var blob = new Blob([built.bytes], { type: 'application/pdf' });
+      var dataUrl = await new Promise(function (resolve, reject) {
+        var fr = new FileReader();
+        fr.onload = function () { resolve(String(fr.result || '')); };
+        fr.onerror = function () { reject(new Error('Could not read the PDF.')); };
+        fr.readAsDataURL(blob);
+      });
+      var content = dataUrl.slice(dataUrl.indexOf(',') + 1);
+      if (!content) throw new Error('Could not read the PDF.');
+      return { name: built.name, content: content };
     }
 
     var docState = { open: false, kind: 'offer', row: null, mainEl: null, prevDomain: '', data: null, busy: false, timer: 0 };

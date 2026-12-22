@@ -525,6 +525,7 @@
     .app-item-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
     .app-item .badge { padding: 2px 8px; font-size: 0.66rem; }
     .app-item-date { font-size: 0.72rem; color: var(--muted); }
+    .app-item-preview { flex: 1 1 100%; min-width: 0; font-size: 0.74rem; line-height: 1.4; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .apps-side .empty { padding: 30px 16px; font-size: 0.86rem; }
     .apps-side .pager { padding: 10px 12px; font-size: 0.76rem; flex-wrap: wrap; border-top: 1px solid var(--border); flex: none; }
     .apps-side .pager .btn { padding: 7px 12px; font-size: 0.78rem; }
@@ -1198,30 +1199,26 @@
           <p class="status-line" id="ewStatusLine" role="status"></p>
         </form>
 
-        <div class="table-card">
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Received</th>
-                  <th>Person</th>
-                  <th>Service</th>
-                  <th>Message</th>
-                  <th>Status</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody id="enqRows"></tbody>
-            </table>
-          </div>
-          <p class="empty" id="enqEmpty" hidden>No enquiries match these filters.</p>
-          <div class="pager">
-            <span id="enqPageInfo"></span>
-            <div class="actions">
-              <button type="button" class="btn btn-secondary" id="enqPrev" disabled>Previous</button>
-              <button type="button" class="btn btn-secondary" id="enqNext" disabled>Next</button>
+        <div class="apps-workspace" id="enqWorkspace">
+          <aside class="apps-side" aria-label="Enquiries list">
+            <div class="apps-side-head"><strong>Enquiries</strong><span id="enqListCount"></span></div>
+            <div class="apps-list" id="enqList" role="listbox" aria-label="Enquiries"></div>
+            <p class="empty" id="enqEmpty" hidden>No enquiries match these filters.</p>
+            <div class="pager">
+              <span id="enqPageInfo"></span>
+              <div class="actions">
+                <button type="button" class="btn btn-secondary" id="enqPrev" disabled>Previous</button>
+                <button type="button" class="btn btn-secondary" id="enqNext" disabled>Next</button>
+              </div>
             </div>
-          </div>
+          </aside>
+          <section class="apps-main" id="enqMain" aria-label="Selected enquiry">
+            <div class="apps-placeholder" id="enqDetailEmpty">
+              <strong>Select an enquiry</strong>
+              <span>Click any enquiry in the list on the left to read the full message, update the status or reply by WhatsApp or email.</span>
+            </div>
+            <div id="enqDetail" hidden></div>
+          </section>
         </div>
       </div>
 
@@ -1340,31 +1337,26 @@
           <p class="status-line" id="cwStatusLine" role="status"></p>
         </form>
 
-        <div class="table-card">
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Client</th>
-                  <th>Contact</th>
-                  <th>Project</th>
-                  <th>Budget</th>
-                  <th>Status</th>
-                  <th>Added</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody id="clientRows"></tbody>
-            </table>
-          </div>
-          <p class="empty" id="clientEmpty" hidden>No project clients match these filters.</p>
-          <div class="pager">
-            <span id="clientPageInfo"></span>
-            <div class="actions">
-              <button type="button" class="btn btn-secondary" id="clientPrev" disabled>Previous</button>
-              <button type="button" class="btn btn-secondary" id="clientNext" disabled>Next</button>
+        <div class="apps-workspace" id="clientWorkspace">
+          <aside class="apps-side" aria-label="Project clients list">
+            <div class="apps-side-head"><strong>Project Clients</strong><span id="clientListCount"></span></div>
+            <div class="apps-list" id="clientList" role="listbox" aria-label="Project clients"></div>
+            <p class="empty" id="clientEmpty" hidden>No project clients match these filters.</p>
+            <div class="pager">
+              <span id="clientPageInfo"></span>
+              <div class="actions">
+                <button type="button" class="btn btn-secondary" id="clientPrev" disabled>Previous</button>
+                <button type="button" class="btn btn-secondary" id="clientNext" disabled>Next</button>
+              </div>
             </div>
-          </div>
+          </aside>
+          <section class="apps-main" id="clientMain" aria-label="Selected project client">
+            <div class="apps-placeholder" id="clientDetailEmpty">
+              <strong>Select a project client</strong>
+              <span>Click any client in the list on the left to see their details, generate an agreement or update the record.</span>
+            </div>
+            <div id="clientDetail" hidden></div>
+          </section>
         </div>
       </div>
 
@@ -1980,8 +1972,8 @@
     var state = {
       tab: 'apps',
       apps: { page: 1, limit: 50, total: 0, status: '', payment: '', q: '', docCols: false, selectedId: null, rows: [] },
-      enq: { page: 1, limit: 50, total: 0, status: '', q: '' },
-      clients: { page: 1, limit: 50, total: 0, status: '', q: '' },
+      enq: { page: 1, limit: 50, total: 0, status: '', q: '', selectedId: null, rows: [] },
+      clients: { page: 1, limit: 50, total: 0, status: '', q: '', selectedId: null, rows: [] },
       settings: null,
       loaded: { apps: false, enq: false, settings: false }
     };
@@ -3517,7 +3509,13 @@ ${RESPONSE_SIG_WA}`;
       });
 
       detail.querySelector('.btn-delete').addEventListener('click', async function () {
-        if (!window.confirm('Delete application ' + row.public_id + ' (' + row.full_name + ')? This cannot be undone.')) return;
+        var nums = [];
+        if (row.offer_ref) nums.push(row.offer_ref);
+        if (row.cert_id) nums.push(row.cert_id);
+        var retired = nums.length
+          ? '\n\nDocument number(s) ' + nums.join(' / ') + ' will stay retired and are never re-issued to another student. Other applications keep their numbers.'
+          : '';
+        if (!window.confirm('Delete application ' + row.public_id + ' (' + row.full_name + ')?' + retired + '\nThis cannot be undone.')) return;
         var btn = detail.querySelector('.btn-delete');
         btn.disabled = true;
         try {
@@ -6047,8 +6045,27 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         var cres = await sb.from('site_clients').update(cpayload).eq('id', row.id);
         if (cres.error) throw cres.error;
         Object.keys(cpayload).forEach(function (key) { row[key] = cpayload[key]; });
-        if (docState.kind === 'agreement' && docState.mainEl && docState.mainEl.children.length > 2) {
-          docState.mainEl.children[2].innerHTML = '<strong>' + esc(d.projectTitle) + '</strong><span class="sub">' + esc(d.service) + '</span>';
+        if (docState.kind === 'agreement') {
+          var cDetail = document.querySelector('#clientDetail .detail-app-wrap');
+          if (cDetail) {
+            var setClientInfo = function (key, val) { var el = cDetail.querySelector('[data-info="' + key + '"]'); if (el) el.textContent = val; };
+            setClientInfo('project_title', d.projectTitle || '—');
+            setClientInfo('scope', d.scope.trim() || '—');
+            setClientInfo('timeline', d.timeline || '—');
+            setClientInfo('advance', fmtMoney(d.advance));
+            var cBal = d.amount == null ? null : Math.max(0, Number(d.amount) - Number(d.advance || 0));
+            setClientInfo('balance', cBal == null ? '—' : fmtMoney(cBal));
+            var pInput = cDetail.querySelector('[data-f="project_title"]');
+            if (pInput) pInput.value = d.projectTitle || '';
+            var bInput = cDetail.querySelector('[data-f="budget"]');
+            if (bInput) bInput.value = d.amount != null ? d.amount : '';
+            var aInput = cDetail.querySelector('[data-f="advance"]');
+            if (aInput) aInput.value = d.advance != null ? d.advance : '';
+            var tInput = cDetail.querySelector('[data-f="timeline"]');
+            if (tInput) tInput.value = d.timeline || '';
+          }
+          var cItemMeta = document.querySelector('#clientList .app-item.is-active .app-item-meta');
+          if (cItemMeta) cItemMeta.textContent = row.client_no + ' · ' + (d.projectTitle || '—');
         }
         return d;
       }
@@ -6360,32 +6377,52 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       return q;
     }
 
-    function buildEnqRow(row) {
-      var main = document.createElement('tr');
-      main.className = 'main';
-      main.innerHTML =
-        '<td>' + esc(formatDate(row.created_at)) + '</td>' +
-        '<td><strong>' + esc(row.full_name) + '</strong><span class="sub">' + esc(row.email) + ' · ' + esc(row.phone) + '</span></td>' +
-        '<td>' + esc(row.service) + '</td>' +
-        '<td class="msg-cell">' + esc(row.message) + '</td>' +
-        '<td>' + badge(row.status) + '</td>' +
-        '<td class="chev" aria-hidden="true">+</td>';
+    function enqPreview(text) {
+      var s = String(text || '').replace(/\s+/g, ' ').trim();
+      return s.length > 90 ? s.slice(0, 90) + '…' : s;
+    }
 
-      var detail = document.createElement('tr');
-      detail.className = 'detail';
-      detail.hidden = true;
+    function buildEnqListItem(row) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'app-item';
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('data-id', row.id);
+      btn.setAttribute('aria-selected', 'false');
+      btn.innerHTML =
+        '<span class="app-item-av" aria-hidden="true">' + esc(appInitials(row.full_name)) + '</span>' +
+        '<span class="app-item-body">' +
+          '<span class="app-item-top"><span class="app-item-name">' + esc(row.full_name) + '</span>' + badge(row.status) + '</span>' +
+          '<span class="app-item-meta">' + esc(row.service || '—') + ' · ' + esc(formatDate(row.created_at)) + '</span>' +
+          '<span class="app-item-tags"><span class="app-item-preview">' + esc(enqPreview(row.message)) + '</span></span>' +
+        '</span>';
+      btn.addEventListener('click', function () { selectEnq(row.id); });
+      return btn;
+    }
+
+    function buildEnqDetail(row) {
+      var detail = document.createElement('div');
+      detail.className = 'detail-app-wrap';
 
       var statusOptions = enqStatusNames.map(function (name) {
-        return '<option value="' + name + '"' + (row.status === name ? ' selected' : '') + '>' + name + '</option>';
+        return '<option value="' + name + '"' + (row.status === name ? ' selected' : '') + '>' + esc(statusLabel(name)) + '</option>';
       }).join('');
 
       detail.innerHTML =
-        '<td colspan="6"><div class="detail-grid">' +
-          '<div class="info">' +
-            '<p class="why"><span>Message</span>' + esc(row.message) + '</p>' +
-            '<p><span>Received</span>' + esc(new Date(row.created_at).toLocaleString('en-IN')) + '</p>' +
+        '<button type="button" class="btn btn-secondary apps-back">&larr; All enquiries</button>' +
+        '<div class="detail-grid detail-app">' +
+          '<div class="detail-card">' +
+            '<h4 class="detail-card-title">Enquiry Details</h4>' +
+            '<div class="info">' +
+              '<div class="info-item info-wide"><span>Service</span><b>' + esc(row.service || '—') + '</b></div>' +
+              '<div class="info-item"><span>Email</span><b><a href="' + esc(gmailComposeHref(row.email)) + '" target="_blank" rel="noopener noreferrer">' + esc(row.email) + '</a></b></div>' +
+              '<div class="info-item"><span>Phone</span><b>' + esc(row.phone) + '</b></div>' +
+              '<div class="info-item info-wide"><span>Received</span><b>' + esc(new Date(row.created_at).toLocaleString('en-IN')) + '</b></div>' +
+              '<div class="info-item info-wide why"><span>Message</span><b>' + esc(row.message) + '</b></div>' +
+            '</div>' +
           '</div>' +
-          '<div class="controls">' +
+          '<div class="detail-card controls">' +
+            '<h4 class="detail-card-title">Update Record</h4>' +
             '<div><label>Status</label><select data-f="status">' + statusOptions + '</select></div>' +
             '<div><label>Internal notes</label><textarea maxlength="3000" data-f="notes">' + esc(row.notes || '') + '</textarea></div>' +
             '<div class="row-actions">' +
@@ -6395,13 +6432,13 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
               '<button type="button" class="btn btn-danger btn-delete">Delete</button>' +
             '</div>' +
           '</div>' +
-        '</div></td>';
+        '</div>';
 
-      main.addEventListener('click', function (event) {
-        if (event.target.closest('a, button, select, input, textarea')) return;
-        detail.hidden = !detail.hidden;
-        main.classList.toggle('open', !detail.hidden);
-        main.querySelector('.chev').textContent = detail.hidden ? '+' : '−';
+      detail.querySelector('.apps-back').addEventListener('click', function () {
+        state.enq.selectedId = null;
+        renderEnqDetail();
+        var ws = $('#enqWorkspace');
+        if (ws) ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
 
       detail.querySelector('.btn-save').addEventListener('click', async function () {
@@ -6413,7 +6450,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
             notes: detail.querySelector('[data-f="notes"]').value.trim() || null
           }).eq('id', row.id);
           if (res.error) throw res.error;
-          showStatus('Enquiry saved.', 'ok');
+          showStatus('Saved enquiry from ' + row.full_name + '.', 'ok');
           await loadEnquiries();
         } catch (error) {
           handleError(error);
@@ -6429,7 +6466,8 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         try {
           var res = await sb.from('site_enquiries').delete().eq('id', row.id);
           if (res.error) throw res.error;
-          showStatus('Enquiry deleted.', 'ok');
+          showStatus('Enquiry from ' + row.full_name + ' deleted.', 'ok');
+          state.enq.selectedId = null;
           await loadEnquiries();
         } catch (error) {
           handleError(error);
@@ -6437,7 +6475,54 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         }
       });
 
-      return { main: main, detail: detail };
+      return detail;
+    }
+
+    function renderEnqDetail() {
+      var ws = $('#enqWorkspace');
+      var host = $('#enqDetail');
+      var empty = $('#enqDetailEmpty');
+      if (!ws || !host || !empty) return;
+      var rows = state.enq.rows || [];
+      var row = null;
+      if (state.enq.selectedId != null) {
+        for (var i = 0; i < rows.length; i++) {
+          if (String(rows[i].id) === String(state.enq.selectedId)) { row = rows[i]; break; }
+        }
+      }
+      if (!row) {
+        state.enq.selectedId = null;
+        host.hidden = true;
+        host.innerHTML = '';
+        empty.hidden = false;
+        ws.classList.remove('is-selected');
+      } else {
+        empty.hidden = true;
+        host.hidden = false;
+        host.innerHTML = '';
+        host.appendChild(buildEnqDetail(row));
+        ws.classList.add('is-selected');
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('#enqList .app-item'), function (el) {
+        var on = !!row && String(el.getAttribute('data-id')) === String(row.id);
+        el.classList.toggle('is-active', on);
+        el.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+
+    function selectEnq(id) {
+      var rows = state.enq.rows || [];
+      var found = false;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === String(id)) { found = true; break; }
+      }
+      if (!found) return;
+      state.enq.selectedId = id;
+      renderEnqDetail();
+      if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) {
+        var ws = $('#enqWorkspace');
+        if (ws) ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     async function loadEnquiries() {
@@ -6449,15 +6534,18 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         if (res.error) throw res.error;
 
         state.enq.total = res.count || 0;
-        var tbody = $('#enqRows');
-        tbody.innerHTML = '';
-        (res.data || []).forEach(function (row) {
-          var parts = buildEnqRow(row);
-          tbody.appendChild(parts.main);
-          tbody.appendChild(parts.detail);
+        var rows = res.data || [];
+        state.enq.rows = rows;
+        var listEl = $('#enqList');
+        listEl.innerHTML = '';
+        rows.forEach(function (row) {
+          listEl.appendChild(buildEnqListItem(row));
         });
+        listEl.hidden = rows.length === 0;
+        $('#enqListCount').textContent = state.enq.total ? state.enq.total + ' total' : '';
+        renderEnqDetail();
 
-        $('#enqEmpty').hidden = (res.data || []).length > 0;
+        $('#enqEmpty').hidden = rows.length > 0;
         var total = state.enq.total;
         var to = Math.min(from + state.enq.limit, total);
         $('#enqPageInfo').textContent = 'Showing ' + (total ? from + 1 : 0) + '–' + to + ' of ' + total;
@@ -6543,11 +6631,12 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
           };
           var created = dateInputToIso(val('ewDate'));
           if (created) payload.created_at = created;
-          var res = await sb.from('site_enquiries').insert(payload);
+          var res = await sb.from('site_enquiries').insert(payload).select('id').maybeSingle();
           if (res.error) throw res.error;
           showStatus('Walk-in enquiry saved.', 'ok');
           closeWalkin('enqWalkinForm');
           state.enq.page = 1;
+          state.enq.selectedId = (res.data && res.data.id) || null;
           await loadEnquiries();
           refreshBadges();
         } catch (error) {
@@ -6580,24 +6669,30 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       return Math.max(0, Number(row.budget) - Number(row.advance || 0));
     }
 
-    function buildClientRow(row) {
-      var main = document.createElement('tr');
-      main.className = 'main';
-      main.innerHTML =
-        '<td class="mono">' + esc(row.client_no) + (row.company ? '<span class="sub">' + esc(row.company) + '</span>' : '') + '</td>' +
-        '<td><strong>' + esc(row.full_name) + '</strong><span class="sub">' + esc(row.email) + ' · ' + esc(row.phone) + '</span></td>' +
-        '<td>' + esc(row.project_title || '—') + '<span class="sub">' + esc(row.service || '') + '</span></td>' +
-        '<td>' + esc(fmtMoney(row.budget)) + '</td>' +
-        '<td>' + badge(row.status) + '</td>' +
-        '<td>' + esc(formatDate(row.created_at)) + '</td>' +
-        '<td class="chev" aria-hidden="true">+</td>';
+    function buildClientListItem(row) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'app-item';
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('data-id', row.id);
+      btn.setAttribute('aria-selected', 'false');
+      btn.innerHTML =
+        '<span class="app-item-av" aria-hidden="true">' + esc(appInitials(row.full_name)) + '</span>' +
+        '<span class="app-item-body">' +
+          '<span class="app-item-top"><span class="app-item-name">' + esc(row.full_name) + '</span>' + badge(row.status) + '</span>' +
+          '<span class="app-item-meta">' + esc(row.client_no) + ' · ' + esc(row.project_title || '—') + '</span>' +
+          '<span class="app-item-tags"><span class="app-item-date">' + esc(row.company ? row.company + ' · ' : '') + esc(formatDate(row.created_at)) + '</span></span>' +
+        '</span>';
+      btn.addEventListener('click', function () { selectClient(row.id); });
+      return btn;
+    }
 
-      var detail = document.createElement('tr');
-      detail.className = 'detail';
-      detail.hidden = true;
+    function buildClientDetail(row) {
+      var detail = document.createElement('div');
+      detail.className = 'detail-app-wrap';
 
       var statusOpts = clientStatusNames.map(function (name) {
-        return '<option value="' + name + '"' + (row.status === name ? ' selected' : '') + '>' + name + '</option>';
+        return '<option value="' + name + '"' + (row.status === name ? ' selected' : '') + '>' + statusLabel(name) + '</option>';
       }).join('');
       var sourceOpts = clientSourceNames.map(function (name) {
         return '<option value="' + name + '"' + (row.source === name ? ' selected' : '') + '>' + esc(name) + '</option>';
@@ -6623,19 +6718,23 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         '</div>';
 
       detail.innerHTML =
-        '<td colspan="7"><div class="detail-app-wrap"><div class="detail-grid detail-app">' +
+        '<button type="button" class="btn btn-secondary apps-back">&larr; All project clients</button>' +
+        '<div class="detail-grid detail-app">' +
           '<div class="detail-card">' +
             '<h4 class="detail-card-title">Client Details</h4>' +
             '<div class="info">' +
+              '<div class="info-item info-wide"><span>Project</span><b data-info="project_title">' + esc(row.project_title || '—') + '</b></div>' +
+              '<div class="info-item"><span>Client No</span><b class="mono">' + esc(row.client_no || '—') + '</b></div>' +
+              '<div class="info-item"><span>Agreement Ref</span><b class="mono">' + esc(row.agreement_no || '—') + '</b></div>' +
               '<div class="info-item"><span>Company</span><b>' + esc(row.company || '—') + '</b></div>' +
               '<div class="info-item"><span>City</span><b>' + esc(row.city || '—') + '</b></div>' +
               '<div class="info-item"><span>Source</span><b>' + esc(row.source || '—') + '</b></div>' +
-              '<div class="info-item"><span>Agreement Ref</span><b class="mono">' + esc(row.agreement_no || '—') + '</b></div>' +
-              '<div class="info-item"><span>Advance</span><b>' + esc(fmtMoney(row.advance)) + '</b></div>' +
-              '<div class="info-item"><span>Balance</span><b>' + esc(balance == null ? '—' : fmtMoney(balance)) + '</b></div>' +
-              '<div class="info-item"><span>Timeline</span><b>' + esc(row.timeline || '—') + '</b></div>' +
+              '<div class="info-item"><span>Budget</span><b>' + esc(fmtMoney(row.budget)) + '</b></div>' +
+              '<div class="info-item"><span>Advance</span><b data-info="advance">' + esc(fmtMoney(row.advance)) + '</b></div>' +
+              '<div class="info-item"><span>Balance</span><b data-info="balance">' + esc(balance == null ? '—' : fmtMoney(balance)) + '</b></div>' +
+              '<div class="info-item"><span>Timeline</span><b data-info="timeline">' + esc(row.timeline || '—') + '</b></div>' +
               '<div class="info-item"><span>Added</span><b>' + esc(formatDate(row.created_at)) + '</b></div>' +
-              '<div class="info-item info-wide"><span>Scope of work</span><b>' + esc(row.scope || '—') + '</b></div>' +
+              '<div class="info-item info-wide"><span>Scope of work</span><b data-info="scope">' + esc(row.scope || '—') + '</b></div>' +
             '</div>' +
           '</div>' +
           '<div class="detail-card controls">' +
@@ -6661,20 +6760,20 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
               '<button type="button" class="btn btn-danger btn-delete">Delete</button>' +
             '</div>' +
           '</div>' +
-        '</div>' + docBox + '</div></td>';
+        '</div>' + docBox + '</div>';
+
+      detail.querySelector('.apps-back').addEventListener('click', function () {
+        state.clients.selectedId = null;
+        renderClientDetail();
+        var ws = $('#clientWorkspace');
+        if (ws) ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
 
       detail.querySelector('.btn-doc-agreement').addEventListener('click', function () {
-        openClientDocModal(row, 'agreement', main);
+        openClientDocModal(row, 'agreement', null);
       });
       detail.querySelector('.btn-doc-thanks').addEventListener('click', function () {
-        openClientDocModal(row, 'thanks', main);
-      });
-
-      main.addEventListener('click', function (event) {
-        if (event.target.closest('a, button, select, input, textarea')) return;
-        detail.hidden = !detail.hidden;
-        main.classList.toggle('open', !detail.hidden);
-        main.querySelector('.chev').textContent = detail.hidden ? '+' : '−';
+        openClientDocModal(row, 'thanks', null);
       });
 
       detail.querySelector('.btn-save').addEventListener('click', async function () {
@@ -6708,13 +6807,15 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       });
 
       detail.querySelector('.btn-delete').addEventListener('click', async function () {
-        if (!window.confirm('Delete project client ' + row.client_no + ' (' + row.full_name + ')? This cannot be undone.')) return;
+        var retired = row.agreement_no ? '\n\nAgreement reference ' + row.agreement_no + ' will stay retired and is never re-issued to another client.' : '';
+        if (!window.confirm('Delete project client ' + row.client_no + ' (' + row.full_name + ')?' + retired + '\nThis cannot be undone.')) return;
         var btn = detail.querySelector('.btn-delete');
         btn.disabled = true;
         try {
           var res = await sb.from('site_clients').delete().eq('id', row.id);
           if (res.error) throw res.error;
           showStatus('Deleted ' + row.client_no + '.', 'ok');
+          state.clients.selectedId = null;
           await loadClients();
           refreshBadges();
         } catch (error) {
@@ -6723,15 +6824,66 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         }
       });
 
-      return { main: main, detail: detail };
+      return detail;
+    }
+
+    function renderClientDetail() {
+      var ws = $('#clientWorkspace');
+      var host = $('#clientDetail');
+      var empty = $('#clientDetailEmpty');
+      if (!ws || !host || !empty) return;
+      var rows = state.clients.rows || [];
+      var row = null;
+      if (state.clients.selectedId != null) {
+        for (var i = 0; i < rows.length; i++) {
+          if (String(rows[i].id) === String(state.clients.selectedId)) { row = rows[i]; break; }
+        }
+      }
+      if (!row) {
+        state.clients.selectedId = null;
+        host.hidden = true;
+        host.innerHTML = '';
+        empty.hidden = false;
+        ws.classList.remove('is-selected');
+      } else {
+        empty.hidden = true;
+        host.hidden = false;
+        host.innerHTML = '';
+        host.appendChild(buildClientDetail(row));
+        ws.classList.add('is-selected');
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('#clientList .app-item'), function (el) {
+        var on = !!row && String(el.getAttribute('data-id')) === String(row.id);
+        el.classList.toggle('is-active', on);
+        el.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+
+    function selectClient(id) {
+      var rows = state.clients.rows || [];
+      var found = false;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === String(id)) { found = true; break; }
+      }
+      if (!found) return;
+      state.clients.selectedId = id;
+      renderClientDetail();
+      if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) {
+        var ws = $('#clientWorkspace');
+        if (ws) ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     function showClientsSetupMessage() {
-      var tbody = $('#clientRows');
-      tbody.innerHTML = '';
+      state.clients.rows = [];
+      state.clients.selectedId = null;
+      var listEl = $('#clientList');
+      if (listEl) { listEl.innerHTML = ''; listEl.hidden = true; }
+      renderClientDetail();
       var empty = $('#clientEmpty');
       empty.innerHTML = '<strong>Project Clients table is not set up yet.</strong><br>Run section 11 of <code>supabase/site-schema.sql</code> once in the Supabase SQL Editor, then reload this page.';
       empty.hidden = false;
+      $('#clientListCount').textContent = '';
       $('#clientPageInfo').textContent = '';
       $('#clientPrev').disabled = true;
       $('#clientNext').disabled = true;
@@ -6747,13 +6899,15 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
 
         state.clients.total = res.count || 0;
         var rows = res.data || [];
-        var tbody = $('#clientRows');
-        tbody.innerHTML = '';
+        state.clients.rows = rows;
+        var listEl = $('#clientList');
+        listEl.innerHTML = '';
         rows.forEach(function (row) {
-          var parts = buildClientRow(row);
-          tbody.appendChild(parts.main);
-          tbody.appendChild(parts.detail);
+          listEl.appendChild(buildClientListItem(row));
         });
+        listEl.hidden = rows.length === 0;
+        $('#clientListCount').textContent = state.clients.total ? state.clients.total + ' total' : '';
+        renderClientDetail();
 
         var empty = $('#clientEmpty');
         if (!rows.length) {
@@ -6861,7 +7015,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
             status: val('cwStatus'),
             notes: val('cwNotes') || null
           };
-          var res = await sb.from('site_clients').insert(payload).select('client_no').maybeSingle();
+          var res = await sb.from('site_clients').insert(payload).select('id,client_no').maybeSingle();
           if (res.error) {
             if (isMissingClientsTable(res.error)) throw new Error('Project Clients table is not set up yet. Run section 11 of supabase/site-schema.sql once in the Supabase SQL Editor, then try again.');
             throw res.error;
@@ -6869,6 +7023,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
           showStatus('Project client ' + ((res.data && res.data.client_no) || name) + ' saved.', 'ok');
           closeWalkin('clientWalkinForm');
           state.clients.page = 1;
+          state.clients.selectedId = (res.data && res.data.id) || null;
           await loadClients();
           refreshBadges();
         } catch (error) {

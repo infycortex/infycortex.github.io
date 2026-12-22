@@ -213,7 +213,7 @@
     .walkin-card textarea { min-height: 76px; }
     .walkin-card .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 
-    .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
     .stat {
       background: var(--white);
       border-radius: var(--radius);
@@ -934,10 +934,8 @@
         <div class="stats">
           <div class="stat"><span>Total</span><b id="statTotal">0</b></div>
           <div class="stat"><span>Shortlisted</span><b id="statShortlisted">0</b></div>
-          <div class="stat"><span>New</span><b id="statNew">0</b></div>
           <div class="stat"><span>Payment pending</span><b id="statUnpaid">0</b><em class="stat-amt" id="statUnpaidAmt">₹0</em></div>
-          <div class="stat"><span>Paid</span><b id="statPaid">0</b><em class="stat-amt" id="statPaidAmt">₹0</em></div>
-          <div class="stat"><span>Active</span><b id="statActive">0</b></div>
+          <div class="stat"><span>Paid / Active</span><b id="statPaid">0</b><em class="stat-amt" id="statPaidAmt">₹0</em></div>
         </div>
 
         <div class="toolbar">
@@ -2337,8 +2335,7 @@
       { v: 'onboarding', label: 'Fee paid – Seat confirmed', tag: 'Fee receipt + Program Guide', icon: 'badge', tone: 'ok', attach: ['receipt', 'program'] },
       { v: 'submitted', label: 'Submission received', tag: 'Final ZIP received', icon: 'box', tone: 'accent', attach: null },
       { v: 'pending', label: 'Submission pending', tag: 'Reminder + due date', icon: 'clock', tone: 'warn', attach: null },
-      { v: 'certificate', label: 'Completed – Certificate', tag: 'Attach Certificate PDF', icon: 'award', tone: 'ok', attach: 'cert' },
-      { v: 'decline', label: 'Not completed / Not selected', tag: 'Closing update', icon: 'xcircle', tone: 'danger', attach: null }
+      { v: 'certificate', label: 'Completed – Certificate', tag: 'Attach Certificate PDF', icon: 'award', tone: 'ok', attach: 'cert' }
     ];
 
     var RESPONSE_SIGNATURE = 'Regards,\nInfyCortex Solution\ninfycortex.com';
@@ -2438,7 +2435,6 @@
     function defaultResponseStage(row) {
       var status = (row && row.status) || 'new';
       var pay = (row && row.payment_status) || 'unpaid';
-      if (status === 'rejected' || pay === 'refunded') return 'decline';
       if (status === 'completed') return 'certificate';
       if (status === 'active' || pay === 'paid') return 'onboarding';
       if (status === 'shortlisted') return 'offer';
@@ -2571,17 +2567,6 @@ You can post your Completion Certificate on LinkedIn and tag our company page: h
 You can also add it to your LinkedIn profile under Licenses & Certifications.
 
 It was a pleasure having you in the program. We wish you continued success in your projects and career.
-
-${RESPONSE_SIGNATURE}`;
-      } else if (stage === 'decline') {
-        subject = 'Update on your InfyCortex internship application';
-        body = `Dear ${c.name},
-
-Thank you for your interest in the One-Month Internship Program at InfyCortex Solution and for applying for the ${c.domain} domain.
-
-After reviewing your application, we are unable to offer you a seat for the current batch. This decision reflects our batch capacity and selection criteria for this round, and not your skills or potential. We encourage you to keep building your projects and to apply again for a future batch.
-
-We wish you the very best in your learning journey. If you have any questions, reply to this email or WhatsApp ${c.whatsapp}.
 
 ${RESPONSE_SIGNATURE}`;
       } else {
@@ -2736,14 +2721,6 @@ https://www.linkedin.com/company/infycortex-solution
 You can also add it to your LinkedIn profile under Licenses & Certifications.
 
 It was a pleasure having you in the program. All the best for your future projects!
-${RESPONSE_SIG_WA}`;
-      }
-      if (stage === 'decline') {
-        return `Hi ${c.name}, thank you for your interest in the One-Month Internship Program at InfyCortex Solution and for applying for the ${c.domain} domain.
-
-After reviewing your application, we are unable to offer you a seat for the current batch. This decision reflects our batch capacity and selection criteria for this round, and not your skills or potential. We encourage you to keep building your projects and to apply again for a future batch.
-
-We wish you the very best in your learning journey. For any questions, just reply here.
 ${RESPONSE_SIG_WA}`;
       }
       return buildResponseWhatsApp('offer', row, settings);
@@ -3627,18 +3604,14 @@ ${RESPONSE_SIG_WA}`;
       var results = await Promise.all([
         sb.from('site_applications').select('*', { count: 'exact', head: true }),
         sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('status', 'shortlisted'),
-        sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('status', 'new'),
         sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('payment_status', 'unpaid'),
-        sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('payment_status', 'paid'),
-        sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('status', 'active')
+        sb.from('site_applications').select('*', { count: 'exact', head: true }).eq('payment_status', 'paid')
       ]);
       var counts = results.map(function (r) { return r.count || 0; });
       $('#statTotal').textContent = counts[0];
       $('#statShortlisted').textContent = counts[1];
-      $('#statNew').textContent = counts[2];
-      $('#statUnpaid').textContent = counts[3];
-      $('#statPaid').textContent = counts[4];
-      $('#statActive').textContent = counts[5];
+      $('#statUnpaid').textContent = counts[2];
+      $('#statPaid').textContent = counts[3];
       var feeFallback = state.settings && state.settings.fee_amount != null ? Number(state.settings.fee_amount) : 199;
       var totals = await Promise.all([appFeeTotal('unpaid', feeFallback), appFeeTotal('paid', feeFallback)]);
       $('#statUnpaidAmt').textContent = fmtMoney(totals[0]);

@@ -150,8 +150,10 @@ Every indexable page ships with:
 - **Open Graph** full set (`og:title`, `og:description`, `og:type`, `og:image` with 1200×630 dimensions, `og:locale`)
 - **Twitter card** (`summary_large_image` with per-page title/description/image)
 - `robots` (`index, follow`), `theme-color` (`#0B1F3A`), SVG + ICO + apple-touch favicons
-- **JSON-LD:** `ProfessionalService` with a `founder` `Person` on the home page, `Service` on each of the four service pages, `Person` on `about.html`, `BreadcrumbList` on every inner page, and `FAQPage` on `faq.html` plus the service pages (matching the visible questions and answers)
-- **`robots.txt`** + **`sitemap.xml`** (17 indexable pages; `404.html` and the `demos.html` redirect stub are excluded) + **`.nojekyll`** for GitHub Pages
+- **JSON-LD:** `ProfessionalService` + `LocalBusiness` (Pune, Maharashtra, India areaServed; founder `Person`) on the home page, `Service` on each of the four service pages, `Person` on `about.html`, `Course` with a ₹199 `Offer` on `internship.html`, `Product` + `Offer` on `internship-fee.html`, `BreadcrumbList` on every inner page, and `FAQPage` on `faq.html` plus the service pages (matching the visible questions and answers)
+- **`robots.txt`** + **`sitemap.xml`** (18 indexable pages; `404.html`, the `demos.html` redirect stub and the `project.html` redirect are excluded) + **`.nojekyll`** for GitHub Pages
+- **`llms.txt`** — plain-text company summary for AI assistants and answer engines (services, internship facts, contact, page list)
+- **AI crawlers** (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended and others) are explicitly allowed in `robots.txt`
 
 ### Base URL
 

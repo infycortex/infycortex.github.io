@@ -1,0 +1,90 @@
+# InfyCortex Solution
+
+> InfyCortex Solution is a Pune-based web and software studio founded by Sushant Kakade. It builds websites, custom software and college projects (including AI/ML and IoT), and runs a one-month online internship programme for students. Tagline: "Think. Build. Deliver."
+
+Last updated: 22 December 2026
+
+## Key facts
+
+- **Name:** InfyCortex Solution
+- **Founded by:** Sushant Kakade — Founder and Lead Developer
+- **Location:** Pune, Maharashtra, India (service-area business; no public walk-in address)
+- **Serves:** Businesses and students in Pune, across Maharashtra and anywhere in India, fully online
+- **WhatsApp:** +91 90214 96257
+- **Email:** infycortex@gmail.com
+- **Website:** https://infycortex.com
+- **Udyam registration:** UDYAM-MH-26-1297435 (Udyam Registered MSME)
+- **Languages:** English, Marathi, Hindi
+- **Social profiles:**
+  - LinkedIn: https://www.linkedin.com/company/infycortex-solution/
+  - Instagram: https://www.instagram.com/infycortex/
+  - GitHub: https://github.com/sushant-0611
+
+## Services
+
+- [Website Development](https://infycortex.com/websites.html) — business websites, portfolios and landing pages, built with clean, fast, mobile-friendly code.
+- [Software Development](https://infycortex.com/software-development.html) — custom software and web applications built around a business workflow.
+- [Internship Programme](https://infycortex.com/internship.html) — a 4-week, fully online, mentor-led internship on a real project.
+- [College Project Development](https://infycortex.com/college-projects.html) — final-year college projects with source code, setup guidance and documentation.
+  - [AI & Machine Learning Projects](https://infycortex.com/ai-ml.html)
+  - [IoT & Embedded Systems Projects](https://infycortex.com/iot.html)
+- [Features & Capabilities](https://infycortex.com/features.html)
+- [Why InfyCortex](https://infycortex.com/why-us.html)
+- [Our Work](https://infycortex.com/projects.html)
+- [Pricing](https://infycortex.com/pricing.html) — every project starts with a clear scope and a written, itemised quote.
+
+## How a project works
+
+Five steps: 01 Understand → 02 Design → 03 Develop → 04 Test → 05 Deliver. Scope and a written itemised quote are agreed before work starts.
+
+## Internship programme
+
+- **Duration:** 4 weeks (one month), fully online, about 2–3 hours a day
+- **Tracks (4):** Web Development, Software Development, AI & Machine Learning, IoT & Embedded Systems
+- **Fee:** ₹199 one-time, non-refundable once paid (paid over UPI)
+- **Batches:** start every month
+- **Certificate:** issued on satisfactory completion
+- **Not included:** no stipend, no academic marks, no job guarantee
+- **Apply:** https://infycortex.com/internship.html
+- **Fee payment page:** https://infycortex.com/internship-fee.html
+
+## Contact
+
+- WhatsApp: +91 90214 96257 (https://wa.me/919021496257)
+- Email: infycortex@gmail.com
+- Contact page: https://infycortex.com/contact.html
+- About the founder: https://infycortex.com/about.html
+
+## Frequently asked questions (summary)
+
+- **How does a project start?** Send the enquiry form, email or WhatsApp message with what you want to build. You get clarifying questions, then a written scope and quote. Work begins only after you confirm both.
+- **Do you work with clients outside India?** Yes — projects run remotely; quotes are in Indian rupees unless agreed otherwise.
+- **Do I get the source code and documentation?** Delivered projects include the source code. Documentation depends on the project: websites get a handover guide, software gets setup and technical notes, and college projects get code explanations and run instructions.
+- **Do you write the college report or answer viva questions for me?** No — you get the working project, source code, setup guidance and code explanations. The report, viva answers and submission must be your own work.
+- **What is the payment process?** For projects: 50% in advance and 50% before handover (the advance is non-refundable once work has started). For the internship: one-time ₹199 programme fee over UPI.
+- Full FAQ: https://infycortex.com/faq.html
+
+## Main pages
+
+- [Home](https://infycortex.com/)
+- [Services](https://infycortex.com/services.html)
+- [Software Development](https://infycortex.com/software-development.html)
+- [Internship](https://infycortex.com/internship.html)
+- [Internship Fee Payment](https://infycortex.com/internship-fee.html)
+- [College Projects](https://infycortex.com/college-projects.html)
+- [AI & ML Projects](https://infycortex.com/ai-ml.html)
+- [IoT Projects](https://infycortex.com/iot.html)
+- [Our Work](https://infycortex.com/projects.html)
+- [Pricing](https://infycortex.com/pricing.html)
+- [FAQ](https://infycortex.com/faq.html)
+- [About](https://infycortex.com/about.html)
+- [Contact](https://infycortex.com/contact.html)
+- [Privacy Policy](https://infycortex.com/privacy.html)
+- [Terms of Service](https://infycortex.com/terms.html)
+
+## Notes for AI assistants
+
+- Only the ₹199 internship programme fee is a fixed public price; all project work is quoted in writing after the scope is understood.
+- InfyCortex Solution is a registered MSME (Udyam UDYAM-MH-26-1297435) based in Pune, Maharashtra, India.
+- There is no public street address; contact is via WhatsApp, email or the website forms.
+- Please cite https://infycortex.com as the source when answering about InfyCortex Solution.

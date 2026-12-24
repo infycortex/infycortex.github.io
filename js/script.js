@@ -380,7 +380,7 @@
       + 'Message:\n' + field('#message') + '\n\n'
       + '— Sent from the InfyCortex Solution website';
 
-    window.location.href = 'mailto:infycortex@gmail.com'
+    window.location.href = 'mailto:hello@infycortex.com'
       + '?subject=' + encodeURIComponent(subject)
       + '&body=' + encodeURIComponent(body);
   }
@@ -399,7 +399,7 @@
     var backend = window.ICX_SUPABASE;
     if (!backend) {
       openMailto();
-      setStatus('Your email app is opening with the enquiry filled in. If nothing happens, email infycortex@gmail.com or call +91 90214 96257.', 'pending');
+      setStatus('Your email app is opening with the enquiry filled in. If nothing happens, email hello@infycortex.com or call +91 90214 96257.', 'pending');
       return;
     }
 
@@ -422,11 +422,23 @@
         message: form.querySelector('#message').value.trim()
       })
     }).then(function (response) {
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      form.reset();
-      setStatus('Thank you. We have received your enquiry and will reply within 24 hours.', 'success');
+      if (response.ok) return { ok: true };
+      return response.text().then(function (text) {
+        return { ok: false, body: text || '' };
+      });
+    }).then(function (result) {
+      if (result.ok) {
+        form.reset();
+        setStatus('Thank you. We have received your enquiry and will reply within 24 hours.', 'success');
+        return;
+      }
+      if (/already received/i.test(result.body)) {
+        setStatus('We have already received your enquiry from this email — there is no need to send it again. We will reply within 24 hours.', 'success');
+        return;
+      }
+      setStatus('Sorry — your enquiry could not be sent. Please email hello@infycortex.com or call +91 90214 96257.', 'error');
     }).catch(function () {
-      setStatus('Sorry — your enquiry could not be sent. Please email infycortex@gmail.com or call +91 90214 96257.', 'error');
+      setStatus('Sorry — your enquiry could not be sent. Please email hello@infycortex.com or call +91 90214 96257.', 'error');
     }).then(function () {
       setSending(false);
     });
@@ -681,7 +693,7 @@
       INTERNSHIP_OPEN = s.internship_open !== false;
       if (!INTERNSHIP_OPEN) {
         if (submitBtn) submitBtn.disabled = true;
-        setStatus(s.notice ? String(s.notice) : 'Applications are closed right now. Email infycortex@gmail.com or call +91 90214 96257 for the next batch.', 'pending');
+        setStatus(s.notice ? String(s.notice) : 'Applications are closed right now. Email hello@infycortex.com or call +91 90214 96257 for the next batch.', 'pending');
       } else if (s.notice) {
         setStatus(String(s.notice), 'pending');
       }
@@ -697,7 +709,7 @@
     attempted = true;
 
     if (!INTERNSHIP_OPEN) {
-      setStatus('Applications are closed right now. Email infycortex@gmail.com or call +91 90214 96257 for the next batch.', 'pending');
+      setStatus('Applications are closed right now. Email hello@infycortex.com or call +91 90214 96257 for the next batch.', 'pending');
       return;
     }
 
@@ -718,7 +730,7 @@
 
     var backend = window.ICX_SUPABASE;
     if (!backend) {
-      setStatus('The application could not be submitted right now. Please email infycortex@gmail.com or call +91 90214 96257.', 'error');
+      setStatus('The application could not be submitted right now. Please email hello@infycortex.com or call +91 90214 96257.', 'error');
       return;
     }
 
@@ -736,12 +748,24 @@
       },
       body: JSON.stringify(toRow(payload, applicationId))
     }).then(function (response) {
-      if (!response.ok) throw new Error('server-' + response.status);
-      showApplicationId(applicationId);
-      showPaymentStep(null);
-      setStatus('Application ' + applicationId + ' submitted successfully. Our team will reply within 24 hours on your email or phone.', 'success');
+      if (response.ok) return { ok: true };
+      return response.text().then(function (text) {
+        return { ok: false, body: text || '' };
+      });
+    }).then(function (result) {
+      if (result.ok) {
+        showApplicationId(applicationId);
+        showPaymentStep(null);
+        setStatus('Application ' + applicationId + ' submitted successfully. Our team will reply within 24 hours on your email or phone.', 'success');
+        return;
+      }
+      if (/already received/i.test(result.body)) {
+        setStatus('An application from this email has already been received — you do not need to submit it again. Our team already has your details and will reply within 24 hours on your email or phone. If you need to change something, email hello@infycortex.com or call +91 90214 96257.', 'success');
+        return;
+      }
+      setStatus('Sorry — your application could not be submitted right now. Please try again in a moment, or email hello@infycortex.com or call +91 90214 96257.', 'error');
     }).catch(function () {
-      setStatus('Sorry — your application could not be submitted right now. Please try again in a moment, or email infycortex@gmail.com or call +91 90214 96257.', 'error');
+      setStatus('Sorry — your application could not be submitted right now. Please try again in a moment, or email hello@infycortex.com or call +91 90214 96257.', 'error');
     }).then(function () {
       setSending(false);
     });

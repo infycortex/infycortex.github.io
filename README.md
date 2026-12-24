@@ -169,7 +169,7 @@ If the site ever moves to a different domain or repository name, find-and-replac
 
 The enquiry form on `contact.html` validates in the browser, then inserts the enquiry into the `site_enquiries` table in Supabase (publishable key from `js/config.js`, no library needed).
 
-If the backend is not configured or unreachable, the form falls back to a **mailto:** flow — it opens the visitor's email app with the enquiry pre-filled and addressed to `infycortex@gmail.com`, so no enquiry is silently lost.
+If the backend is not configured or unreachable, the form falls back to a **mailto:** flow — it opens the visitor's email app with the enquiry pre-filled and addressed to `hello@infycortex.com`, so no enquiry is silently lost.
 
 Service links use `?service=` slugs (`website`, `software`, `internship`, `college`) and the contact form preselects the matching option.
 
@@ -201,7 +201,7 @@ Every page carries the same footer contact block.
 
 | Channel   | Value                                                       |
 | --------- | ----------------------------------------------------------- |
-| Email     | `infycortex@gmail.com`                                      |
+| Email     | `hello@infycortex.com`                                      |
 | Phone / WhatsApp | +91 90214 96257                                      |
 | GitHub    | https://github.com/sushant-0611                             |
 | LinkedIn  | https://www.linkedin.com/in/sushant-kakade                  |

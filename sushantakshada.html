@@ -805,6 +805,7 @@
     .doc-fields input, .doc-fields select, .doc-fields textarea { font-size: 0.86rem; padding: 8px 10px; }
     .doc-fields .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .doc-fields .two .field { margin-bottom: 12px; }
+    .doc-fields .hint { margin: 5px 0 0; font-size: 0.72rem; color: var(--muted); line-height: 1.45; }
     .doc-ro {
       background: #fff;
       border: 1px solid var(--border);
@@ -1922,7 +1923,8 @@
             </div>
             <div class="field">
               <label for="cTimeline">Timeline (weeks)</label>
-              <input type="text" id="cTimeline" maxlength="200">
+              <input type="text" id="cTimeline" maxlength="200" placeholder="e.g. 4 weeks">
+              <p class="hint" id="cTimelineHint">Delivery date is calculated automatically from the start date + timeline weeks. Change the start date or timeline to recalculate it.</p>
             </div>
             <div class="field">
               <label for="cScope">Scope of work (blank line = new paragraph)</label>
@@ -4089,6 +4091,29 @@ ${RESPONSE_SIG_WA}`;
       return n + (n === 1 ? ' week' : ' weeks');
     }
 
+    // Number of weeks a project timeline promises (e.g. "4", "4 weeks", "4 weeks from advance", "2-4 weeks" -> 4).
+    function timelineWeeksNum(value) {
+      var s = String(value == null ? '' : value).trim();
+      if (!s) return 0;
+      var n;
+      var plain = /^(\d+)$/.exec(s);
+      if (plain) {
+        n = parseInt(plain[1], 10);
+      } else {
+        var m = /(\d+)(?:\s*(?:[-–—]|to)\s*(\d+))?[\s-]*(?:weeks?|wks?|w)(?![a-z])/i.exec(s);
+        if (!m) return 0;
+        n = parseInt(m[2] || m[1], 10);
+      }
+      return n > 0 && n <= 104 ? n : 0;
+    }
+
+    // Project delivery date = start date + N weeks (e.g. 25 Dec + 4 weeks = 22 Jan).
+    function clientDeliveryFromTimeline(startIso, timeline) {
+      var weeks = timelineWeeksNum(timeline);
+      if (!weeks || !parseIsoDate(startIso)) return '';
+      return addDaysIso(startIso, weeks * 7);
+    }
+
     var DOC_DOMAIN_SHORT = {
       'Web Development': 'Web',
       'Software Development': 'Software',
@@ -6069,7 +6094,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       var amount = row.budget != null ? Number(row.budget) : null;
       var advance = row.advance != null ? Number(row.advance) : (amount != null ? Math.round(amount / 2) : null);
       var start = row.start_date ? String(row.start_date).slice(0, 10) : todayStamp();
-      var end = row.end_date ? String(row.end_date).slice(0, 10) : addDaysIso(start, 30);
+      var end = clientDeliveryFromTimeline(start, row.timeline) || (row.end_date ? String(row.end_date).slice(0, 10) : '');
       var projectTitle = row.project_title || (svc + ' Project');
       return {
         refNo: row.agreement_no,
@@ -6546,6 +6571,19 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       $('#docEnd').value = addMonthEnd(this.value);
       scheduleDocPreview();
     });
+    function syncClientDelivery() {
+      if (!docState.open || docState.kind !== 'agreement') return;
+      var end = clientDeliveryFromTimeline($('#cStart').value, $('#cTimeline').value);
+      if (!end) return;
+      var input = $('#cEnd');
+      if (input.value === end) return;
+      input.value = end;
+      scheduleDocPreview();
+    }
+    $('#cStart').addEventListener('input', syncClientDelivery);
+    $('#cStart').addEventListener('change', syncClientDelivery);
+    $('#cTimeline').addEventListener('input', syncClientDelivery);
+    $('#cTimeline').addEventListener('change', syncClientDelivery);
 
     $('#docSave').addEventListener('click', async function () {
       if (docState.busy) return;

@@ -3126,7 +3126,9 @@ ${RESPONSE_SIG_WA}`;
       }
 
       function makePdf(kind) {
-        return downloadDocPdf(kind, docDataFromRow(row, state.settings || settings));
+        return resolveBrandSettings(state.settings || settings).then(function (resolved) {
+          return downloadDocPdf(kind, docDataFromRow(row, resolved));
+        });
       }
 
       function composeEmail(draft) {
@@ -3190,7 +3192,9 @@ ${RESPONSE_SIG_WA}`;
         }
 
         function makePdfB64(kind) {
-          return docPdfBase64(kind, docDataFromRow(row, state.settings || settings));
+          return resolveBrandSettings(state.settings || settings).then(function (resolved) {
+            return docPdfBase64(kind, docDataFromRow(row, resolved));
+          });
         }
 
         sendBtn.addEventListener('click', function () {
@@ -6069,7 +6073,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       return { name: built.name, content: content };
     }
 
-    var docState = { open: false, kind: 'offer', row: null, mainEl: null, prevDomain: '', data: null, busy: false, timer: 0 };
+    var docState = { open: false, kind: 'offer', row: null, mainEl: null, prevDomain: '', data: null, busy: false, timer: 0, brandPromise: null };
 
     function isClientDocKind(kind) {
       return kind === 'agreement' || kind === 'thanks';
@@ -6292,7 +6296,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       docState.kind = kind;
       docState.row = row;
       docState.mainEl = mainEl || null;
-      var d = docDataFromRow(row, state.settings);
+      var d = docDataFromRow(row, brandDirectSettings(state.settings));
       docState.data = d;
       docState.prevDomain = d.domain;
 
@@ -6334,21 +6338,26 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       setTimeout(function () { try { $('#docClose').focus(); } catch (e) { /* ignore */ } }, 30);
 
       // Pick up the latest signature / stamp images from Settings.
-      refreshDocBrand(row);
+      docState.brandPromise = refreshDocBrand(row);
     }
 
     function refreshDocBrand(row) {
-      sb.from('site_settings').select('*').eq('id', 1).maybeSingle().then(function (res) {
+      return sb.from('site_settings').select('*').eq('id', 1).maybeSingle().then(function (res) {
         if (!res || res.error || !res.data) return;
         if (Object.prototype.hasOwnProperty.call(res.data, 'signature_image')) state.settings = res.data;
-        if (!docState.open || docState.row !== row) return;
-        var sig = res.data.signature_image || '';
-        var stamp = res.data.stamp_image || '';
-        if (docState.data.sig !== sig || docState.data.stamp !== stamp) {
-          docState.data.sig = sig;
-          docState.data.stamp = stamp;
-          renderDocPreview();
-        }
+        return Promise.all([
+          resolveBrandUrl(res.data.signature_image),
+          resolveBrandUrl(res.data.stamp_image)
+        ]).then(function (urls) {
+          if (!docState.open || docState.row !== row) return;
+          var sig = urls[0] || '';
+          var stamp = urls[1] || '';
+          if (docState.data.sig !== sig || docState.data.stamp !== stamp) {
+            docState.data.sig = sig;
+            docState.data.stamp = stamp;
+            renderDocPreview();
+          }
+        });
       }).catch(function () { /* generated without images */ });
     }
 
@@ -6361,7 +6370,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       docState.kind = kind;
       docState.row = row;
       docState.mainEl = mainEl || null;
-      var d = clientDocDataFromRow(row, state.settings);
+      var d = clientDocDataFromRow(row, brandDirectSettings(state.settings));
       docState.data = d;
       docState.prevDomain = '';
 
@@ -6410,7 +6419,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       layoutDocPreview();
       renderDocPreview();
       setTimeout(function () { try { $('#docClose').focus(); } catch (e) { /* ignore */ } }, 30);
-      refreshDocBrand(row);
+      docState.brandPromise = refreshDocBrand(row);
     }
 
     function closeDocModal() {
@@ -6418,6 +6427,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       clearTimeout(docState.timer);
       docState.open = false;
       docState.busy = false;
+      docState.brandPromise = null;
       $('#docModal').hidden = true;
       document.body.classList.remove('doc-open');
       var iframe = $('#docPreview');
@@ -6599,6 +6609,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       btn.disabled = true;
       btn.textContent = 'Preparing…';
       try {
+        if (docState.brandPromise) { try { await docState.brandPromise; } catch (e) { /* ignore */ } }
         var saved = await saveDocDetails();
         if (saved) {
           setDocStatus('Opening the print dialog — choose “Save as PDF”.', 'ok');
@@ -6620,6 +6631,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       btn.disabled = true;
       btn.textContent = 'Preparing…';
       try {
+        if (docState.brandPromise) { try { await docState.brandPromise; } catch (e) { /* ignore */ } }
         var saved = await saveDocDetails();
         if (saved) {
           setDocStatus('Creating the PDF…', 'ok');
@@ -9147,13 +9159,13 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       sig: {
         label: 'Signature', fileStub: 'signature',
         previewBox: '#setSigPreview', hint: '#setSigHint', input: '#setSigFile', resetBtn: '#setSigReset',
-        dbCol: 'signature_image', saved: '', pending: null, reset: false,
+        dbCol: 'signature_image', saved: '', savedUrl: '', pending: null, reset: false,
         emptyText: 'No signature image — documents print a clean signature line.'
       },
       stamp: {
         label: 'Company stamp', fileStub: 'stamp',
         previewBox: '#setStampPreview', hint: '#setStampHint', input: '#setStampFile', resetBtn: '#setStampReset',
-        dbCol: 'stamp_image', saved: '', pending: null, reset: false,
+        dbCol: 'stamp_image', saved: '', savedUrl: '', pending: null, reset: false,
         emptyText: 'No stamp image — documents print without a stamp.'
       }
     };
@@ -9330,6 +9342,60 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       spec.pending = null;
     }
 
+    // Signature & stamp images live in a private bucket readable only by the
+    // signed-in admin; site_settings stores the object path, never a public URL.
+    var BRAND_BUCKET = 'brand-assets';
+    var BRAND_URL_TTL = 3600;
+
+    function brandIsDirectUrl(value) {
+      return /^https?:\/\//i.test(value) || /^data:/i.test(value);
+    }
+
+    function brandDirectSettings(settings) {
+      if (!settings) return settings;
+      var out = Object.assign({}, settings);
+      out.signature_image = brandIsDirectUrl(String(settings.signature_image || '').trim()) ? settings.signature_image : '';
+      out.stamp_image = brandIsDirectUrl(String(settings.stamp_image || '').trim()) ? settings.stamp_image : '';
+      return out;
+    }
+
+    async function resolveBrandUrl(value) {
+      var s = String(value || '').trim();
+      if (!s) return '';
+      if (brandIsDirectUrl(s)) return s;
+      try {
+        var res = await sb.storage.from(BRAND_BUCKET).createSignedUrl(s, BRAND_URL_TTL);
+        if (res.error || !res.data || !res.data.signedUrl) return '';
+        return res.data.signedUrl;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function resolveBrandSettings(settings) {
+      if (!settings) return settings;
+      var out = Object.assign({}, settings);
+      out.signature_image = await resolveBrandUrl(settings.signature_image);
+      out.stamp_image = await resolveBrandUrl(settings.stamp_image);
+      return out;
+    }
+
+    async function deleteBrandAsset(value) {
+      var s = String(value || '').trim();
+      if (!s) return;
+      try {
+        if (brandIsDirectUrl(s)) {
+          var marker = '/storage/v1/object/public/project-media/';
+          var at = s.indexOf(marker);
+          if (at === -1) return;
+          var path = decodeURIComponent(s.slice(at + marker.length).split('?')[0]);
+          if (path) await sb.storage.from('project-media').remove([path]);
+          return;
+        }
+        await sb.storage.from(BRAND_BUCKET).remove([s]);
+      } catch (e) { /* old file cleanup is best-effort */ }
+    }
+
     function renderBrand(spec) {
       var box = $(spec.previewBox);
       var hint = $(spec.hint);
@@ -9343,8 +9409,10 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       } else if (spec.reset) {
         text = spec.label + ' image will be removed after saving.';
       } else if (spec.saved) {
-        src = spec.saved;
-        text = 'Uploaded image \u2014 used on generated documents. Choose a new file to replace it.';
+        src = spec.savedUrl || '';
+        text = src
+          ? 'Uploaded image \u2014 used on generated documents. Choose a new file to replace it.'
+          : 'Saved image could not be loaded. Choose a new file to replace it, or press Remove ' + spec.label.toLowerCase() + '.';
       } else {
         text = spec.emptyText;
       }
@@ -9400,8 +9468,14 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     async function uploadBrand(spec) {
       var pending = spec.pending;
       var rand = Math.random().toString(36).slice(2, 7);
-      var path = 'brand/' + spec.fileStub + '-' + Date.now() + '-' + rand + '.' + pending.kind;
-      return uploadSampleAsset(path, pending.file, pending.kind === 'png' ? 'image/png' : 'image/jpeg');
+      var path = spec.fileStub + '-' + Date.now() + '-' + rand + '.' + pending.kind;
+      var res = await sb.storage.from(BRAND_BUCKET).upload(path, pending.file, {
+        contentType: pending.kind === 'png' ? 'image/png' : 'image/jpeg',
+        cacheControl: '3600',
+        upsert: false
+      });
+      if (res.error) throw res.error;
+      return path;
     }
 
     function clearSettingsStatus() {
@@ -9437,15 +9511,16 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
           var hasBrandCols = Object.prototype.hasOwnProperty.call(state.settings, 'signature_image');
           var brandHint = $('#setBrandDbHint');
           if (brandHint) brandHint.hidden = !!hasBrandCols;
-          Object.keys(BRAND).forEach(function (key) {
+          await Promise.all(Object.keys(BRAND).map(async function (key) {
             var bspec = BRAND[key];
             revokeBrandPending(bspec);
             bspec.reset = false;
             bspec.saved = hasBrandCols ? String(state.settings[bspec.dbCol] || '') : '';
+            bspec.savedUrl = bspec.saved ? await resolveBrandUrl(bspec.saved) : '';
             var binput = $(bspec.input);
             if (binput) binput.disabled = !hasBrandCols;
             renderBrand(bspec);
-          });
+          }));
         }
       } catch (error) {
         handleError(error);
@@ -9505,19 +9580,21 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         }
         btn.textContent = 'Saving\u2026';
         var savedBrand = [];
+        var brandPrev = {};
         var hasBrandCols = !!(state.settings && Object.prototype.hasOwnProperty.call(state.settings, 'signature_image'));
         if (hasBrandCols) {
           var brandKeys = Object.keys(BRAND);
           for (var b = 0; b < brandKeys.length; b++) {
+            brandPrev[brandKeys[b]] = String(state.settings[BRAND[brandKeys[b]].dbCol] || '');
             var bspec = BRAND[brandKeys[b]];
             if (bspec.pending) {
               btn.textContent = 'Uploading ' + bspec.label.toLowerCase() + '\u2026';
-              var brandUrl = await uploadBrand(bspec);
-              payload[bspec.dbCol] = brandUrl;
-              savedBrand.push({ spec: bspec, url: brandUrl });
+              var brandPath = await uploadBrand(bspec);
+              payload[bspec.dbCol] = brandPath;
+              savedBrand.push({ spec: bspec, key: brandKeys[b], path: brandPath });
             } else if (bspec.reset) {
               payload[bspec.dbCol] = '';
-              savedBrand.push({ spec: bspec, url: '' });
+              savedBrand.push({ spec: bspec, key: brandKeys[b], path: '' });
             }
           }
         }
@@ -9533,19 +9610,23 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
           itemSpec.savedImg = item.img;
           renderSample(itemSpec);
         });
-        savedBrand.forEach(function (item) {
-          revokeBrandPending(item.spec);
-          item.spec.reset = false;
-          item.spec.saved = item.url;
-          renderBrand(item.spec);
-        });
+        for (var sb2 = 0; sb2 < savedBrand.length; sb2++) {
+          var bitem = savedBrand[sb2];
+          var oldPath = brandPrev[bitem.key] || '';
+          revokeBrandPending(bitem.spec);
+          bitem.spec.reset = false;
+          bitem.spec.saved = bitem.path;
+          if (oldPath && oldPath !== bitem.path) await deleteBrandAsset(oldPath);
+          bitem.spec.savedUrl = bitem.path ? await resolveBrandUrl(bitem.path) : '';
+          renderBrand(bitem.spec);
+        }
         if (state.settings) {
           savedSamples.forEach(function (item) {
             state.settings[item.spec.dbPdf] = item.pdf;
             state.settings[item.spec.dbImg] = item.img;
           });
           savedBrand.forEach(function (item) {
-            state.settings[item.spec.dbCol] = item.url;
+            state.settings[item.spec.dbCol] = item.path;
           });
         }
         setSettingsStatus('Settings saved. The website picks them up on the next page load.', 'ok');

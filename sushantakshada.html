@@ -6659,24 +6659,22 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     function fillEditSelect(sel, list, current) {
       if (!sel) return;
       var cur = String(current == null ? '' : current).trim();
-      var html = '';
-      if (cur && list.indexOf(cur) === -1) {
-        html += '<option value="' + esc(cur) + '">' + esc(cur) + ' (old option)</option>';
-      }
+      var known = list.indexOf(cur) !== -1;
+      var html = known ? '' : '<option value="">Select an option</option>';
       for (var i = 0; i < list.length; i++) {
         html += '<option value="' + esc(list[i]) + '">' + esc(list[i]) + '</option>';
       }
       sel.innerHTML = html;
-      sel.value = cur || list[0];
+      sel.value = known ? cur : '';
     }
 
     function syncEditDomainHint() {
       var sel = $('#eaDomain');
       var hint = $('#eaDomainHint');
       if (!sel || !hint) return;
-      var legacy = EDIT_DOMAINS.indexOf(sel.value) === -1;
-      hint.hidden = !legacy;
-      hint.textContent = legacy ? 'This old option is no longer on the internship form. Pick one of the 4 fixed domains.' : '';
+      var missing = !sel.value;
+      hint.hidden = !missing;
+      hint.textContent = missing ? 'Pick one of the 4 fixed domains.' : '';
     }
 
     function openEditApplicant(row) {
@@ -6827,9 +6825,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       var sel = $('#' + selId);
       var hint = $('#' + hintId);
       if (!sel || !hint) return;
-      var legacy = list.indexOf(sel.value) === -1;
-      hint.hidden = !legacy;
-      hint.textContent = legacy ? 'This option is not in the standard list. Pick one of the listed services.' : '';
+      var missing = !sel.value;
+      hint.hidden = !missing;
+      hint.textContent = missing ? 'Pick one of the listed services.' : '';
     }
 
     function openEditEnquiry(row) {

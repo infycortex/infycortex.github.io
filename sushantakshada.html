@@ -3947,8 +3947,8 @@ ${RESPONSE_SIG_WA}`;
         summary: 'Built and evaluated a small machine learning model using Python, and learned data preparation, model training and documentation practices.'
       },
       iot: {
-        learning: 'During the internship you will work on hands-on hardware tasks in your chosen domain — building a working IoT or embedded prototype from idea to demo. You will learn sensors, microcontrollers, circuit basics, testing and documentation, and how real hardware projects are planned and delivered.\n\n' + DOC_SELF_PACED,
-        summary: 'Built a working IoT / embedded prototype using sensors and a microcontroller, and learned circuit testing, debugging and documentation practices.'
+        learning: 'During the internship you will work on hands-on embedded-systems tasks in simulation — building a working IoT / embedded prototype in Tinkercad Circuits, a free browser-based circuit simulator. You will learn Arduino Uno pins and breadboard wiring, sensors, Arduino code, testing and documentation — no physical hardware is needed.\n\n' + DOC_SELF_PACED,
+        summary: 'Designed and simulated a working IoT / embedded prototype in Tinkercad Circuits using an Arduino Uno, sensors and output components, and learned circuit design, Arduino coding, testing and documentation practices.'
       },
       general: {
         learning: 'During the internship you will work on hands-on tasks in your chosen domain — building a real project from idea to working demo. You will learn industry-standard tools, clean coding practices, testing and documentation, and how real projects are planned and delivered.\n\n' + DOC_SELF_PACED,
@@ -4038,9 +4038,9 @@ ${RESPONSE_SIG_WA}`;
         setup: 'Python installed with a code editor or Jupyter Notebook for data preparation and model training.'
       },
       iot: {
-        text: 'Build a sensor-based device project — read real sensor data, control outputs and show readings on a dashboard.',
-        skills: 'Arduino / ESP32 · Sensors · Dashboard',
-        setup: 'Arduino IDE installed, with your Arduino or ESP32 board, sensors and cables ready.'
+        text: 'Design and simulate a sensor-based Arduino project in Tinkercad Circuits — place and wire an Arduino Uno with sensors and output components, write the Arduino code, run the simulation and show live readings on the Serial Monitor or LCD.',
+        skills: 'Tinkercad Circuits · Arduino Uno (simulated) · Sensors & outputs · Serial Monitor',
+        setup: 'No hardware is needed — every circuit is built, wired, coded and simulated in Tinkercad Circuits on your laptop. Do not buy any Arduino board, sensors or components.'
       },
       general: {
         text: 'Build a real project in your domain — from idea to a working demo — with weekly reviews and feedback.',
@@ -4068,10 +4068,10 @@ ${RESPONSE_SIG_WA}`;
         ['Final submission & evaluation', 'Finalise the model and demo, complete the documentation and submit your final ZIP as per the Final Submission Guide.', 'Final evaluation, written performance evaluation and Completion Certificate']
       ],
       iot: [
-        ['Foundations & setup', 'Microcontroller basics, sensors and the Arduino IDE. Complete the Setup Checklist and test your first circuit.', 'Board connected and first sensor reading working'],
-        ['Core build', 'Reading sensor data and controlling outputs. Build the main features of your device project.', 'Main device features working; first code review'],
-        ['Testing, polish & dashboard', 'Show live readings on a dashboard, test the prototype and fix issues. Start the project documentation.', 'Tested prototype with dashboard and README draft; weekly review'],
-        ['Final submission & evaluation', 'Finalise the prototype, complete the documentation and submit your final ZIP as per the Final Submission Guide.', 'Final evaluation, written performance evaluation and Completion Certificate']
+        ['Foundations & setup', 'Tinkercad account setup, the Circuits workspace, Arduino Uno pins and breadboard basics. Build your first simulated circuit and run the simulation.', 'Tinkercad account ready and first simulated circuit working'],
+        ['Core build', 'Wiring sensors and output components (LED, piezo buzzer, servo motor, LCD), writing the Arduino code and controlling outputs from sensor readings.', 'Main project features working in simulation; first code review'],
+        ['Testing, polish & live readings', 'Showing live readings on the Serial Monitor / LCD, testing the simulation with changing sensor values and fixing circuit or code issues. Start the project documentation.', 'Tested simulation with live readings and README draft; weekly review'],
+        ['Final submission & evaluation', 'Finalise the circuit and code, share the Tinkercad project link, complete the documentation and submit your final ZIP as per the Final Submission Guide.', 'Final evaluation, written performance evaluation and Completion Certificate']
       ],
       general: [
         ['Foundations & setup', 'Core concepts and tools for your domain. Complete the Setup Checklist and create your project structure.', 'Project structure with the first basic feature'],
@@ -4189,30 +4189,30 @@ ${RESPONSE_SIG_WA}`;
         weeks: [
           {
             title: 'Foundations & setup',
-            plan: 'Complete the Setup Checklist, connect your board and get your first sensor reading.',
-            study: 'Microcontroller basics — Arduino or ESP32 board, pins, power and safe wiring; the Arduino IDE and uploading a sketch; reading analog and digital sensor values; breadboard and circuit basics.',
-            tasks: 'Install the Arduino IDE and keep your board, sensors and cables ready. Connect the board, upload your first sketch and test your first sensor circuit — read the values on the Serial Monitor and note what the sensor outputs. Push your code to GitHub.',
-            deliver: 'Board connected and first sensor reading working, pushed to GitHub.'
+            plan: 'Create your free Tinkercad account, complete the Setup Checklist and run your first simulated Arduino circuit.',
+            study: 'How Tinkercad Circuits works — Components Panel, canvas, wiring and simulation controls; the simulated Arduino Uno R3 and its digital, analog and power pins; breadboard, LED, resistor and sensor basics; reading values on the Serial Monitor.',
+            tasks: 'Create your free Tinkercad account at tinkercad.com (follow the Tinkercad Setup & Simulation Guide in this document). Open Create → Circuits, place an Arduino Uno R3, breadboard, LED and resistor (or a temperature sensor), wire them, write your first sketch in the Code panel and press Start Simulation. Note the readings in the Serial Monitor. Export the code as a .INO file and push it to GitHub.',
+            deliver: 'Tinkercad account ready and first simulated circuit working (code + screenshot), pushed to GitHub.'
           },
           {
             title: 'Core build',
-            plan: 'Read sensor data, control outputs and build the main features of your device project; first code review.',
-            study: 'Reading sensor data reliably; controlling outputs such as LEDs, a buzzer or a relay; combining sensor input with logic and conditions; building a stable, well-wired circuit.',
-            tasks: 'Build the main features of your device project — for example read a sensor, decide with your code and control an output. Keep your code clean and commented, push it to GitHub and share your work for the first weekly code review; apply the written feedback you receive.',
-            deliver: 'Main device features working; first code review feedback applied.'
+            plan: 'Wire sensors and outputs in Tinkercad, write the Arduino code and build the main features of your project; first code review.',
+            study: 'Reading sensor data reliably in simulation — temperature (TMP36), light (photoresistor), distance (ultrasonic) or motion (PIR); controlling outputs such as LEDs, RGB LED, piezo buzzer, micro servo or relay; using if-conditions and thresholds; clean, commented Arduino code.',
+            tasks: 'Build the main features of your project in Tinkercad Circuits — for example read a sensor, apply a threshold in your code, show the value on the Serial Monitor or LCD 16x2 and switch an output (LED or buzzer) on and off. Test every feature with Start Simulation, change sensor values while running to check each condition, export the updated .INO file, push it to GitHub and share your work for the first weekly code review; apply the written feedback you receive.',
+            deliver: 'Main project features working in simulation; first code review feedback applied.'
           },
           {
-            title: 'Testing, polish & dashboard',
-            plan: 'Show live readings on a dashboard, test the prototype and fix issues; start the README.',
-            study: 'Showing live sensor readings on a dashboard or display; testing the prototype for accuracy and reliability; fixing wiring, sensor and code issues; documenting hardware projects.',
-            tasks: 'Build a dashboard that shows live readings from your device. Test the prototype carefully, fix wiring or code problems and make the readings stable. Start your project README — components used, circuit diagram or photo, how to run it and the features built.',
-            deliver: 'Tested prototype with dashboard and README draft; weekly review.'
+            title: 'Testing, polish & live readings',
+            plan: 'Show live readings on the Serial Monitor / LCD, test the simulation with different inputs and fix circuit or code issues; start the README.',
+            study: 'Presenting readings clearly on the Serial Monitor and LCD 16x2; testing a simulated circuit by changing sensor values during simulation; fixing wiring alerts, wrong pin numbers and logic errors; documenting an Arduino project.',
+            tasks: 'Complete the display part of your project so live readings are clearly visible on the Serial Monitor or LCD during simulation. Test with low, normal and high sensor values, check every output switches correctly and fix any wiring or code issues. Start your project README — components used, pin connections, how the circuit works, how to run the simulation in Tinkercad, the features built and a screenshot of the running circuit.',
+            deliver: 'Tested simulation with live readings and README draft; weekly review.'
           },
           {
             title: 'Final submission & evaluation',
-            plan: 'Finalise the prototype and README and submit the final ZIP as per the Final Submission Guide.',
-            study: 'The final review checklist — cleaning up the code, completing the README, testing from a fresh folder and packaging the ZIP correctly as per the Final Submission Guide.',
-            tasks: 'Finish the remaining improvements and complete your README with the circuit diagram or photo. Test the prototype once more using only the README steps. Push the final code to GitHub, then create one ZIP with all weekly tasks, the project code, the README and the circuit diagram or photos, and submit it on or before the end date on your Offer Letter.',
+            plan: 'Finalise the circuit and code, complete the README, copy your Tinkercad Share Link and submit the final ZIP as per the Final Submission Guide.',
+            study: 'The final review checklist — cleaning up the code and circuit layout, completing the README, copying the Tinkercad Share Link, exporting the .INO code and screenshots, and packaging the ZIP correctly as per the Final Submission Guide.',
+            tasks: 'Finish the remaining improvements. Set Privacy to Share Link (or Public), copy your Tinkercad project link and test it in a private window; export the final code as a .INO file and take clear screenshots of the circuit running and the Serial Monitor / LCD output. Complete your README with the Share Link, pin connections and screenshots. Push the final code to GitHub, create one ZIP with all weekly tasks, exported code, screenshots, README and link, and submit it on or before the end date on your Offer Letter.',
             deliver: 'Final submission evaluated; written performance evaluation and Completion Certificate on satisfactory completion.'
           }
         ]
@@ -4454,8 +4454,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
 .g-lead b{color:var(--navy);}
 .g-grid{display:grid; grid-template-columns:1fr 1fr; gap:1.8mm 2.6mm; margin:0 0 2.4mm;}
 .g-card{border:.6pt solid var(--line); border-left:2.2pt solid var(--blue); border-radius:1.2mm; background:var(--soft); padding:1.8mm 2.6mm; font-size:8.3pt; line-height:1.4;}
-.g-card b{display:block; font-family:'Sora',sans-serif; font-size:8pt; color:var(--navy); margin-bottom:.4mm;}
+.g-card > b{display:block; font-family:'Sora',sans-serif; font-size:8pt; color:var(--navy); margin-bottom:.4mm;}
 .g-card span{color:var(--slate);}
+.g-card span b{color:var(--ink); font-weight:600;}
 .g-week{border:.6pt solid var(--line); border-radius:1.4mm; padding:2mm 3mm 2.2mm; margin:0 0 2.2mm; background:#fff;}
 .g-week-h{display:flex; align-items:center; gap:2.4mm; margin:0 0 1.1mm; padding-bottom:.9mm; border-bottom:.6pt solid var(--line);}
 .g-week-h b{font-family:'Sora',sans-serif; font-size:9.6pt; font-weight:700; color:var(--navy);}
@@ -4464,6 +4465,29 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
 .g-week p:last-child{margin-bottom:0;}
 .g-week p b{color:var(--navy);}
 .g-week .mile{color:var(--navy); font-weight:600;}
+/* TINKERCAD GUIDE PAGE (compact so 4 steps + troubleshooting fit one A4 page) */
+.page-tc{padding:8mm 12mm 6mm;}
+.page-tc .g-head{margin-bottom:2mm; padding-bottom:1.4mm;}
+.page-tc .g-title{font-size:17pt; margin-bottom:1.2mm;}
+.page-tc .g-lead{font-size:8.7pt; line-height:1.4; margin-bottom:1.9mm;}
+.page-tc .l-sec{margin-bottom:1.6mm;}
+.page-tc .l-sec h2{margin-bottom:.7mm; padding-bottom:.45mm;}
+.page-tc .g-grid{gap:1.1mm 2.2mm; margin-bottom:1.5mm;}
+.page-tc .g-card{padding:1.2mm 2.4mm; font-size:7.85pt; line-height:1.32;}
+.page-tc .g-card > b{font-size:7.7pt; margin-bottom:.2mm;}
+.page-tc .r-box{font-size:7.9pt; line-height:1.36; padding:1.6mm 2.8mm; margin-bottom:1.4mm;}
+/* IoT standalone one-page brief & submission guide: compact so dense Tinkercad content stays on one A4 page */
+.page-letter.page-iot-doc{padding:7.5mm 12mm 5mm; font-size:8.7pt; line-height:1.4;}
+.page-iot-doc .l-title{margin:1.8mm 0 1.4mm;}
+.page-iot-doc .l-title h1{font-size:17pt;}
+.page-iot-doc .l-p{margin-bottom:1.6mm; font-size:8.8pt; line-height:1.42;}
+.page-iot-doc .l-sec{margin-bottom:1.6mm;}
+.page-iot-doc .l-sec h2{margin-bottom:.7mm; padding-bottom:.4mm;}
+.page-iot-doc .l-sec p{margin-bottom:.8mm; font-size:8.7pt; line-height:1.4;}
+.page-iot-doc .l-terms li{font-size:8.3pt; line-height:1.36; margin-bottom:.45mm;}
+.page-iot-doc .r-checks{gap:.8mm 5mm; margin-bottom:1.6mm;}
+.page-iot-doc .r-checks li{font-size:8.2pt; line-height:1.36;}
+.page-iot-doc .r-box{font-size:8.2pt; line-height:1.38; padding:1.6mm 3mm; margin-bottom:1.4mm;}
 /* Print */
 @page{ size:A4 portrait; margin:0; }
 @page letterPage{ size:A4 portrait; margin:0; }
@@ -4851,8 +4875,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
 </section>`;
       } else if (kind === 'brief') {
         var b = docBrief(d.domain);
+        var isIotDoc = docDomainKey(d.domain) === 'iot';
         page = `
-<section class="sheet page-letter" aria-label="Project Brief and Setup Checklist">
+<section class="sheet page-letter${isIotDoc ? ' page-iot-doc' : ''}" aria-label="Project Brief and Setup Checklist">
   <div class="l-head">
     <div class="brand">
       <img src="${base}assets/docs/logo.png" alt="InfyCortex Solution">
@@ -4885,15 +4910,15 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     <h2>Your Project Brief</h2>
     <p><b>Project:</b> ${esc(b.text)}</p>
     <p><b>Skills focus:</b> ${esc(b.skills)}</p>
-    <p><b>Outcome:</b> a working demo of your project, clean code and complete project documentation, submitted as one ZIP in Week 4.</p>
+    <p><b>Outcome:</b> ${isIotDoc ? 'a working simulated circuit in Tinkercad with clean Arduino code, a Tinkercad Share Link and complete project documentation, submitted as one ZIP in Week 4.' : 'a working demo of your project, clean code and complete project documentation, submitted as one ZIP in Week 4.'}</p>
     <p><b>Timeline:</b> you build the project step by step over four weeks, from the Setup Checklist in Week 1 to the final ZIP in Week 4.</p>
   </div>
   <div class="l-sec">
     <h2>What You Will Deliver</h2>
     <ol class="l-terms">
-      <li><b>Real project:</b> a project in your domain that you can showcase on GitHub and in your portfolio.</li>
+      <li>${isIotDoc ? '<b>Tinkercad project:</b> a simulated Arduino project with a Share Link that you can showcase on GitHub and in your portfolio.' : '<b>Real project:</b> a project in your domain that you can showcase on GitHub and in your portfolio.'}</li>
       <li><b>Weekly tasks:</b> learning tasks and project features completed every week, with code reviews and written feedback.</li>
-      <li><b>Project documentation:</b> a README written with our guidance that explains your project and how to run it.</li>
+      <li><b>Project documentation:</b> ${isIotDoc ? 'a README written with our guidance that explains your circuit, the components and pin connections, and how to run the simulation.' : 'a README written with our guidance that explains your project and how to run it.'}</li>
       <li><b>Weekly progress report:</b> a short 3-line update on WhatsApp every week so we can follow your progress and help early.</li>
       <li><b>Final evaluation:</b> a written performance evaluation and your Completion Certificate after successful evaluation.</li>
     </ol>
@@ -4904,22 +4929,25 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       <li><b>Self-paced study:</b> study the week's topics from the Study Material and build your project about 2–3 hours per day.</li>
       <li><b>Weekly code review:</b> share the week's work with us and apply the written feedback you receive.</li>
       <li><b>Weekly progress report:</b> send a short 3-line progress report on WhatsApp at +91 90214 96257 every week.</li>
-      <li><b>Backup your work:</b> push your project code to GitHub at the end of every week.</li>
+      <li><b>Backup your work:</b> push your ${isIotDoc ? 'exported .INO code, README and screenshots' : 'project code'} to GitHub at the end of every week.</li>
       <li><b>Help &amp; questions:</b> email hello@infycortex.com or message us on WhatsApp with what you tried and a screenshot of any error.</li>
     </ol>
   </div>
   <div class="l-sec">
     <h2>Setup Checklist — complete in Week 1</h2>
     <ul class="r-checks">
-      <li>Laptop or desktop with a stable internet connection.</li>
+      <li>Laptop or desktop with a stable internet connection${isIotDoc ? ' (Chrome or Edge browser recommended)' : ''}.</li>
       <li>About 2–3 hours per day for the next 4 weeks.</li>
       <li>An active email address for documents and updates.</li>
       <li>WhatsApp for your weekly 3-line progress report.</li>
       <li>A GitHub account to host your project code.</li>
+      ${isIotDoc ? '<li>A free Tinkercad account created at tinkercad.com — see the Tinkercad Setup &amp; Simulation Guide in the Internship Program Guide.</li>' : ''}
       <li class="wide">${esc(b.setup)}</li>
     </ul>
   </div>
-  <div class="r-box"><b>Final submission (Week 4):</b> put all weekly tasks, your final project code and the project documentation in one ZIP named <span class="r-mono">${esc(d.zipName)}</span>, and submit it by <b>${esc(fmtLongDate(d.endDate))}</b> as per the Final Submission Guide.</div>
+  <div class="r-box">${isIotDoc
+    ? '<b>Final submission (Week 4):</b> put all weekly tasks, your exported Arduino code (.ino), simulation screenshots and the project documentation in one ZIP named <span class="r-mono">' + esc(d.zipName) + '</span>, add your Tinkercad Share Link in the README, and submit it by <b>' + esc(fmtLongDate(d.endDate)) + '</b> as per the Final Submission Guide.'
+    : '<b>Final submission (Week 4):</b> put all weekly tasks, your final project code and the project documentation in one ZIP named <span class="r-mono">' + esc(d.zipName) + '</span>, and submit it by <b>' + esc(fmtLongDate(d.endDate)) + '</b> as per the Final Submission Guide.'}</div>
   <div class="l-spacer"></div>
   <div class="l-foot">
     <span><b>InfyCortex Solution</b> &nbsp;·&nbsp; Think. Build. Deliver.</span>
@@ -4991,8 +5019,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
   </div>
 </section>`;
       } else if (kind === 'guide') {
+        var isIotG = docDomainKey(d.domain) === 'iot';
         page = `
-<section class="sheet page-letter" aria-label="Final Submission Guide">
+<section class="sheet page-letter${isIotG ? ' page-iot-doc' : ''}" aria-label="Final Submission Guide">
   <div class="l-head">
     <div class="brand">
       <img src="${base}assets/docs/logo.png" alt="InfyCortex Solution">
@@ -5020,36 +5049,52 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     <span class="sub">${esc(d.course)}</span><br>
     <span class="ct">${esc(d.email)} &nbsp;·&nbsp; ${esc(d.phone)}</span>
   </p>
-  <p class="l-p">Dear ${esc(first)}, your final submission for the One-Month Internship Program in <b>${esc(d.domain)}</b> is due by <b>${esc(fmtLongDate(d.endDate))}</b>. Follow this guide to prepare your files and submit them correctly.</p>
+  <p class="l-p">Dear ${esc(first)}, your final submission for the One-Month Internship Program in <b>${esc(d.domain)}</b> is due by <b>${esc(fmtLongDate(d.endDate))}</b>. Follow this guide to prepare your files and submit them correctly.${isIotG ? ' Your project is built in Tinkercad Circuits, so your submission must include your <b>Tinkercad Share Link</b> and simulation screenshots.' : ''}</p>
   <div class="l-sec">
     <h2>What goes in your final ZIP</h2>
     <ol class="l-terms">
       <li><b>All weekly tasks:</b> every task and exercise you completed during the four weeks.</li>
-      <li><b>Final project:</b> the complete source code of your project.</li>
-      <li><b>Project documentation:</b> a README that explains what your project does, the tools and technologies used, the steps to run it and the features you built. Add screenshots of your project if possible.</li>
+      ${isIotG
+        ? '<li><b>Tinkercad project link:</b> your Share Link at the top of the README — we will open it to check your final circuit and code. Keep Privacy set to Share Link or Public until evaluation is complete.</li>' +
+          '<li><b>Arduino code:</b> the exported <span class="r-mono">.ino</span> file of your final sketch (Export → Download as .INO).</li>' +
+          '<li><b>Simulation proof:</b> screenshots of the final circuit running with the outputs ON, and of the Serial Monitor / LCD readings.</li>' +
+          '<li><b>Project documentation:</b> a README that explains what your project does, the components and pin connections, how the circuit works, the steps to run the simulation in Tinkercad, the features you built and the screenshot list.</li>'
+        : '<li><b>Final project:</b> the complete source code of your project.</li>' +
+          '<li><b>Project documentation:</b> a README that explains what your project does, the tools and technologies used, the steps to run it and the features you built. Add screenshots of your project if possible.</li>'}
       <li><b>Your details:</b> your full name, college, course and domain at the top of the README.</li>
     </ol>
   </div>
   <div class="l-sec">
     <h2>How to name and send it</h2>
-    <p>Zip everything into one file named <span class="r-mono">${esc(d.zipName)}</span> and email it to <b>hello@infycortex.com</b>${d.email ? ' from your registered email address (<b>' + esc(d.email) + '</b>)' : ''} on or before <b>${esc(fmtLongDate(d.endDate))}</b>.</p>
+    <p>Zip everything into one file named <span class="r-mono">${esc(d.zipName)}</span> and email it to <b>hello@infycortex.com</b>${d.email ? ' from your registered email address (<b>' + esc(d.email) + '</b>)' : ''} on or before <b>${esc(fmtLongDate(d.endDate))}</b>.${isIotG ? ' Put your Tinkercad Share Link on the top lines of the README.' : ''}</p>
     <p>If the ZIP is too large for email, upload it to Google Drive and send the share link on WhatsApp at <b>+91 90214 96257</b>.</p>
   </div>
   <div class="l-sec">
     <h2>Final week — step by step</h2>
     <ol class="l-terms">
-      <li><b>Finish:</b> complete the remaining project features and all weekly tasks.</li>
-      <li><b>Document:</b> write the README with what your project does, the tools used, how to run it and the features you built.</li>
-      <li><b>Test:</b> run your project from a fresh folder using only the steps written in your README.</li>
-      <li><b>Back up:</b> push your code to GitHub and keep a copy of the ZIP on Google Drive.</li>
-      <li><b>Submit:</b> email the ZIP on or before the due date and send your final 3-line report on WhatsApp.</li>
+      ${isIotG
+        ? '<li><b>Finish:</b> complete the remaining project features and all weekly tasks, and tidy your circuit layout and code.</li>' +
+          '<li><b>Share &amp; export:</b> set Privacy → Share Link (or Public) and copy the link; test it in a private window. Export → Download as .INO and take final screenshots of the running circuit and Serial Monitor / LCD.</li>' +
+          '<li><b>Document:</b> write the README — what the project does, components and pin connections, how the circuit works, how to run the simulation using your Tinkercad link, the features and screenshots.</li>' +
+          '<li><b>Test:</b> open your Tinkercad Share Link in a fresh browser window and run the simulation using only the steps written in your README.</li>' +
+          '<li><b>Back up:</b> push the .ino code, README and screenshots to GitHub and keep a copy of the ZIP on Google Drive.</li>' +
+          '<li><b>Submit:</b> email the ZIP on or before the due date and send your final 3-line report on WhatsApp.</li>'
+        : '<li><b>Finish:</b> complete the remaining project features and all weekly tasks.</li>' +
+          '<li><b>Document:</b> write the README with what your project does, the tools used, how to run it and the features you built.</li>' +
+          '<li><b>Test:</b> run your project from a fresh folder using only the steps written in your README.</li>' +
+          '<li><b>Back up:</b> push your code to GitHub and keep a copy of the ZIP on Google Drive.</li>' +
+          '<li><b>Submit:</b> email the ZIP on or before the due date and send your final 3-line report on WhatsApp.</li>'}
     </ol>
   </div>
   <div class="l-sec">
     <h2>Before you submit — checklist</h2>
     <ul class="r-checks one">
-      <li>The ZIP opens correctly and has all weekly tasks, the final project and the README.</li>
-      <li>The project runs using the steps written in your README.</li>
+      ${isIotG
+        ? '<li>The ZIP opens correctly and has all weekly tasks, the exported .ino code, simulation screenshots, the README and the Tinkercad link.</li>' +
+          '<li>Your Tinkercad Share Link opens in a private window and runs the final circuit, and the link is at the top of the README.</li>' +
+          '<li>The README explains the circuit, components, pin connections and how to run the simulation.</li>'
+        : '<li>The ZIP opens correctly and has all weekly tasks, the final project and the README.</li>' +
+          '<li>The project runs using the steps written in your README.</li>'}
       <li>No passwords, API keys or private data are inside the ZIP.</li>
       <li>The ZIP is named <span class="r-mono">${esc(d.zipName)}</span>.</li>
       <li>Your weekly 3-line progress reports are sent on WhatsApp.</li>
@@ -5073,7 +5118,12 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         var zipExample = 'ICS-INT-YYYY-NNN_YourName_' + short + '.zip';
         var learnParas = String((DOC_DEFAULTS[key] || DOC_DEFAULTS.general).learning || '').split(/\n\s*\n/).map(function (t) { return t.trim(); }).filter(Boolean);
         var learnHtml = learnParas.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
-        var TOTAL = 6;
+        var isIot = key === 'iot';
+        var TOTAL = isIot ? 7 : 6;
+        var p6No = isIot ? 7 : 6;
+        var zipBox = isIot
+          ? '<b>Final submission (Week 4):</b> put all weekly tasks, your exported Arduino code (<span class="r-mono">.ino</span>), simulation screenshots and the project documentation in one ZIP named <span class="r-mono">' + esc(zipExample) + '</span> (use your Offer Reference with “/” written as “-”), and add your Tinkercad Share Link in the README. Submit it on or before the end date printed on your Offer Letter, as per the Final Submission Guide in Part 4 of this guide.'
+          : '<b>Final submission (Week 4):</b> put all weekly tasks, your final project code and the project documentation in one ZIP named <span class="r-mono">' + esc(zipExample) + '</span> (use your Offer Reference with “/” written as “-”) and submit it on or before the end date printed on your Offer Letter, as per the Final Submission Guide in Part 4 of this guide.';
         var guideHead = `
   <div class="g-head">
     <span class="g-l"><img src="${base}assets/docs/logo.png" alt="InfyCortex Solution"> InfyCortex Solution · Internship Program Guide</span>
@@ -5122,7 +5172,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     <h1>Internship Program Guide</h1>
     <p>One-Month Internship Program &nbsp;·&nbsp; ${esc(domain)}</p>
   </div>
-  <p class="l-p">This guide is common for every intern in the <b>${esc(domain)}</b> domain. It brings together everything you need for the four weeks — your <b>Schedule, Syllabus, Project Brief &amp; Setup Checklist and Final Submission Guide</b>. Your exact start and end dates are printed on your <b>Offer Letter</b>; inside this guide the program is organised simply as <b>Week 1, Week 2, Week 3 and Week 4</b>.</p>
+  <p class="l-p">This guide is common for every intern in the <b>${esc(domain)}</b> domain. It brings together everything you need for the four weeks — your <b>Schedule, Syllabus, Project Brief &amp; Setup Checklist and Final Submission Guide</b>. Your exact start and end dates are printed on your <b>Offer Letter</b>; inside this guide the program is organised simply as <b>Week 1, Week 2, Week 3 and Week 4</b>.${isIot ? ' <b>All practical work for this domain is done in Tinkercad Circuits</b> — a free, browser-based circuit simulator — so no hardware is needed.' : ''}</p>
   <div class="l-sec">
     <h2>Program at a Glance</h2>
     <table class="l-details">
@@ -5130,6 +5180,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         <tr><td class="k">Program</td><td class="v">One-Month Internship Program (4 weeks)</td></tr>
         <tr><td class="k">Domain</td><td class="v">${esc(domain)}</td></tr>
         <tr><td class="k">Mode</td><td class="v">Fully online · self-paced</td></tr>
+        ${isIot ? '<tr><td class="k">Tools</td><td class="v">Tinkercad Circuits — free browser-based circuit simulator (no hardware needed)</td></tr>' : ''}
         <tr><td class="k">Commitment</td><td class="v">About 2–3 hours per day for 4 weeks</td></tr>
         <tr><td class="k">Weekly rhythm</td><td class="v">Weekly code review with written feedback + 3-line WhatsApp progress report</td></tr>
         <tr><td class="k">Final submission</td><td class="v">One ZIP in Week 4, on or before the end date on your Offer Letter</td></tr>
@@ -5143,20 +5194,21 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     <div class="g-grid">
       <div class="g-card"><b>1 · Internship Schedule</b><span>Your four-week roadmap from Week 1 to Week 4, the weekly rhythm and the 3-line progress report format.</span></div>
       <div class="g-card"><b>2 · Internship Syllabus</b><span>What you learn each week, the topics covered, the milestone you deliver and a detailed week-by-week plan.</span></div>
-      <div class="g-card"><b>3 · Project Brief &amp; Setup Checklist</b><span>The project you will build, the skills you will use, what you will deliver and how you will be guided.</span></div>
+      <div class="g-card"><b>3 · Project Brief &amp; Setup Checklist</b><span>${isIot ? 'The project you will build, Tinkercad account setup and simulation steps, and the Week 1 checklist.' : 'The project you will build, the skills you will use, what you will deliver and how you will be guided.'}</span></div>
       <div class="g-card"><b>4 · Final Submission Guide</b><span>What goes in your final ZIP, how to name and send it and the checklist to complete before you submit.</span></div>
     </div>
   </div>
   <div class="l-sec">
     <h2>How the Program Works</h2>
     <ol class="l-terms">
-      <li><b>Week 1 · Setup &amp; start:</b> complete the Setup Checklist, set up your tools and begin the first module of your project.</li>
+      <li><b>Week 1 · Setup &amp; start:</b> complete the Setup Checklist, ${isIot ? 'create your free Tinkercad account and run your first simulated circuit' : 'set up your tools and begin the first module of your project'}.</li>
       <li><b>Every week · Learn &amp; build:</b> study the topics of the week, complete the Roadmap tasks and build your project step by step, about 2–3 hours per day.</li>
       <li><b>Every week · Review &amp; report:</b> share your work for a weekly code review with written feedback, and send a short 3-line progress report on WhatsApp at +91 90214 96257.</li>
       <li><b>Week 4 · Final submission:</b> finalise your project and documentation, put everything in one ZIP and submit it as per the Final Submission Guide.</li>
       <li><b>After submission · Evaluation:</b> your weekly work and final project are evaluated. On satisfactory performance you receive a written performance evaluation and your Completion Certificate.</li>
     </ol>
   </div>
+  ${isIot ? '<div class="r-box"><b>No hardware needed:</b> everything you build, wire, code and test in this domain is done in <b>Tinkercad Circuits</b> at tinkercad.com (free, browser-based, from Autodesk). Do not buy an Arduino board, sensors or any components — the Arduino Uno, sensors and displays are simulated online. See the <b>Tinkercad Setup &amp; Simulation Guide</b> on page 6.</div>' : ''}
   <div class="l-spacer"></div>
   ${guideFoot(1)}
 </section>`;
@@ -5179,7 +5231,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       <li><b>Daily study:</b> spend about 2–3 hours per day on the topics of the week and your project.</li>
       <li><b>Weekly code review:</b> share your work of the week for a code review and apply the written feedback you receive.</li>
       <li><b>Weekly progress report:</b> send a short 3-line progress report on WhatsApp at <b>+91 90214 96257</b> every week.</li>
-      <li><b>Back up your work:</b> push your project code to GitHub at the end of every week.</li>
+      <li><b>Back up your work:</b> ${isIot ? 'push your exported .INO code, README and screenshots to GitHub at the end of every week.' : 'push your project code to GitHub at the end of every week.'}</li>
       <li><b>Evaluation:</b> after Week 4 and your final submission, your weekly work and final project are evaluated and your Completion Certificate is issued on satisfactory performance.</li>
     </ol>
   </div>
@@ -5187,12 +5239,12 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     <h2>Weekly Progress Report — 3 Lines on WhatsApp</h2>
     <div class="g-grid">
       <div class="g-card"><b>Line 1 · What I learned</b><span>The topics you studied this week.</span></div>
-      <div class="g-card"><b>Line 2 · What I built</b><span>The tasks or features you completed — add your GitHub link.</span></div>
+      <div class="g-card"><b>Line 2 · What I built</b><span>${isIot ? 'The tasks or features you completed — add your GitHub link and Tinkercad Share Link.' : 'The tasks or features you completed — add your GitHub link.'}</span></div>
       <div class="g-card"><b>Line 3 · Next step or blocker</b><span>What you will do next and anything you need help with.</span></div>
       <div class="g-card"><b>Where to send it</b><span>WhatsApp +91 90214 96257, every week of the program.</span></div>
     </div>
   </div>
-  <div class="r-box"><b>Final submission (Week 4):</b> put all weekly tasks, your final project code and the project documentation in one ZIP named <span class="r-mono">${esc(zipExample)}</span> (use your Offer Reference with “/” written as “-”) and submit it on or before the end date printed on your Offer Letter, as per the Final Submission Guide in Part 4 of this guide.</div>
+  <div class="r-box">${zipBox}</div>
   <div class="l-spacer"></div>
   ${guideFoot(2)}
 </section>`;
@@ -5217,7 +5269,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     <h2>How You Will Learn</h2>
     <ol class="l-terms">
       <li><b>Self-paced study:</b> study the topics of the week from the Study Material and take notes at your own pace.</li>
-      <li><b>Hands-on tasks:</b> complete the Roadmap tasks of the week and build your project feature by feature.</li>
+      <li><b>Hands-on tasks:</b> ${isIot ? 'complete the Roadmap tasks of the week in Tinkercad Circuits and build your project feature by feature.' : 'complete the Roadmap tasks of the week and build your project feature by feature.'}</li>
       <li><b>Weekly code review:</b> share your work of the week and apply the written feedback you receive.</li>
       <li><b>Weekly progress report:</b> send a short 3-line progress report on WhatsApp at +91 90214 96257 every week.</li>
       <li><b>Final submission:</b> finish all tasks and submit your project ZIP on or before the end date on your Offer Letter, as per the Final Submission Guide.</li>
@@ -5247,15 +5299,15 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     <h2>Your Project Brief</h2>
     <p><b>Project:</b> ${esc(b.text)}</p>
     <p><b>Skills focus:</b> ${esc(b.skills)}</p>
-    <p><b>Outcome:</b> a working demo of your project, clean code and complete project documentation, submitted as one ZIP in Week 4.</p>
+    <p><b>Outcome:</b> ${isIot ? 'a working simulated circuit in Tinkercad with clean Arduino code, a Tinkercad Share Link and complete project documentation, submitted as one ZIP in Week 4.' : 'a working demo of your project, clean code and complete project documentation, submitted as one ZIP in Week 4.'}</p>
     <p><b>Timeline:</b> you build the project step by step over four weeks — from the Setup Checklist in Week 1 to the final ZIP in Week 4. Your calendar dates are printed on your Offer Letter.</p>
   </div>
   <div class="l-sec">
     <h2>What You Will Deliver</h2>
     <ol class="l-terms">
-      <li><b>Real project:</b> a project in your domain that you can showcase on GitHub and in your portfolio.</li>
+      <li>${isIot ? '<b>Tinkercad project:</b> a simulated Arduino project with a Share Link that you can showcase on GitHub and in your portfolio.' : '<b>Real project:</b> a project in your domain that you can showcase on GitHub and in your portfolio.'}</li>
       <li><b>Weekly tasks:</b> learning tasks and project features completed every week, with code reviews and written feedback.</li>
-      <li><b>Project documentation:</b> a README written with our guidance that explains your project and how to run it.</li>
+      <li><b>Project documentation:</b> ${isIot ? 'a README written with our guidance that explains your circuit, the components and pin connections, and how to run the simulation.' : 'a README written with our guidance that explains your project and how to run it.'}</li>
       <li><b>Weekly progress report:</b> a short 3-line update on WhatsApp every week so we can follow your progress and help early.</li>
       <li><b>Final evaluation:</b> a written performance evaluation and your Completion Certificate after successful evaluation.</li>
     </ol>
@@ -5266,60 +5318,128 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       <li><b>Self-paced study:</b> study the topics of the week and build your project about 2–3 hours per day.</li>
       <li><b>Weekly code review:</b> share the work of the week with us and apply the written feedback you receive.</li>
       <li><b>Weekly progress report:</b> send a short 3-line progress report on WhatsApp at +91 90214 96257 every week.</li>
-      <li><b>Back up your work:</b> push your project code to GitHub at the end of every week.</li>
+      <li><b>Back up your work:</b> ${isIot ? 'push your exported .INO code, README and screenshots to GitHub at the end of every week.' : 'push your project code to GitHub at the end of every week.'}</li>
       <li><b>Help &amp; questions:</b> email hello@infycortex.com or message us on WhatsApp +91 90214 96257 with what you tried and a screenshot of any error.</li>
     </ol>
   </div>
   <div class="l-sec">
     <h2>Setup Checklist — complete in Week 1</h2>
     <ul class="r-checks">
-      <li>Laptop or desktop with a stable internet connection.</li>
+      <li>Laptop or desktop with a stable internet connection${isIot ? ' (Chrome or Edge browser recommended)' : ''}.</li>
       <li>About 2–3 hours per day for the next 4 weeks.</li>
       <li>An active email address for documents and updates.</li>
       <li>WhatsApp for your weekly 3-line progress report.</li>
       <li>A GitHub account to host your project code.</li>
-      <li class="wide">${esc(b.setup)}</li>
+      <li class="wide">${isIot ? 'A free Tinkercad account created at tinkercad.com — follow Steps 1–6 in the Tinkercad Setup &amp; Simulation Guide on page 6.' : esc(b.setup)}</li>
+      ${isIot ? '<li class="wide">' + esc(b.setup) + '</li>' : ''}
     </ul>
   </div>
-  <div class="r-box"><b>Final submission (Week 4):</b> put all weekly tasks, your final project code and the project documentation in one ZIP named <span class="r-mono">${esc(zipExample)}</span>, and submit it on or before the end date printed on your Offer Letter, as per the Final Submission Guide in Part 4 of this guide.</div>
+  <div class="r-box">${zipBox}</div>
   <div class="l-spacer"></div>
   ${guideFoot(5)}
 </section>`;
+        var p5b = '';
+        if (isIot) {
+          p5b = `
+<section class="sheet page-letter guide-page page-tc" aria-label="Tinkercad Setup and Simulation Guide">
+  ${guideHead}
+  <p class="g-part">Part 3 · Tinkercad Guide</p>
+  <h1 class="g-title">Tinkercad Setup &amp; Simulation Guide</h1>
+  <p class="g-lead">All practical work in the <b>IoT &amp; Embedded Systems</b> internship is done in <b>Tinkercad Circuits</b> — a free, browser-based circuit simulator from Autodesk. You do not need any physical hardware: you will place components, wire them, write Arduino code and run the simulation online. Complete these steps in Week 1 and follow them every week.</p>
+  <div class="l-sec">
+    <h2>Step 1 · Create Your Free Tinkercad Account</h2>
+    <div class="g-grid">
+      <div class="g-card"><b>1 · Open tinkercad.com</b><span>Use Chrome or Edge on a laptop or desktop. Tinkercad is free — no installation and no payment.</span></div>
+      <div class="g-card"><b>2 · Press Sign Up</b><span>On “How will you use Tinkercad?” choose <b>On your own → Create a personal account</b>.</span></div>
+      <div class="g-card"><b>3 · Sign up with email or Google</b><span>Use your email address, or continue with Google, Microsoft, Apple or Facebook.</span></div>
+      <div class="g-card"><b>4 · Verify &amp; accept</b><span>Confirm your date of birth, accept the Terms of Service and verify your email if asked.</span></div>
+      <div class="g-card"><b>5 · Sign In</b><span>Sign in at tinkercad.com — your dashboard opens with your designs.</span></div>
+      <div class="g-card"><b>6 · Create → Circuits</b><span>Press <b>Create → Circuits</b> to open the Circuits Workspace — your lab for all four weeks.</span></div>
+    </div>
+  </div>
+  <div class="l-sec">
+    <h2>Step 2 · Build &amp; Wire Your Circuit</h2>
+    <div class="g-grid">
+      <div class="g-card"><b>1 · Place components</b><span>Drag an <b>Arduino Uno R3</b> and a <b>Breadboard</b> onto the canvas. Search the Components Panel for parts and drag them out.</span></div>
+      <div class="g-card"><b>2 · Wire the circuit</b><span>Drag from one connection dot to another (e.g. LED → 220 Ω resistor → D13; other leg → GND). Select a wire and press 0–9 to colour it.</span></div>
+      <div class="g-card"><b>3 · Inputs &amp; outputs</b><span>Outputs: LED, RGB LED, Piezo buzzer, Micro servo, Relay, LCD 16x2. Sensors: TMP36 temperature, Photoresistor, Ultrasonic, PIR motion, Soil moisture.</span></div>
+      <div class="g-card"><b>4 · Set values &amp; check alerts</b><span>Select a part to set its value (e.g. 220 Ω resistor). A red alert icon on a component points to a wiring problem.</span></div>
+    </div>
+  </div>
+  <div class="l-sec">
+    <h2>Step 3 · Write Code, Simulate &amp; See Live Readings</h2>
+    <div class="g-grid">
+      <div class="g-card"><b>1 · Open Code &amp; write logic</b><span>Press <b>Code</b>, then choose <b>Blocks</b>, <b>Blocks + Text</b> or <b>Text</b> (C++). Read sensors, use if-conditions and control outputs; <span class="r-mono">Serial.println(value)</span> shows readings.</span></div>
+      <div class="g-card"><b>2 · Press Start Simulation</b><span>LEDs light up, motors turn and sensors respond — your code runs against the circuit in real time.</span></div>
+      <div class="g-card"><b>3 · Test every condition</b><span>While simulating, click a pushbutton, drag a potentiometer or select a sensor to change its value and test all cases.</span></div>
+      <div class="g-card"><b>4 · Serial Monitor</b><span>Press <b>Serial Monitor</b> at the bottom of the code panel to watch live readings. Press <b>Stop Simulation</b> to edit again.</span></div>
+    </div>
+  </div>
+  <div class="l-sec">
+    <h2>Step 4 · Share Link &amp; Export Code (for Submission)</h2>
+    <div class="g-grid">
+      <div class="g-card"><b>1 · Rename &amp; set Share Link</b><span>Rename the design (e.g. OfferRef — Project name). Dashboard → hover the design → gear icon (<b>Properties</b>) → Privacy → <b>Share Link</b> (or Public) → <b>Save changes</b>.</span></div>
+      <div class="g-card"><b>2 · Copy &amp; test the link</b><span>Open the design page, scroll down, press <b>Copy Link</b>, then open the link in a private window to confirm it works.</span></div>
+      <div class="g-card"><b>3 · Export the code (.ino)</b><span>In the editor press <b>Export</b> above the code panel → <b>Download as .INO</b> and save the file with your project.</span></div>
+      <div class="g-card"><b>4 · Screenshots &amp; backup</b><span>Capture the running circuit, code panel and Serial Monitor / LCD output. Push the .ino file, README and screenshots to GitHub every week.</span></div>
+    </div>
+  </div>
+  <div class="r-box"><b>Troubleshooting:</b> if a part shows a red alert, recheck its wiring, polarity and pin numbers. If Privacy options are missing, your account is in Safe Mode (class-managed) — create a personal account with your own email. The simulation is a close approximation of real electronics, so double-check wiring and component values. Still stuck? WhatsApp a screenshot to +91 90214 96257.</div>
+  <div class="l-spacer"></div>
+  ${guideFoot(6)}
+</section>`;
+        }
         var p6 = `
 <section class="sheet page-letter guide-page" aria-label="Final Submission Guide">
   ${guideHead}
   <p class="g-part">Part 4</p>
   <h1 class="g-title">Final Submission Guide</h1>
-  <p class="g-lead">Your final submission for the One-Month Internship Program in <b>${esc(domain)}</b> is due in <b>Week 4</b> — on or before the end date printed on your <b>Offer Letter</b>. Follow this guide to prepare your files and submit them correctly.</p>
+  <p class="g-lead">Your final submission for the One-Month Internship Program in <b>${esc(domain)}</b> is due in <b>Week 4</b> — on or before the end date printed on your <b>Offer Letter</b>. Follow this guide to prepare your files and submit them correctly.${isIot ? ' Your project is built in Tinkercad Circuits, so your submission must include your <b>Tinkercad Share Link</b> and simulation screenshots.' : ''}</p>
   <div class="l-sec">
     <h2>What Goes in Your Final ZIP</h2>
     <ol class="l-terms">
       <li><b>All weekly tasks:</b> every task and exercise you completed during the four weeks.</li>
-      <li><b>Final project:</b> the complete source code of your project (for hardware projects, include the circuit diagram or photo of your setup).</li>
-      <li><b>Project documentation:</b> a README that explains what your project does, the tools and technologies used, the steps to run it and the features you built. Add screenshots of your project if possible.</li>
+      ${isIot
+        ? '<li><b>Tinkercad project link:</b> your Share Link at the top of the README (and in a <span class="r-mono">link.txt</span> file) — we will open it to check your final circuit and code. Keep Privacy set to Share Link or Public until evaluation is complete.</li>' +
+          '<li><b>Arduino code:</b> the exported <span class="r-mono">.ino</span> file of your final sketch (Export → Download as .INO), clean and commented.</li>' +
+          '<li><b>Simulation proof:</b> clear screenshots of your final circuit running in simulation with the outputs ON, and of the Serial Monitor / LCD readings.</li>' +
+          '<li><b>Project documentation:</b> a README that explains what your project does, the components used, the pin connections, how the circuit works, the steps to run the simulation in Tinkercad, the features you built and the screenshot list.</li>'
+        : '<li><b>Final project:</b> the complete source code of your project (for hardware projects, include the circuit diagram or photo of your setup).</li>' +
+          '<li><b>Project documentation:</b> a README that explains what your project does, the tools and technologies used, the steps to run it and the features you built. Add screenshots of your project if possible.</li>'}
       <li><b>Your details:</b> your full name, college, course, domain and Offer reference at the top of the README.</li>
     </ol>
   </div>
   <div class="l-sec">
     <h2>How to Name and Send It</h2>
-    <p>Zip everything into one file named <span class="r-mono">${esc(zipExample)}</span> — replace <span class="r-mono">YYYY-NNN</span> with your own Offer Reference (write “/” as “-”) and <span class="r-mono">YourName</span> with your name. Email it to <b>hello@infycortex.com</b> from your registered email address, on or before the end date printed on your Offer Letter (end of Week 4).</p>
+    <p>Zip everything into one file named <span class="r-mono">${esc(zipExample)}</span> — replace <span class="r-mono">YYYY-NNN</span> with your own Offer Reference (write “/” as “-”) and <span class="r-mono">YourName</span> with your name. Email it to <b>hello@infycortex.com</b> from your registered email address, on or before the end date printed on your Offer Letter (end of Week 4).${isIot ? ' Put your <b>Tinkercad Share Link</b> on the top lines of the README so we can open and run your circuit during evaluation.' : ''}</p>
     <p>If the ZIP is too large for email, upload it to Google Drive and send the share link on WhatsApp at <b>+91 90214 96257</b>.</p>
   </div>
   <div class="l-sec">
     <h2>Final Week — Step by Step</h2>
     <ol class="l-terms">
-      <li><b>Finish:</b> complete the remaining project features and all weekly tasks.</li>
-      <li><b>Document:</b> write the README with what your project does, the tools used, how to run it and the features you built.</li>
-      <li><b>Test:</b> run your project from a fresh folder using only the steps written in your README.</li>
-      <li><b>Back up:</b> push your code to GitHub and keep a copy of the ZIP on Google Drive.</li>
-      <li><b>Submit:</b> email the ZIP on or before the end date on your Offer Letter and send your final 3-line report on WhatsApp.</li>
+      ${isIot
+        ? '<li><b>Finish:</b> complete the remaining project features and all weekly tasks, and tidy your circuit layout, pin connections and code comments.</li>' +
+          '<li><b>Share &amp; export:</b> set Privacy → Share Link (or Public) and copy the link; test it in a private window. Export → Download as .INO and take final screenshots — simulation running with outputs ON, code panel and Serial Monitor / LCD.</li>' +
+          '<li><b>Document:</b> write the README — what the project does, components and pin connections, how the circuit works, how to run the simulation using your Tinkercad link, the features and screenshots.</li>' +
+          '<li><b>Test:</b> open your Tinkercad Share Link in a fresh browser window and run the simulation using only the steps written in your README.</li>' +
+          '<li><b>Back up:</b> push the .ino code, README and screenshots to GitHub and keep a copy of the ZIP on Google Drive.</li>' +
+          '<li><b>Submit:</b> email the ZIP on or before the end date on your Offer Letter and send your final 3-line report on WhatsApp.</li>'
+        : '<li><b>Finish:</b> complete the remaining project features and all weekly tasks.</li>' +
+          '<li><b>Document:</b> write the README with what your project does, the tools used, how to run it and the features you built.</li>' +
+          '<li><b>Test:</b> run your project from a fresh folder using only the steps written in your README.</li>' +
+          '<li><b>Back up:</b> push your code to GitHub and keep a copy of the ZIP on Google Drive.</li>' +
+          '<li><b>Submit:</b> email the ZIP on or before the end date on your Offer Letter and send your final 3-line report on WhatsApp.</li>'}
     </ol>
   </div>
   <div class="l-sec">
     <h2>Before You Submit — Checklist</h2>
     <ul class="r-checks one">
-      <li>The ZIP opens correctly and has all weekly tasks, the final project and the README.</li>
-      <li>The project runs using the steps written in your README.</li>
+      ${isIot
+        ? '<li>The ZIP opens correctly and has all weekly tasks, the exported .ino code, simulation screenshots, the README and the Tinkercad link.</li>' +
+          '<li>Your Tinkercad Share Link opens in a private window and runs the final circuit, and the link is written at the top of the README.</li>' +
+          '<li>The README explains the circuit, components, pin connections and how to run the simulation.</li>'
+        : '<li>The ZIP opens correctly and has all weekly tasks, the final project and the README.</li>' +
+          '<li>The project runs using the steps written in your README.</li>'}
       <li>No passwords, API keys or private data are inside the ZIP.</li>
       <li>The ZIP is named in the pattern <span class="r-mono">${esc(zipExample)}</span> with your own Offer Reference and name.</li>
       <li>Your weekly 3-line progress reports are sent on WhatsApp.</li>
@@ -5328,9 +5448,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
   </div>
   <div class="r-box"><b>After you submit:</b> we review your weekly work and final project. If anything needs a correction, we reply by email with the exact fix list. After satisfactory evaluation, your Completion Certificate and written performance evaluation are sent to you by email. For any questions, email hello@infycortex.com or WhatsApp +91 90214 96257.</div>
   <div class="l-spacer"></div>
-  ${guideFoot(6)}
+  ${guideFoot(p6No)}
 </section>`;
-        page = p1 + p2 + p3 + p4 + p5 + p6;
+        page = p1 + p2 + p3 + p4 + p5 + p5b + p6;
       } else {
         var tParas = String(d.thankMessage || '').split(/\n\s*\n/).map(function (t) { return t.trim(); }).filter(Boolean);
         if (!tParas.length) tParas = [defaultThankMessage(null, d.service, d.projectTitle)];

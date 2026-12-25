@@ -1117,6 +1117,13 @@
 
       <!-- Enquiries -->
       <div id="panelEnquiries" hidden>
+        <div class="stats">
+          <div class="stat"><span>Total</span><b id="statEnqTotal">0</b></div>
+          <div class="stat"><span>New</span><b id="statEnqNew">0</b></div>
+          <div class="stat"><span>Replied</span><b id="statEnqReplied">0</b></div>
+          <div class="stat"><span>Closed</span><b id="statEnqClosed">0</b></div>
+        </div>
+
         <div class="toolbar">
           <div class="field">
             <label for="enqFilterStatus">Status</label>
@@ -1224,6 +1231,13 @@
 
       <!-- Project Clients -->
       <div id="panelClients" hidden>
+        <div class="stats">
+          <div class="stat"><span>Total</span><b id="statClientTotal">0</b></div>
+          <div class="stat"><span>Active</span><b id="statClientActive">0</b></div>
+          <div class="stat"><span>Completed</span><b id="statClientCompleted">0</b><em class="stat-amt" id="statClientCollected">Collected ₹0</em></div>
+          <div class="stat"><span>Pending</span><b id="statClientPending">0</b><em class="stat-amt" id="statClientPendingAmt">₹0</em></div>
+        </div>
+
         <div class="toolbar">
           <div class="field">
             <label for="clientFilterStatus">Status</label>
@@ -1936,6 +1950,110 @@
           <button type="button" class="btn btn-secondary" id="eaCancel">Cancel</button>
         </div>
         <p class="status-line" id="eaStatus" role="status"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit enquiry details modal -->
+  <div class="doc-modal edit-modal" id="editEnqModal" hidden role="dialog" aria-modal="true" aria-labelledby="editEnqTitle">
+    <div class="doc-modal-card edit-modal-card">
+      <div class="doc-modal-head">
+        <div>
+          <h2 id="editEnqTitle">Edit enquiry details</h2>
+          <p id="editEnqSub"></p>
+        </div>
+        <button type="button" class="doc-close" id="editEnqClose" aria-label="Close edit window">&times;</button>
+      </div>
+      <form class="edit-modal-body" id="editEnqForm" novalidate>
+        <p class="edit-note" id="editEnqNote"></p>
+        <div class="field">
+          <label for="eeName">Full name *</label>
+          <input type="text" id="eeName" maxlength="120" required>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="eeEmail">Email *</label>
+            <input type="email" id="eeEmail" maxlength="190" required>
+          </div>
+          <div class="field">
+            <label for="eePhone">Phone *</label>
+            <input type="text" id="eePhone" maxlength="20" inputmode="tel" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="eeService">Service *</label>
+          <select id="eeService" required></select>
+          <p class="hint edit-domain-hint" id="eeServiceHint" hidden></p>
+        </div>
+        <div class="field">
+          <label for="eeMessage">Message * (10+ characters)</label>
+          <textarea id="eeMessage" maxlength="4000" required></textarea>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn" id="eeSave">Save details</button>
+          <button type="button" class="btn btn-secondary" id="eeCancel">Cancel</button>
+        </div>
+        <p class="status-line" id="eeStatus" role="status"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit project client details modal -->
+  <div class="doc-modal edit-modal" id="editClientModal" hidden role="dialog" aria-modal="true" aria-labelledby="editClientTitle">
+    <div class="doc-modal-card edit-modal-card">
+      <div class="doc-modal-head">
+        <div>
+          <h2 id="editClientTitle">Edit client details</h2>
+          <p id="editClientSub"></p>
+        </div>
+        <button type="button" class="doc-close" id="editClientClose" aria-label="Close edit window">&times;</button>
+      </div>
+      <form class="edit-modal-body" id="editClientForm" novalidate>
+        <p class="edit-note" id="editClientNote"></p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="ecName">Client name *</label>
+            <input type="text" id="ecName" maxlength="120" required>
+          </div>
+          <div class="field">
+            <label for="ecCompany">Company / business (optional)</label>
+            <input type="text" id="ecCompany" maxlength="160">
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="ecEmail">Email *</label>
+            <input type="email" id="ecEmail" maxlength="190" required>
+          </div>
+          <div class="field">
+            <label for="ecPhone">Phone *</label>
+            <input type="text" id="ecPhone" maxlength="20" inputmode="tel" required>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="ecCity">City (optional)</label>
+            <input type="text" id="ecCity" maxlength="100">
+          </div>
+          <div class="field">
+            <label for="ecService">Service *</label>
+            <select id="ecService" required></select>
+            <p class="hint edit-domain-hint" id="ecServiceHint" hidden></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="ecTitle">Project title *</label>
+          <input type="text" id="ecTitle" maxlength="160" required>
+        </div>
+        <div class="field">
+          <label for="ecTimeline">Timeline (optional)</label>
+          <input type="text" id="ecTimeline" maxlength="200">
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn" id="ecSave">Save details</button>
+          <button type="button" class="btn btn-secondary" id="ecCancel">Cancel</button>
+        </div>
+        <p class="status-line" id="ecStatus" role="status"></p>
       </form>
     </div>
   </div>
@@ -6365,6 +6483,133 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       if (event.key === 'Escape' && editState.open) closeEditApplicant();
     });
 
+    /* ---------- Edit enquiry details ---------- */
+    var ENQ_SERVICES = ['Website Development', 'Software Development', 'AI & Machine Learning', 'IoT & Embedded Systems', 'College Projects', 'Internship', 'Other'];
+    var enqEditState = { open: false, row: null, busy: false, lastFocus: null };
+
+    function syncEditServiceHint(selId, hintId, list) {
+      var sel = $('#' + selId);
+      var hint = $('#' + hintId);
+      if (!sel || !hint) return;
+      var legacy = list.indexOf(sel.value) === -1;
+      hint.hidden = !legacy;
+      hint.textContent = legacy ? 'This option is not in the standard list. Pick one of the listed services.' : '';
+    }
+
+    function openEditEnquiry(row) {
+      if (!row) return;
+      enqEditState.open = true;
+      enqEditState.row = row;
+      enqEditState.busy = false;
+      enqEditState.lastFocus = document.activeElement;
+
+      $('#editEnqTitle').textContent = 'Edit enquiry details';
+      $('#editEnqSub').textContent = row.full_name + ' · ' + formatDate(row.created_at);
+      $('#editEnqNote').textContent = 'Changes update the enquiry list and the details shown for this enquiry.';
+      fillEditSelect($('#eeService'), ENQ_SERVICES, row.service);
+      syncEditServiceHint('eeService', 'eeServiceHint', ENQ_SERVICES);
+      var setVal = function (id, val) {
+        var node = $('#' + id);
+        if (node) node.value = val == null ? '' : String(val);
+      };
+      setVal('eeName', row.full_name);
+      setVal('eeEmail', row.email);
+      setVal('eePhone', row.phone);
+      setVal('eeMessage', row.message);
+      setFormStatus('eeStatus', '', '');
+      $('#editEnqModal').hidden = false;
+      document.body.classList.add('doc-open');
+      setTimeout(function () {
+        try { $('#eeName').focus(); $('#eeName').select(); } catch (e) { /* ignore */ }
+      }, 30);
+    }
+
+    function closeEditEnquiry() {
+      if (!enqEditState.open) return;
+      enqEditState.open = false;
+      enqEditState.row = null;
+      enqEditState.busy = false;
+      $('#editEnqModal').hidden = true;
+      document.body.classList.remove('doc-open');
+      var last = enqEditState.lastFocus;
+      enqEditState.lastFocus = null;
+      if (last && document.body.contains(last) && typeof last.focus === 'function') {
+        try { last.focus(); } catch (e) { /* ignore */ }
+      }
+    }
+
+    function enquiryPayload() {
+      var name = $('#eeName').value.trim();
+      var email = $('#eeEmail').value.trim();
+      var phone = $('#eePhone').value.trim();
+      var service = $('#eeService').value.trim();
+      var message = $('#eeMessage').value.trim();
+      var digits = phoneDigits(phone);
+
+      if (name.length < 2) return { error: 'Enter the full name.' };
+      if (!emailLooksValid(email)) return { error: 'Enter a valid email address.' };
+      if (digits.length < 10 || digits.length > 15) return { error: 'Enter a valid phone number (10–15 digits).' };
+      if (service.length < 2) return { error: 'Pick a service.' };
+      if (message.length < 10) return { error: 'Message must be at least 10 characters.' };
+
+      return {
+        payload: {
+          full_name: name,
+          email: email,
+          phone: phone,
+          service: service,
+          message: message
+        }
+      };
+    }
+
+    async function saveEditEnquiry() {
+      if (enqEditState.busy || !enqEditState.open || !enqEditState.row) return;
+      var row = enqEditState.row;
+      var check = enquiryPayload();
+      if (check.error) {
+        setFormStatus('eeStatus', check.error, 'error');
+        return;
+      }
+      enqEditState.busy = true;
+      var btn = $('#eeSave');
+      btn.disabled = true;
+      btn.textContent = 'Saving…';
+      try {
+        var res = await sb.from('site_enquiries').update(check.payload).eq('id', row.id);
+        if (res.error) throw res.error;
+        Object.keys(check.payload).forEach(function (key) { row[key] = check.payload[key]; });
+        if (enqEditState.row === row) closeEditEnquiry();
+        showStatus('Enquiry details saved for ' + row.full_name + '.', 'ok');
+        await loadEnquiries();
+      } catch (error) {
+        if (/jwt|token|refresh|not authenticated/i.test(String((error && error.message) || error || ''))) {
+          closeEditEnquiry();
+          handleError(error);
+          return;
+        }
+        setFormStatus('eeStatus', (error && error.message) || 'Could not save the details. Check your connection and try again.', 'error');
+      } finally {
+        enqEditState.busy = false;
+        btn.disabled = false;
+        btn.textContent = 'Save details';
+      }
+    }
+
+    $('#editEnqClose').addEventListener('click', closeEditEnquiry);
+    $('#eeCancel').addEventListener('click', closeEditEnquiry);
+    $('#editEnqModal').addEventListener('click', function (event) {
+      if (event.target === this) closeEditEnquiry();
+    });
+    $('#eeService').addEventListener('change', function () { syncEditServiceHint('eeService', 'eeServiceHint', ENQ_SERVICES); });
+    $('#editEnqForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      saveEditEnquiry();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && enqEditState.open) closeEditEnquiry();
+    });
+
     /* ---------- Enquiries ---------- */
     function enqQuery(select, opts) {
       opts = opts || {};
@@ -6412,13 +6657,17 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         '<button type="button" class="btn btn-secondary apps-back">&larr; All enquiries</button>' +
         '<div class="detail-grid detail-app">' +
           '<div class="detail-card">' +
-            '<h4 class="detail-card-title">Enquiry Details</h4>' +
+            '<div class="detail-card-head">' +
+              '<h4 class="detail-card-title">Enquiry Details</h4>' +
+              '<button type="button" class="btn btn-secondary btn-edit-app btn-edit-enq">' + rpSvg('edit') + 'Edit</button>' +
+            '</div>' +
             '<div class="info">' +
-              '<div class="info-item info-wide"><span>Service</span><b>' + esc(row.service || '—') + '</b></div>' +
-              '<div class="info-item"><span>Email</span><b><a href="' + esc(gmailComposeHref(row.email)) + '" target="_blank" rel="noopener noreferrer">' + esc(row.email) + '</a></b></div>' +
-              '<div class="info-item"><span>Phone</span><b>' + esc(row.phone) + '</b></div>' +
+              '<div class="info-item info-wide"><span>Name</span><b data-info="full_name">' + esc(row.full_name) + '</b></div>' +
+              '<div class="info-item info-wide"><span>Service</span><b data-info="service">' + esc(row.service || '—') + '</b></div>' +
+              '<div class="info-item"><span>Email</span><b><a data-info="email" href="' + esc(gmailComposeHref(row.email)) + '" target="_blank" rel="noopener noreferrer">' + esc(row.email) + '</a></b></div>' +
+              '<div class="info-item"><span>Phone</span><b data-info="phone">' + esc(row.phone) + '</b></div>' +
               '<div class="info-item info-wide"><span>Received</span><b>' + esc(new Date(row.created_at).toLocaleString('en-IN')) + '</b></div>' +
-              '<div class="info-item info-wide why"><span>Message</span><b>' + esc(row.message) + '</b></div>' +
+              '<div class="info-item info-wide why"><span>Message</span><b data-info="message">' + esc(row.message) + '</b></div>' +
             '</div>' +
           '</div>' +
           '<div class="detail-card controls">' +
@@ -6439,6 +6688,10 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         renderEnqDetail();
         var ws = $('#enqWorkspace');
         if (ws) ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      detail.querySelector('.btn-edit-enq').addEventListener('click', function () {
+        openEditEnquiry(row);
       });
 
       detail.querySelector('.btn-save').addEventListener('click', async function () {
@@ -6525,6 +6778,20 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       }
     }
 
+    async function loadEnqStats() {
+      var results = await Promise.all([
+        sb.from('site_enquiries').select('*', { count: 'exact', head: true }),
+        sb.from('site_enquiries').select('*', { count: 'exact', head: true }).eq('status', 'new'),
+        sb.from('site_enquiries').select('*', { count: 'exact', head: true }).eq('status', 'replied'),
+        sb.from('site_enquiries').select('*', { count: 'exact', head: true }).eq('status', 'closed')
+      ]);
+      var counts = results.map(function (r) { return r.count || 0; });
+      $('#statEnqTotal').textContent = counts[0];
+      $('#statEnqNew').textContent = counts[1];
+      $('#statEnqReplied').textContent = counts[2];
+      $('#statEnqClosed').textContent = counts[3];
+    }
+
     async function loadEnquiries() {
       try {
         var from = (state.enq.page - 1) * state.enq.limit;
@@ -6551,6 +6818,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         $('#enqPageInfo').textContent = 'Showing ' + (total ? from + 1 : 0) + '–' + to + ' of ' + total;
         $('#enqPrev').disabled = state.enq.page <= 1;
         $('#enqNext').disabled = from + state.enq.limit >= total;
+        loadEnqStats().catch(function () {});
         refreshBadges();
       } catch (error) {
         handleError(error);
@@ -6669,6 +6937,132 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       return Math.max(0, Number(row.budget) - Number(row.advance || 0));
     }
 
+    var CLIENT_SERVICES = ['Website Development', 'Software Development', 'AI & Machine Learning', 'IoT & Embedded Systems', 'College Projects', 'Other'];
+    var clientEditState = { open: false, row: null, busy: false, lastFocus: null };
+
+    function openEditClient(row) {
+      if (!row) return;
+      clientEditState.open = true;
+      clientEditState.row = row;
+      clientEditState.busy = false;
+      clientEditState.lastFocus = document.activeElement;
+
+      $('#editClientTitle').textContent = 'Edit client details';
+      $('#editClientSub').textContent = row.full_name + ' · ' + (row.client_no || '');
+      $('#editClientNote').textContent = 'Changes update the list, messages and generated documents for ' + (row.client_no || 'this client') + '.';
+      fillEditSelect($('#ecService'), CLIENT_SERVICES, row.service);
+      syncEditServiceHint('ecService', 'ecServiceHint', CLIENT_SERVICES);
+      var setVal = function (id, val) {
+        var node = $('#' + id);
+        if (node) node.value = val == null ? '' : String(val);
+      };
+      setVal('ecName', row.full_name);
+      setVal('ecCompany', row.company);
+      setVal('ecEmail', row.email);
+      setVal('ecPhone', row.phone);
+      setVal('ecCity', row.city);
+      setVal('ecTitle', row.project_title);
+      setVal('ecTimeline', row.timeline);
+      setFormStatus('ecStatus', '', '');
+      $('#editClientModal').hidden = false;
+      document.body.classList.add('doc-open');
+      setTimeout(function () {
+        try { $('#ecName').focus(); $('#ecName').select(); } catch (e) { /* ignore */ }
+      }, 30);
+    }
+
+    function closeEditClient() {
+      if (!clientEditState.open) return;
+      clientEditState.open = false;
+      clientEditState.row = null;
+      clientEditState.busy = false;
+      $('#editClientModal').hidden = true;
+      document.body.classList.remove('doc-open');
+      var last = clientEditState.lastFocus;
+      clientEditState.lastFocus = null;
+      if (last && document.body.contains(last) && typeof last.focus === 'function') {
+        try { last.focus(); } catch (e) { /* ignore */ }
+      }
+    }
+
+    function clientPayload() {
+      var name = $('#ecName').value.trim();
+      var company = $('#ecCompany').value.trim();
+      var email = $('#ecEmail').value.trim();
+      var phone = $('#ecPhone').value.trim();
+      var city = $('#ecCity').value.trim();
+      var service = $('#ecService').value.trim();
+      var title = $('#ecTitle').value.trim();
+      var timeline = $('#ecTimeline').value.trim();
+      var digits = phoneDigits(phone);
+
+      if (name.length < 2) return { error: 'Enter the client name.' };
+      if (!emailLooksValid(email)) return { error: 'Enter a valid email address.' };
+      if (digits.length < 10 || digits.length > 15) return { error: 'Enter a valid phone number (10–15 digits).' };
+      if (service.length < 2) return { error: 'Pick a service.' };
+      if (!title) return { error: 'Enter the project title.' };
+
+      return {
+        payload: {
+          full_name: name,
+          company: company || null,
+          email: email,
+          phone: phone,
+          city: city || null,
+          service: service,
+          project_title: title,
+          timeline: timeline || null
+        }
+      };
+    }
+
+    async function saveEditClient() {
+      if (clientEditState.busy || !clientEditState.open || !clientEditState.row) return;
+      var row = clientEditState.row;
+      var check = clientPayload();
+      if (check.error) {
+        setFormStatus('ecStatus', check.error, 'error');
+        return;
+      }
+      clientEditState.busy = true;
+      var btn = $('#ecSave');
+      btn.disabled = true;
+      btn.textContent = 'Saving…';
+      try {
+        var res = await sb.from('site_clients').update(check.payload).eq('id', row.id);
+        if (res.error) throw res.error;
+        Object.keys(check.payload).forEach(function (key) { row[key] = check.payload[key]; });
+        if (clientEditState.row === row) closeEditClient();
+        showStatus('Client details saved for ' + (row.client_no || row.full_name) + '.', 'ok');
+        await loadClients();
+      } catch (error) {
+        if (/jwt|token|refresh|not authenticated/i.test(String((error && error.message) || error || ''))) {
+          closeEditClient();
+          handleError(error);
+          return;
+        }
+        setFormStatus('ecStatus', (error && error.message) || 'Could not save the details. Check your connection and try again.', 'error');
+      } finally {
+        clientEditState.busy = false;
+        btn.disabled = false;
+        btn.textContent = 'Save details';
+      }
+    }
+
+    $('#editClientClose').addEventListener('click', closeEditClient);
+    $('#ecCancel').addEventListener('click', closeEditClient);
+    $('#editClientModal').addEventListener('click', function (event) {
+      if (event.target === this) closeEditClient();
+    });
+    $('#ecService').addEventListener('change', function () { syncEditServiceHint('ecService', 'ecServiceHint', CLIENT_SERVICES); });
+    $('#editClientForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      saveEditClient();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && clientEditState.open) closeEditClient();
+    });
+
     function buildClientListItem(row) {
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -6721,13 +7115,19 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         '<button type="button" class="btn btn-secondary apps-back">&larr; All project clients</button>' +
         '<div class="detail-grid detail-app">' +
           '<div class="detail-card">' +
-            '<h4 class="detail-card-title">Client Details</h4>' +
+            '<div class="detail-card-head">' +
+              '<h4 class="detail-card-title">Client Details</h4>' +
+              '<button type="button" class="btn btn-secondary btn-edit-app btn-edit-client">' + rpSvg('edit') + 'Edit</button>' +
+            '</div>' +
             '<div class="info">' +
-              '<div class="info-item info-wide"><span>Project</span><b data-info="project_title">' + esc(row.project_title || '—') + '</b></div>' +
+              '<div class="info-item"><span>Name</span><b data-info="full_name">' + esc(row.full_name) + '</b></div>' +
               '<div class="info-item"><span>Client No</span><b class="mono">' + esc(row.client_no || '—') + '</b></div>' +
+              '<div class="info-item"><span>Email</span><b><a data-info="email" href="' + esc(gmailComposeHref(row.email)) + '" target="_blank" rel="noopener noreferrer">' + esc(row.email) + '</a></b></div>' +
+              '<div class="info-item"><span>Phone</span><b data-info="phone">' + esc(row.phone) + '</b></div>' +
+              '<div class="info-item"><span>Company</span><b data-info="company">' + esc(row.company || '—') + '</b></div>' +
+              '<div class="info-item"><span>City</span><b data-info="city">' + esc(row.city || '—') + '</b></div>' +
+              '<div class="info-item info-wide"><span>Project</span><b data-info="project_title">' + esc(row.project_title || '—') + '</b></div>' +
               '<div class="info-item"><span>Agreement Ref</span><b class="mono">' + esc(row.agreement_no || '—') + '</b></div>' +
-              '<div class="info-item"><span>Company</span><b>' + esc(row.company || '—') + '</b></div>' +
-              '<div class="info-item"><span>City</span><b>' + esc(row.city || '—') + '</b></div>' +
               '<div class="info-item"><span>Source</span><b>' + esc(row.source || '—') + '</b></div>' +
               '<div class="info-item"><span>Budget</span><b>' + esc(fmtMoney(row.budget)) + '</b></div>' +
               '<div class="info-item"><span>Advance</span><b data-info="advance">' + esc(fmtMoney(row.advance)) + '</b></div>' +
@@ -6767,6 +7167,10 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         renderClientDetail();
         var ws = $('#clientWorkspace');
         if (ws) ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      detail.querySelector('.btn-edit-client').addEventListener('click', function () {
+        openEditClient(row);
       });
 
       detail.querySelector('.btn-doc-agreement').addEventListener('click', function () {
@@ -6887,6 +7291,44 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       $('#clientPageInfo').textContent = '';
       $('#clientPrev').disabled = true;
       $('#clientNext').disabled = true;
+      ['statClientTotal', 'statClientActive', 'statClientCompleted', 'statClientPending'].forEach(function (id) {
+        var el = $('#' + id);
+        if (el) el.textContent = '0';
+      });
+      var colEl = $('#statClientCollected');
+      if (colEl) colEl.textContent = 'Collected ₹0';
+      var amtEl = $('#statClientPendingAmt');
+      if (amtEl) amtEl.textContent = '₹0';
+    }
+
+    async function loadClientStats() {
+      var pageSize = 1000;
+      var total = 0, active = 0, completed = 0, collected = 0, pendingCount = 0, pendingAmt = 0;
+      for (var from = 0; ; from += pageSize) {
+        var res = await sb.from('site_clients').select('status,budget,advance').range(from, from + pageSize - 1);
+        if (res.error) throw res.error;
+        var rows = res.data || [];
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          total++;
+          if (r.status === 'active') active++;
+          if (r.status === 'completed') {
+            completed++;
+            collected += Number(r.advance) || 0;
+          }
+          if (r.status !== 'cancelled' && r.budget != null) {
+            var bal = Math.max(0, Number(r.budget) - Number(r.advance || 0));
+            if (bal > 0) { pendingCount++; pendingAmt += bal; }
+          }
+        }
+        if (rows.length < pageSize) break;
+      }
+      $('#statClientTotal').textContent = total;
+      $('#statClientActive').textContent = active;
+      $('#statClientCompleted').textContent = completed;
+      $('#statClientCollected').textContent = 'Collected ' + fmtMoney(collected);
+      $('#statClientPending').textContent = pendingCount;
+      $('#statClientPendingAmt').textContent = fmtMoney(pendingAmt);
     }
 
     async function loadClients() {
@@ -6919,6 +7361,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         $('#clientPageInfo').textContent = 'Showing ' + (total ? from + 1 : 0) + '–' + to + ' of ' + total;
         $('#clientPrev').disabled = state.clients.page <= 1;
         $('#clientNext').disabled = from + state.clients.limit >= total;
+        loadClientStats().catch(function () {});
         refreshBadges();
       } catch (error) {
         if (isMissingClientsTable(error)) {

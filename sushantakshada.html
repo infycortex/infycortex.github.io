@@ -311,6 +311,7 @@
     .detail-app .controls { gap: 14px; align-content: start; }
     .detail-app .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .detail-app .controls label { margin-bottom: 5px; }
+    .detail-app .controls .hint { margin: 5px 0 0; font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
     .detail-app .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
     .detail-app .row-actions .btn { flex: 1 1 auto; justify-content: center; padding: 10px 14px; font-size: 0.86rem; white-space: nowrap; }
     .detail-app .row-actions .btn-save { flex: 1 1 100%; }
@@ -1327,7 +1328,7 @@
           </div>
           <div class="form-grid">
             <div class="field">
-              <label for="cwTimeline">Timeline (optional)</label>
+              <label for="cwTimeline">Timeline (weeks, optional)</label>
               <input type="text" id="cwTimeline" maxlength="200" placeholder="e.g. 4 weeks from advance">
             </div>
             <div class="field">
@@ -1341,8 +1342,8 @@
             </div>
           </div>
           <div class="field">
-            <label for="cwNotes">Notes (optional)</label>
-            <textarea id="cwNotes" maxlength="3000" placeholder="Requirements discussed, next follow-up, etc."></textarea>
+            <label for="cwNotes">Internal notes / deliverables (optional)</label>
+            <textarea id="cwNotes" maxlength="3000" placeholder="Deliverables to print in the agreement, follow-up notes, etc."></textarea>
           </div>
           <div class="btn-row">
             <button type="submit" class="btn" id="cwSave">Save client</button>
@@ -1838,12 +1839,16 @@
               <div class="field"><label for="cAdvance">Advance (₹)</label><input type="number" id="cAdvance" min="0" step="1"></div>
             </div>
             <div class="field">
-              <label for="cTimeline">Timeline note</label>
+              <label for="cTimeline">Timeline (weeks)</label>
               <input type="text" id="cTimeline" maxlength="200">
             </div>
             <div class="field">
               <label for="cScope">Scope of work (blank line = new paragraph)</label>
               <textarea id="cScope" rows="6" maxlength="4000"></textarea>
+            </div>
+            <div class="field">
+              <label for="cDeliverables">Deliverables (from Internal notes — one per line)</label>
+              <textarea id="cDeliverables" rows="5" maxlength="3000"></textarea>
             </div>
             <div class="field">
               <label for="cTerms">Terms &amp; conditions (one point per line)</label>
@@ -2046,8 +2051,8 @@
           <input type="text" id="ecTitle" maxlength="160" required>
         </div>
         <div class="field">
-          <label for="ecTimeline">Timeline (optional)</label>
-          <input type="text" id="ecTimeline" maxlength="200">
+          <label for="ecTimeline">Timeline (weeks, optional)</label>
+          <input type="text" id="ecTimeline" maxlength="200" placeholder="e.g. 4 weeks">
         </div>
         <div class="btn-row">
           <button type="submit" class="btn" id="ecSave">Save details</button>
@@ -3964,6 +3969,16 @@ ${RESPONSE_SIG_WA}`;
       return '₹' + Number(n).toLocaleString('en-IN');
     }
 
+    function timelineWeeksText(value) {
+      var s = String(value == null ? '' : value).trim();
+      if (!s) return '';
+      var m = /^(\d+)(?:\s*(?:w|wk|wks|week|weeks))?$/i.exec(s);
+      if (!m) return s;
+      var n = parseInt(m[1], 10);
+      if (!n) return s;
+      return n + (n === 1 ? ' week' : ' weeks');
+    }
+
     var DOC_DOMAIN_SHORT = {
       'Web Development': 'Web',
       'Software Development': 'Software',
@@ -4346,9 +4361,13 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
 /* PROJECT AGREEMENT (A4 portrait) */
 .page-agr .l-title h1{font-size:19pt;}
 .page-agr .l-p{margin-bottom:1.8mm;}
-.page-agr .l-sec{margin-bottom:2mm;}
+.page-agr .l-sec{margin-bottom:1.6mm;}
+.page-agr .l-details td{padding:.7mm 2.6mm;}
 .page-agr .l-details td.k{width:38mm;}
-.page-agr .l-terms li{font-size:8.1pt; line-height:1.38; margin-bottom:.55mm;}
+.page-agr .l-terms li{font-size:8.1pt; line-height:1.38; margin-bottom:.4mm;}
+.page-agr .a-deliv{margin:0; padding:0 0 0 4.6mm; list-style:disc;}
+.page-agr .a-deliv li{font-size:8.1pt; line-height:1.38; margin-bottom:.55mm; padding-left:.4mm;}
+.page-agr .a-deliv li::marker{color:var(--blue);}
 .a-parties{display:grid; grid-template-columns:1fr 1fr; gap:4mm; margin:0 0 2.6mm;}
 .a-party{border:.6pt solid var(--line); border-radius:1.4mm; padding:2mm 3mm 2.2mm; background:var(--soft); font-size:8.3pt; line-height:1.42;}
 .a-party .lbl{display:block; font-family:'Sora',sans-serif; font-size:6.4pt; font-weight:700; letter-spacing:1.5pt; text-transform:uppercase; color:var(--blue); margin-bottom:.6mm;}
@@ -4555,6 +4574,12 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         var scopeParas = String(d.scope || '').split(/\n\s*\n/).map(function (t) { return t.trim(); }).filter(Boolean);
         if (!scopeParas.length) scopeParas = [defaultClientScope(d.service, d.projectTitle)];
         var scopeHtml = scopeParas.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+        var delivLines = String(d.deliverables || '').split(/\r?\n/).map(function (t) {
+          return t.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim();
+        }).filter(Boolean);
+        var delivHtml = delivLines.length
+          ? '<div class="l-sec"><h2>Deliverables</h2><ul class="a-deliv">' + delivLines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>'
+          : '';
         var termLines = String(d.terms || '').split(/\r?\n/).map(function (t) {
           return t.replace(/^\s*\d+[.)]\s*/, '').trim();
         }).filter(Boolean);
@@ -4595,7 +4620,6 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       <b>InfyCortex Solution</b>
       <span class="sub">Sushant Kakade — Founder and Lead Developer</span>
       <span class="sub">Pune, Maharashtra, India</span>
-      <span class="sub">Udyam Registered MSME — UDYAM-MH-26-1297435</span>
       <span class="sub">hello@infycortex.com &nbsp;·&nbsp; +91 90214 96257</span>
     </div>
   </div>
@@ -4606,7 +4630,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       <tr><td class="k">Service</td><td class="v">${esc(d.service)}</td></tr>
       <tr><td class="k">Start date</td><td class="v">${esc(fmtLongDate(d.startDate))}</td></tr>
       <tr><td class="k">Delivery date</td><td class="v">${esc(fmtLongDate(d.endDate))}</td></tr>
-      <tr><td class="k">Timeline</td><td class="v">${esc(d.timeline)}</td></tr>
+      <tr><td class="k">Timeline</td><td class="v">${esc(timelineWeeksText(d.timeline) || 'As agreed between both parties')}</td></tr>
       <tr><td class="k">Total fee</td><td class="v a-money">${esc(fmtMoney(d.amount))}</td></tr>
       <tr><td class="k">Advance (50%)</td><td class="v a-money">${esc(fmtMoney(d.advance))}</td></tr>
       <tr><td class="k">Balance on delivery</td><td class="v a-money">${d.balance != null ? esc(fmtMoney(d.balance)) : '—'}</td></tr>
@@ -4616,6 +4640,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     <h2>Scope of Work</h2>
     ${scopeHtml}
   </div>
+  ${delivHtml}
   <div class="l-sec">
     <h2>Terms &amp; Conditions</h2>
     <ol class="l-terms">${termsHtml}</ol>
@@ -5817,8 +5842,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         amount: amount,
         advance: advance,
         balance: amount != null && advance != null ? Math.max(0, amount - advance) : null,
-        timeline: row.timeline || 'As agreed between both parties',
+        timeline: timelineWeeksText(row.timeline) || 'As agreed between both parties',
         scope: row.scope || defaultClientScope(svc, projectTitle),
+        deliverables: row.notes || '',
         terms: row.terms || CLIENT_TERMS_DEFAULT.join('\n'),
         startDate: start,
         endDate: end,
@@ -5888,8 +5914,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         d.endDate = $('#cEnd').value;
         d.amount = $('#cFee').value === '' ? null : parseInt($('#cFee').value, 10);
         d.advance = $('#cAdvance').value === '' ? null : parseInt($('#cAdvance').value, 10);
-        d.timeline = $('#cTimeline').value.trim();
+        d.timeline = timelineWeeksText($('#cTimeline').value);
         d.scope = $('#cScope').value;
+        d.deliverables = $('#cDeliverables').value;
         d.terms = $('#cTerms').value;
         d.thankDate = $('#cThankDate').value;
         d.thankMessage = $('#cThankMsg').value;
@@ -5922,7 +5949,8 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
           if (d.amount == null || isNaN(d.amount) || d.amount <= 0) return { error: 'Enter the total project fee.' };
           if (d.advance == null || isNaN(d.advance) || d.advance < 0) d.advance = Math.round(d.amount / 2);
           if (d.advance > d.amount) return { error: 'Advance cannot be more than the total fee.' };
-          if (!d.timeline) d.timeline = 'As agreed between both parties';
+          d.timeline = timelineWeeksText(d.timeline) || 'As agreed between both parties';
+          $('#cTimeline').value = d.timeline;
           if (!d.scope.trim()) {
             d.scope = defaultClientScope(d.service, d.projectTitle);
             $('#cScope').value = d.scope;
@@ -6106,6 +6134,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       $('#cAdvance').value = d.advance != null ? d.advance : '';
       $('#cTimeline').value = d.timeline;
       $('#cScope').value = d.scope;
+      $('#cDeliverables').value = d.deliverables || '';
       $('#cTerms').value = d.terms;
       $('#cThankDate').value = d.thankDate;
       $('#cThankMsg').value = d.thankMessage;
@@ -6152,7 +6181,8 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
             terms: d.terms.trim(),
             budget: d.amount,
             advance: d.advance,
-            timeline: d.timeline
+            timeline: d.timeline,
+            notes: d.deliverables.trim() || null
           };
         } else {
           cpayload = {
@@ -6169,7 +6199,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
             var setClientInfo = function (key, val) { var el = cDetail.querySelector('[data-info="' + key + '"]'); if (el) el.textContent = val; };
             setClientInfo('project_title', d.projectTitle || '—');
             setClientInfo('scope', d.scope.trim() || '—');
-            setClientInfo('timeline', d.timeline || '—');
+            setClientInfo('timeline', timelineWeeksText(d.timeline) || '—');
             setClientInfo('advance', fmtMoney(d.advance));
             var cBal = d.amount == null ? null : Math.max(0, Number(d.amount) - Number(d.advance || 0));
             setClientInfo('balance', cBal == null ? '—' : fmtMoney(cBal));
@@ -6180,7 +6210,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
             var aInput = cDetail.querySelector('[data-f="advance"]');
             if (aInput) aInput.value = d.advance != null ? d.advance : '';
             var tInput = cDetail.querySelector('[data-f="timeline"]');
-            if (tInput) tInput.value = d.timeline || '';
+            if (tInput) tInput.value = timelineWeeksText(d.timeline);
+            var nInput = cDetail.querySelector('[data-f="notes"]');
+            if (nInput) nInput.value = d.deliverables.trim();
           }
           var cItemMeta = document.querySelector('#clientList .app-item.is-active .app-item-meta');
           if (cItemMeta) cItemMeta.textContent = row.client_no + ' · ' + (d.projectTitle || '—');
@@ -6962,7 +6994,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       setVal('ecPhone', row.phone);
       setVal('ecCity', row.city);
       setVal('ecTitle', row.project_title);
-      setVal('ecTimeline', row.timeline);
+      setVal('ecTimeline', timelineWeeksText(row.timeline));
       setFormStatus('ecStatus', '', '');
       $('#editClientModal').hidden = false;
       document.body.classList.add('doc-open');
@@ -7011,7 +7043,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
           city: city || null,
           service: service,
           project_title: title,
-          timeline: timeline || null
+          timeline: timelineWeeksText(timeline) || null
         }
       };
     }
@@ -7132,7 +7164,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
               '<div class="info-item"><span>Budget</span><b>' + esc(fmtMoney(row.budget)) + '</b></div>' +
               '<div class="info-item"><span>Advance</span><b data-info="advance">' + esc(fmtMoney(row.advance)) + '</b></div>' +
               '<div class="info-item"><span>Balance</span><b data-info="balance">' + esc(balance == null ? '—' : fmtMoney(balance)) + '</b></div>' +
-              '<div class="info-item"><span>Timeline</span><b data-info="timeline">' + esc(row.timeline || '—') + '</b></div>' +
+              '<div class="info-item"><span>Timeline</span><b data-info="timeline">' + esc(timelineWeeksText(row.timeline) || '—') + '</b></div>' +
               '<div class="info-item"><span>Added</span><b>' + esc(formatDate(row.created_at)) + '</b></div>' +
               '<div class="info-item info-wide"><span>Scope of work</span><b data-info="scope">' + esc(row.scope || '—') + '</b></div>' +
             '</div>' +
@@ -7151,8 +7183,8 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
               '<div><label>Budget (₹)</label><input type="number" min="0" step="1" data-f="budget" value="' + (row.budget != null ? esc(row.budget) : '') + '"></div>' +
               '<div><label>Advance (₹)</label><input type="number" min="0" step="1" data-f="advance" value="' + (row.advance != null ? esc(row.advance) : '') + '"></div>' +
             '</div>' +
-            '<div><label>Timeline</label><input type="text" maxlength="200" data-f="timeline" value="' + esc(row.timeline || '') + '"></div>' +
-            '<div><label>Internal notes</label><textarea maxlength="3000" data-f="notes">' + esc(row.notes || '') + '</textarea></div>' +
+            '<div><label>Timeline (weeks)</label><input type="text" maxlength="200" data-f="timeline" value="' + esc(timelineWeeksText(row.timeline)) + '"></div>' +
+            '<div><label>Internal notes</label><textarea maxlength="3000" data-f="notes">' + esc(row.notes || '') + '</textarea><p class="hint">Deliverables written here are printed in the Project Agreement under &ldquo;Deliverables&rdquo;.</p></div>' +
             '<div class="row-actions">' +
               '<button type="button" class="btn btn-save">Save changes</button>' +
               '<a class="btn btn-secondary" target="_blank" rel="noopener noreferrer" href="' + esc(gmailComposeHref(row.email)) + '">Email</a>' +
@@ -7197,7 +7229,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
             service: detail.querySelector('[data-f="service"]').value.trim(),
             budget: budgetNum,
             advance: advNum,
-            timeline: detail.querySelector('[data-f="timeline"]').value.trim() || null,
+            timeline: timelineWeeksText(detail.querySelector('[data-f="timeline"]').value) || null,
             notes: detail.querySelector('[data-f="notes"]').value.trim() || null
           }).eq('id', row.id);
           if (res.error) throw res.error;
@@ -7380,7 +7412,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         if (res.error) throw res.error;
         var headers = ['Client No', 'Agreement Ref', 'Client Name', 'Company', 'Email', 'Phone', 'City', 'Project', 'Service', 'Budget', 'Advance', 'Status', 'Source', 'Timeline', 'Notes', 'Added On'];
         var rows = (res.data || []).map(function (r) {
-          return [r.client_no, r.agreement_no || '', r.full_name, r.company || '', r.email, r.phone, r.city || '', r.project_title || '', r.service || '', r.budget == null ? '' : r.budget, r.advance == null ? '' : r.advance, r.status, r.source, r.timeline || '', r.notes || '', r.created_at];
+          return [r.client_no, r.agreement_no || '', r.full_name, r.company || '', r.email, r.phone, r.city || '', r.project_title || '', r.service || '', r.budget == null ? '' : r.budget, r.advance == null ? '' : r.advance, r.status, r.source, timelineWeeksText(r.timeline) || '', r.notes || '', r.created_at];
         });
         downloadCsv('infycortex-project-clients-' + todayStamp() + '.csv', headers, rows);
         showStatus('Exported ' + rows.length + ' client(s).', 'ok');
@@ -7453,7 +7485,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
             service: val('cwService'),
             budget: budgetNum,
             advance: advNum,
-            timeline: val('cwTimeline') || null,
+            timeline: timelineWeeksText(val('cwTimeline')) || null,
             source: val('cwSource'),
             status: val('cwStatus'),
             notes: val('cwNotes') || null

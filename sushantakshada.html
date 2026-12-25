@@ -1318,6 +1318,20 @@
           </div>
           <div class="form-grid">
             <div class="field">
+              <label for="cwCollege">College (optional)</label>
+              <input type="text" id="cwCollege" maxlength="160" placeholder="e.g. Sinhgad College of Engineering, Pune">
+            </div>
+            <div class="field">
+              <label for="cwBranch">Branch (optional)</label>
+              <input type="text" id="cwBranch" maxlength="120" placeholder="e.g. Computer, Civil, Electrical">
+            </div>
+          </div>
+          <div class="field">
+            <label for="cwGroupMembers">Group members (optional)</label>
+            <input type="text" id="cwGroupMembers" maxlength="300" placeholder="e.g. Rohit Patil, Sneha Jadhav, Amit Kale">
+          </div>
+          <div class="form-grid">
+            <div class="field">
               <label for="cwBudget">Project budget (₹, optional)</label>
               <input type="number" id="cwBudget" min="0" step="1">
             </div>
@@ -1831,6 +1845,14 @@
               <input type="text" id="cProject" maxlength="160">
             </div>
             <div class="two">
+              <div class="field"><label for="cCollege">College (optional)</label><input type="text" id="cCollege" maxlength="160"></div>
+              <div class="field"><label for="cBranch">Branch (optional)</label><input type="text" id="cBranch" maxlength="120"></div>
+            </div>
+            <div class="field">
+              <label for="cGroupMembers">Group members (optional)</label>
+              <input type="text" id="cGroupMembers" maxlength="300">
+            </div>
+            <div class="two">
               <div class="field"><label for="cStart">Start date</label><input type="date" id="cStart"></div>
               <div class="field"><label for="cEnd">Delivery date</label><input type="date" id="cEnd"></div>
             </div>
@@ -2049,6 +2071,20 @@
         <div class="field">
           <label for="ecTitle">Project title *</label>
           <input type="text" id="ecTitle" maxlength="160" required>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="ecCollege">College (optional)</label>
+            <input type="text" id="ecCollege" maxlength="160" placeholder="e.g. Sinhgad College of Engineering, Pune">
+          </div>
+          <div class="field">
+            <label for="ecBranch">Branch (optional)</label>
+            <input type="text" id="ecBranch" maxlength="120" placeholder="e.g. Computer, Civil, Electrical">
+          </div>
+        </div>
+        <div class="field">
+          <label for="ecGroupMembers">Group members (optional)</label>
+          <input type="text" id="ecGroupMembers" maxlength="300" placeholder="e.g. Rohit Patil, Sneha Jadhav, Amit Kale">
         </div>
         <div class="field">
           <label for="ecTimeline">Timeline (weeks, optional)</label>
@@ -4359,15 +4395,23 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
 .c-foot{margin-top:1.6mm; font-size:7.2pt; color:var(--muted); letter-spacing:.2pt;}
 .c-foot b{color:var(--navy); font-weight:600;}
 /* PROJECT AGREEMENT (A4 portrait) */
+.page-agr .l-title{margin:2mm 0 1.4mm;}
 .page-agr .l-title h1{font-size:19pt;}
-.page-agr .l-p{margin-bottom:1.8mm;}
-.page-agr .l-sec{margin-bottom:1.6mm;}
-.page-agr .l-details td{padding:.7mm 2.6mm;}
+.page-agr .l-p{margin-bottom:1.3mm;}
+.page-agr .l-sec{margin-bottom:1.2mm;}
+.page-agr .l-sec h2{margin-bottom:.8mm; padding-bottom:.5mm;}
+.page-agr .l-details{margin-bottom:2mm;}
+.page-agr .l-details td{padding:.45mm 2.6mm;}
 .page-agr .l-details td.k{width:38mm;}
-.page-agr .l-terms li{font-size:8.1pt; line-height:1.38; margin-bottom:.4mm;}
+.page-agr .l-terms li{font-size:8.1pt; line-height:1.34; margin-bottom:.25mm;}
 .page-agr .a-deliv{margin:0; padding:0 0 0 4.6mm; list-style:disc;}
-.page-agr .a-deliv li{font-size:8.1pt; line-height:1.38; margin-bottom:.55mm; padding-left:.4mm;}
+.page-agr .a-deliv li{font-size:8.1pt; line-height:1.34; margin-bottom:.25mm; padding-left:.4mm;}
 .page-agr .a-deliv li::marker{color:var(--blue);}
+.page-agr .a-parties{margin-bottom:2mm;}
+.page-agr .a-party{padding:1.6mm 3mm 1.8mm;}
+.page-agr .l-sign{margin-bottom:2mm;}
+.page-agr .sig-area{height:10mm;}
+.page-agr .acc-line{margin-top:8mm;}
 .a-parties{display:grid; grid-template-columns:1fr 1fr; gap:4mm; margin:0 0 2.6mm;}
 .a-party{border:.6pt solid var(--line); border-radius:1.4mm; padding:2mm 3mm 2.2mm; background:var(--soft); font-size:8.3pt; line-height:1.42;}
 .a-party .lbl{display:block; font-family:'Sora',sans-serif; font-size:6.4pt; font-weight:700; letter-spacing:1.5pt; text-transform:uppercase; color:var(--blue); margin-bottom:.6mm;}
@@ -4628,6 +4672,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     <tbody>
       <tr><td class="k">Project</td><td class="v">${esc(d.projectTitle)}</td></tr>
       <tr><td class="k">Service</td><td class="v">${esc(d.service)}</td></tr>
+      ${d.college ? '<tr><td class="k">College</td><td class="v">' + esc(d.college) + '</td></tr>' : ''}
+      ${d.branch ? '<tr><td class="k">Branch</td><td class="v">' + esc(d.branch) + '</td></tr>' : ''}
+      ${d.groupMembers ? '<tr><td class="k">Group members</td><td class="v">' + esc(d.groupMembers) + '</td></tr>' : ''}
       <tr><td class="k">Start date</td><td class="v">${esc(fmtLongDate(d.startDate))}</td></tr>
       <tr><td class="k">Delivery date</td><td class="v">${esc(fmtLongDate(d.endDate))}</td></tr>
       <tr><td class="k">Timeline</td><td class="v">${esc(timelineWeeksText(d.timeline) || 'As agreed between both parties')}</td></tr>
@@ -5839,6 +5886,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         city: row.city || '',
         projectTitle: projectTitle,
         service: svc,
+        college: row.college || '',
+        branch: row.branch || '',
+        groupMembers: row.group_members || '',
         amount: amount,
         advance: advance,
         balance: amount != null && advance != null ? Math.max(0, amount - advance) : null,
@@ -5909,6 +5959,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       var d = docState.data;
       if (isClientDocKind(docState.kind)) {
         d.projectTitle = $('#cProject').value.trim();
+        d.college = $('#cCollege').value.trim();
+        d.branch = $('#cBranch').value.trim();
+        d.groupMembers = $('#cGroupMembers').value.trim();
         d.agreementDate = $('#cAgrDate').value;
         d.startDate = $('#cStart').value;
         d.endDate = $('#cEnd').value;
@@ -6111,6 +6164,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       $('#docModalSub').textContent = row.full_name + ' · ' + row.client_no + ' · Ref ' + row.agreement_no;
       var ro = '<div><span>Client</span><b>' + esc(row.full_name) + '</b></div>' +
         (row.company ? '<div><span>Company</span><b>' + esc(row.company) + '</b></div>' : '') +
+        (row.college ? '<div><span>College</span><b>' + esc(row.college) + '</b></div>' : '') +
+        (row.branch ? '<div><span>Branch</span><b>' + esc(row.branch) + '</b></div>' : '') +
+        (row.group_members ? '<div><span>Group members</span><b>' + esc(row.group_members) + '</b></div>' : '') +
         '<div><span>Client No</span><b class="mono">' + esc(row.client_no) + '</b></div>' +
         '<div><span>Agreement Ref No</span><b class="mono">' + esc(row.agreement_no) + '</b></div>' +
         '<div><span>Service</span><b>' + esc(d.service) + '</b></div>' +
@@ -6127,6 +6183,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
 
       $('#cAgrNo').value = d.refNo;
       $('#cProject').value = d.projectTitle;
+      $('#cCollege').value = d.college || '';
+      $('#cBranch').value = d.branch || '';
+      $('#cGroupMembers').value = d.groupMembers || '';
       $('#cAgrDate').value = d.agreementDate;
       $('#cStart').value = d.startDate;
       $('#cEnd').value = d.endDate;
@@ -6174,6 +6233,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         if (docState.kind === 'agreement') {
           cpayload = {
             project_title: d.projectTitle,
+            college: d.college || null,
+            branch: d.branch || null,
+            group_members: d.groupMembers || null,
             agreement_date: d.agreementDate,
             start_date: d.startDate,
             end_date: d.endDate,
@@ -6198,6 +6260,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
           if (cDetail) {
             var setClientInfo = function (key, val) { var el = cDetail.querySelector('[data-info="' + key + '"]'); if (el) el.textContent = val; };
             setClientInfo('project_title', d.projectTitle || '—');
+            setClientInfo('college', d.college || '—');
+            setClientInfo('branch', d.branch || '—');
+            setClientInfo('group_members', d.groupMembers || '—');
             setClientInfo('scope', d.scope.trim() || '—');
             setClientInfo('timeline', timelineWeeksText(d.timeline) || '—');
             setClientInfo('advance', fmtMoney(d.advance));
@@ -6205,6 +6270,12 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
             setClientInfo('balance', cBal == null ? '—' : fmtMoney(cBal));
             var pInput = cDetail.querySelector('[data-f="project_title"]');
             if (pInput) pInput.value = d.projectTitle || '';
+            var colInput = cDetail.querySelector('[data-f="college"]');
+            if (colInput) colInput.value = d.college || '';
+            var brInput = cDetail.querySelector('[data-f="branch"]');
+            if (brInput) brInput.value = d.branch || '';
+            var gmInput = cDetail.querySelector('[data-f="group_members"]');
+            if (gmInput) gmInput.value = d.groupMembers || '';
             var bInput = cDetail.querySelector('[data-f="budget"]');
             if (bInput) bInput.value = d.amount != null ? d.amount : '';
             var aInput = cDetail.querySelector('[data-f="advance"]');
@@ -6295,7 +6366,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
           renderDocPreview();
         }
       } catch (error) {
-        setDocStatus((error && error.message) || 'Could not save the details. Check your connection and try again.', 'error');
+        setDocStatus(clientColumnUpgradeHint(error) || (error && error.message) || 'Could not save the details. Check your connection and try again.', 'error');
       } finally {
         docState.busy = false;
         btn.disabled = false;
@@ -6316,7 +6387,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
           printDocHtml(buildDocHtml(docState.kind, saved));
         }
       } catch (error) {
-        setDocStatus((error && error.message) || 'Could not save the details before printing. Check your connection and try again.', 'error');
+        setDocStatus(clientColumnUpgradeHint(error) || (error && error.message) || 'Could not save the details before printing. Check your connection and try again.', 'error');
       } finally {
         docState.busy = false;
         btn.disabled = false;
@@ -6339,7 +6410,8 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
           setDocStatus(res.folder ? 'PDF saved to ' + res.folder + '/' + res.name : 'PDF saved to your Downloads folder: ' + res.name, 'ok');
         }
       } catch (error) {
-        setDocStatus('Could not create the PDF directly in this browser — use “Print / Save PDF” and choose “Save as PDF”.', 'error');
+        if (clientColumnUpgradeHint(error)) setDocStatus(clientColumnUpgradeHint(error), 'error');
+        else setDocStatus('Could not create the PDF directly in this browser — use “Print / Save PDF” and choose “Save as PDF”.', 'error');
       } finally {
         docState.busy = false;
         btn.disabled = false;
@@ -6953,13 +7025,21 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       return /site_clients|schema cache|does not exist|42P01/i.test(String((error && error.message) || error || ''));
     }
 
+    function clientColumnUpgradeHint(error) {
+      var msg = String((error && error.message) || error || '');
+      if (/college|branch|group_members/i.test(msg) && /column|schema cache|does not exist/i.test(msg)) {
+        return 'Run section 12 of supabase/site-schema.sql once in the Supabase SQL Editor (adds College, Branch and Group members fields), then try again.';
+      }
+      return '';
+    }
+
     function clientQuery(select, opts) {
       opts = opts || {};
       var q = sb.from('site_clients').select(select, opts.count ? { count: 'exact' } : undefined);
       if (state.clients.status) q = q.eq('status', state.clients.status);
       var term = cleanSearch(state.clients.q);
       if (term) {
-        q = q.or('client_no.ilike.%' + term + '%,full_name.ilike.%' + term + '%,company.ilike.%' + term + '%,email.ilike.%' + term + '%,phone.ilike.%' + term + '%,project_title.ilike.%' + term + '%,service.ilike.%' + term + '%');
+        q = q.or('client_no.ilike.%' + term + '%,full_name.ilike.%' + term + '%,company.ilike.%' + term + '%,email.ilike.%' + term + '%,phone.ilike.%' + term + '%,project_title.ilike.%' + term + '%,service.ilike.%' + term + '%,college.ilike.%' + term + '%,branch.ilike.%' + term + '%,group_members.ilike.%' + term + '%');
       }
       return q;
     }
@@ -6994,6 +7074,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       setVal('ecPhone', row.phone);
       setVal('ecCity', row.city);
       setVal('ecTitle', row.project_title);
+      setVal('ecCollege', row.college);
+      setVal('ecBranch', row.branch);
+      setVal('ecGroupMembers', row.group_members);
       setVal('ecTimeline', timelineWeeksText(row.timeline));
       setFormStatus('ecStatus', '', '');
       $('#editClientModal').hidden = false;
@@ -7025,6 +7108,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       var city = $('#ecCity').value.trim();
       var service = $('#ecService').value.trim();
       var title = $('#ecTitle').value.trim();
+      var college = $('#ecCollege').value.trim();
+      var branch = $('#ecBranch').value.trim();
+      var groupMembers = $('#ecGroupMembers').value.trim();
       var timeline = $('#ecTimeline').value.trim();
       var digits = phoneDigits(phone);
 
@@ -7043,6 +7129,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
           city: city || null,
           service: service,
           project_title: title,
+          college: college || null,
+          branch: branch || null,
+          group_members: groupMembers || null,
           timeline: timelineWeeksText(timeline) || null
         }
       };
@@ -7073,7 +7162,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
           handleError(error);
           return;
         }
-        setFormStatus('ecStatus', (error && error.message) || 'Could not save the details. Check your connection and try again.', 'error');
+        setFormStatus('ecStatus', clientColumnUpgradeHint(error) || (error && error.message) || 'Could not save the details. Check your connection and try again.', 'error');
       } finally {
         clientEditState.busy = false;
         btn.disabled = false;
@@ -7158,7 +7247,10 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
               '<div class="info-item"><span>Phone</span><b data-info="phone">' + esc(row.phone) + '</b></div>' +
               '<div class="info-item"><span>Company</span><b data-info="company">' + esc(row.company || '—') + '</b></div>' +
               '<div class="info-item"><span>City</span><b data-info="city">' + esc(row.city || '—') + '</b></div>' +
+              '<div class="info-item"><span>College</span><b data-info="college">' + esc(row.college || '—') + '</b></div>' +
+              '<div class="info-item"><span>Branch</span><b data-info="branch">' + esc(row.branch || '—') + '</b></div>' +
               '<div class="info-item info-wide"><span>Project</span><b data-info="project_title">' + esc(row.project_title || '—') + '</b></div>' +
+              '<div class="info-item info-wide"><span>Group members</span><b data-info="group_members">' + esc(row.group_members || '—') + '</b></div>' +
               '<div class="info-item"><span>Agreement Ref</span><b class="mono">' + esc(row.agreement_no || '—') + '</b></div>' +
               '<div class="info-item"><span>Source</span><b>' + esc(row.source || '—') + '</b></div>' +
               '<div class="info-item"><span>Budget</span><b>' + esc(fmtMoney(row.budget)) + '</b></div>' +
@@ -7183,6 +7275,11 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
               '<div><label>Budget (₹)</label><input type="number" min="0" step="1" data-f="budget" value="' + (row.budget != null ? esc(row.budget) : '') + '"></div>' +
               '<div><label>Advance (₹)</label><input type="number" min="0" step="1" data-f="advance" value="' + (row.advance != null ? esc(row.advance) : '') + '"></div>' +
             '</div>' +
+            '<div class="controls-grid">' +
+              '<div><label>College</label><input type="text" maxlength="160" data-f="college" placeholder="e.g. Sinhgad College of Engineering, Pune" value="' + esc(row.college || '') + '"></div>' +
+              '<div><label>Branch</label><input type="text" maxlength="120" data-f="branch" placeholder="e.g. Computer, Civil, Electrical" value="' + esc(row.branch || '') + '"></div>' +
+            '</div>' +
+            '<div><label>Group members</label><input type="text" maxlength="300" data-f="group_members" placeholder="e.g. Rohit Patil, Sneha Jadhav, Amit Kale" value="' + esc(row.group_members || '') + '"></div>' +
             '<div><label>Timeline (weeks)</label><input type="text" maxlength="200" data-f="timeline" value="' + esc(timelineWeeksText(row.timeline)) + '"></div>' +
             '<div><label>Internal notes</label><textarea maxlength="3000" data-f="notes">' + esc(row.notes || '') + '</textarea><p class="hint">Deliverables written here are printed in the Project Agreement under &ldquo;Deliverables&rdquo;.</p></div>' +
             '<div class="row-actions">' +
@@ -7229,6 +7326,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
             service: detail.querySelector('[data-f="service"]').value.trim(),
             budget: budgetNum,
             advance: advNum,
+            college: detail.querySelector('[data-f="college"]').value.trim() || null,
+            branch: detail.querySelector('[data-f="branch"]').value.trim() || null,
+            group_members: detail.querySelector('[data-f="group_members"]').value.trim() || null,
             timeline: timelineWeeksText(detail.querySelector('[data-f="timeline"]').value) || null,
             notes: detail.querySelector('[data-f="notes"]').value.trim() || null
           }).eq('id', row.id);
@@ -7237,6 +7337,12 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
           await loadClients();
           refreshBadges();
         } catch (error) {
+          var hint = clientColumnUpgradeHint(error);
+          if (hint) {
+            showStatus(hint, 'error');
+            btn.disabled = false;
+            return;
+          }
           handleError(error);
           btn.disabled = false;
         }
@@ -7396,6 +7502,11 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
         loadClientStats().catch(function () {});
         refreshBadges();
       } catch (error) {
+        var upgradeHint = clientColumnUpgradeHint(error);
+        if (upgradeHint) {
+          showStatus(upgradeHint, 'error');
+          return;
+        }
         if (isMissingClientsTable(error)) {
           showClientsSetupMessage();
           return;
@@ -7406,17 +7517,21 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
 
     async function exportClients() {
       try {
-        var res = await clientQuery('client_no,agreement_no,full_name,company,email,phone,city,project_title,service,budget,advance,status,source,timeline,notes,created_at')
+        var res = await clientQuery('client_no,agreement_no,full_name,company,email,phone,city,college,branch,group_members,project_title,service,budget,advance,status,source,timeline,notes,created_at')
           .order('created_at', { ascending: false })
           .limit(5000);
         if (res.error) throw res.error;
-        var headers = ['Client No', 'Agreement Ref', 'Client Name', 'Company', 'Email', 'Phone', 'City', 'Project', 'Service', 'Budget', 'Advance', 'Status', 'Source', 'Timeline', 'Notes', 'Added On'];
+        var headers = ['Client No', 'Agreement Ref', 'Client Name', 'Company', 'Email', 'Phone', 'City', 'College', 'Branch', 'Group Members', 'Project', 'Service', 'Budget', 'Advance', 'Status', 'Source', 'Timeline', 'Notes', 'Added On'];
         var rows = (res.data || []).map(function (r) {
-          return [r.client_no, r.agreement_no || '', r.full_name, r.company || '', r.email, r.phone, r.city || '', r.project_title || '', r.service || '', r.budget == null ? '' : r.budget, r.advance == null ? '' : r.advance, r.status, r.source, timelineWeeksText(r.timeline) || '', r.notes || '', r.created_at];
+          return [r.client_no, r.agreement_no || '', r.full_name, r.company || '', r.email, r.phone, r.city || '', r.college || '', r.branch || '', r.group_members || '', r.project_title || '', r.service || '', r.budget == null ? '' : r.budget, r.advance == null ? '' : r.advance, r.status, r.source, timelineWeeksText(r.timeline) || '', r.notes || '', r.created_at];
         });
         downloadCsv('infycortex-project-clients-' + todayStamp() + '.csv', headers, rows);
         showStatus('Exported ' + rows.length + ' client(s).', 'ok');
       } catch (error) {
+        if (clientColumnUpgradeHint(error)) {
+          showStatus(clientColumnUpgradeHint(error), 'error');
+          return;
+        }
         if (isMissingClientsTable(error)) {
           showStatus('Project Clients table is not set up yet. Run section 11 of supabase/site-schema.sql once in the Supabase SQL Editor.', 'error');
           return;
@@ -7483,6 +7598,9 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
             city: val('cwCity') || null,
             project_title: title,
             service: val('cwService'),
+            college: val('cwCollege') || null,
+            branch: val('cwBranch') || null,
+            group_members: val('cwGroupMembers') || null,
             budget: budgetNum,
             advance: advNum,
             timeline: timelineWeeksText(val('cwTimeline')) || null,
@@ -7492,6 +7610,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
           };
           var res = await sb.from('site_clients').insert(payload).select('id,client_no').maybeSingle();
           if (res.error) {
+            if (clientColumnUpgradeHint(res.error)) throw new Error(clientColumnUpgradeHint(res.error));
             if (isMissingClientsTable(res.error)) throw new Error('Project Clients table is not set up yet. Run section 11 of supabase/site-schema.sql once in the Supabase SQL Editor, then try again.');
             throw res.error;
           }

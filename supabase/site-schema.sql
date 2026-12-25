@@ -509,6 +509,9 @@ create table if not exists public.site_clients (
   city text check (city is null or char_length(city) <= 100),
   project_title text not null default '' check (char_length(project_title) <= 160),
   service text not null default '' check (char_length(service) <= 120),
+  college text check (college is null or char_length(college) <= 160),
+  branch text check (branch is null or char_length(branch) <= 120),
+  group_members text check (group_members is null or char_length(group_members) <= 300),
   budget integer check (budget is null or budget >= 0),
   advance integer check (advance is null or advance >= 0),
   timeline text check (timeline is null or char_length(timeline) <= 200),
@@ -592,6 +595,16 @@ create policy "site_clients_admin_all" on public.site_clients
   for all to authenticated
   using (true)
   with check (true);
+
+-- 12. Project Clients: College, Branch & Group members ---------------------
+-- Optional academic details for college project clients. They are editable
+-- in the client form and printed on the Project Agreement when filled.
+-- Safe to re-run.
+
+alter table public.site_clients
+  add column if not exists college text check (college is null or char_length(college) <= 160),
+  add column if not exists branch text check (branch is null or char_length(branch) <= 120),
+  add column if not exists group_members text check (group_members is null or char_length(group_members) <= 300);
 
 -- Ask PostgREST to pick up the new tables / columns immediately.
 notify pgrst, 'reload schema';

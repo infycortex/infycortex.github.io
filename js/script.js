@@ -510,20 +510,6 @@
   var submitBtn = form.querySelector('#internSubmit');
   var submitLabel = submitBtn ? submitBtn.querySelector('.btn-label') : null;
 
-  (function fillStartMonths() {
-    var select = field('startMonth');
-    if (!select) return;
-    var now = new Date();
-    for (var i = 0; i < 6; i++) {
-      var d = new Date(now.getFullYear(), now.getMonth() + i, 1);
-      var label = d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
-      var opt = document.createElement('option');
-      opt.value = label;
-      opt.textContent = label;
-      select.appendChild(opt);
-    }
-  })();
-
   function setError(input, message) {
     var errorEl = form.querySelector('[data-error-for="' + input.id + '"]');
     if (message) {
@@ -552,7 +538,6 @@
     ok = setError(field('college'), trimValue('college').length >= 2 ? '' : 'Please enter your college or institute.') && ok;
     ok = setError(field('course'), trimValue('course').length >= 2 ? '' : 'Please enter your course and year.') && ok;
     ok = setGroupError('domain', choiceValue('domain') ? '' : 'Please select a domain.') && ok;
-    ok = setError(field('startMonth'), trimValue('startMonth') ? '' : 'Please select a start month.') && ok;
     ok = setGroupError('commitment', choiceValue('commitment') ? '' : 'Please select your daily commitment.') && ok;
     ok = setError(field('skills'), trimValue('skills').length >= 2 ? '' : 'Please list your skills, or write "none yet".') && ok;
     ok = setError(field('why'), trimValue('why').length >= 20 ? '' : 'Please write at least a couple of sentences (20+ characters).') && ok;
@@ -600,7 +585,6 @@
       college: trimValue('college'),
       course: trimValue('course'),
       domain: choiceValue('domain'),
-      start: trimValue('startMonth'),
       commitment: choiceValue('commitment'),
       skills: trimValue('skills'),
       why: trimValue('why'),
@@ -669,7 +653,6 @@
       college: payload.college,
       course: payload.course,
       domain: payload.domain,
-      start_month: payload.start,
       commitment: payload.commitment,
       skills: payload.skills,
       why_text: payload.why,

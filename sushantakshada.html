@@ -1085,15 +1085,9 @@
               </select>
             </div>
           </div>
-          <div class="form-grid">
-            <div class="field">
-              <label for="awStart">Start month *</label>
-              <input type="text" id="awStart" maxlength="40" placeholder="e.g. January 2027" required>
-            </div>
-            <div class="field">
-              <label for="awSkills">Skills / tools *</label>
-              <input type="text" id="awSkills" maxlength="500" placeholder="e.g. HTML, CSS, JavaScript" required>
-            </div>
+          <div class="field">
+            <label for="awSkills">Skills / tools *</label>
+            <input type="text" id="awSkills" maxlength="500" placeholder="e.g. HTML, CSS, JavaScript" required>
           </div>
           <div class="form-grid">
             <div class="field">
@@ -2012,15 +2006,9 @@
           <label for="eaCollege">College / Institute *</label>
           <input type="text" id="eaCollege" maxlength="190" required>
         </div>
-        <div class="form-grid">
-          <div class="field">
-            <label for="eaCommit">Daily commitment *</label>
-            <select id="eaCommit" required></select>
-          </div>
-          <div class="field">
-            <label for="eaStart">Start month *</label>
-            <input type="text" id="eaStart" maxlength="40" placeholder="e.g. January 2027" required>
-          </div>
+        <div class="field">
+          <label for="eaCommit">Daily commitment *</label>
+          <select id="eaCommit" required></select>
         </div>
         <div class="field">
           <label for="eaSkills">Skills / tools *</label>
@@ -3890,18 +3878,18 @@ ${RESPONSE_SIG_WA}`;
     async function exportApps() {
       try {
         var docCols = !!state.apps.docCols;
-        var cols = 'public_id,full_name,email,phone,city,college,course,domain,start_month,commitment,skills,why_text,portfolio,fee_amount,payment_status,payment_ref,status,notes,created_at';
+        var cols = 'public_id,full_name,email,phone,city,college,course,domain,commitment,skills,why_text,portfolio,fee_amount,payment_status,payment_ref,status,notes,created_at';
         if (docCols) cols += ',offer_ref,cert_id,start_date,end_date,offer_date,cert_issue_date,project_summary';
         var res = await appQuery(cols)
           .order('created_at', { ascending: false })
           .limit(5000);
         if (res.error) throw res.error;
         var docHeaders = ['Offer Ref', 'Certificate ID', 'Start Date', 'End Date', 'Offer Date', 'Certificate Issue Date', 'Project Summary'];
-        var headers = ['Application No'].concat(docCols ? docHeaders : [], ['Full Name', 'Email', 'Phone', 'City', 'College', 'Course', 'Domain', 'Start Month', 'Commitment', 'Skills', 'Why', 'Portfolio', 'Fee', 'Payment', 'Payment Ref', 'Status', 'Notes', 'Applied On']);
+        var headers = ['Application No'].concat(docCols ? docHeaders : [], ['Full Name', 'Email', 'Phone', 'City', 'College', 'Course', 'Domain', 'Commitment', 'Skills', 'Why', 'Portfolio', 'Fee', 'Payment', 'Payment Ref', 'Status', 'Notes', 'Applied On']);
         var rows = (res.data || []).map(function (r) {
           var head = [r.public_id];
           if (docCols) head = head.concat([r.offer_ref || '', r.cert_id || '', r.start_date || '', r.end_date || '', r.offer_date || '', r.cert_issue_date || '', r.project_summary || '']);
-          return head.concat([r.full_name, r.email, r.phone, r.city, r.college, r.course, r.domain, r.start_month, r.commitment, r.skills, r.why_text, r.portfolio || '', r.fee_amount, r.payment_status, r.payment_ref || '', r.status, r.notes || '', r.created_at]);
+          return head.concat([r.full_name, r.email, r.phone, r.city, r.college, r.course, r.domain, r.commitment, r.skills, r.why_text, r.portfolio || '', r.fee_amount, r.payment_status, r.payment_ref || '', r.status, r.notes || '', r.created_at]);
         });
         downloadCsv('infycortex-internship-applications-' + todayStamp() + '.csv', headers, rows);
         showStatus('Exported ' + rows.length + ' application(s).', 'ok');
@@ -3948,7 +3936,7 @@ ${RESPONSE_SIG_WA}`;
         var val = function (id) { return $('#' + id).value.trim(); };
         var name = val('awName'), email = val('awEmail'), phone = val('awPhone');
         var city = val('awCity'), college = val('awCollege'), course = val('awCourse');
-        var start = val('awStart'), skills = val('awSkills'), why = val('awWhy');
+        var skills = val('awSkills'), why = val('awWhy');
         var portfolio = val('awPortfolio');
         var fee = parseInt(val('awFee'), 10);
         if (name.length < 2) return setFormStatus('awStatusLine', 'Enter the full name.', 'error');
@@ -3956,7 +3944,6 @@ ${RESPONSE_SIG_WA}`;
         var digits = phoneDigits(phone);
         if (digits.length < 10 || digits.length > 15) return setFormStatus('awStatusLine', 'Enter a valid phone number (10–15 digits).', 'error');
         if (city.length < 2 || college.length < 2 || course.length < 2) return setFormStatus('awStatusLine', 'Enter city, college and course.', 'error');
-        if (start.length < 2) return setFormStatus('awStatusLine', 'Enter the preferred start month.', 'error');
         if (!skills) return setFormStatus('awStatusLine', 'Enter the student’s skills or write "none yet".', 'error');
         if (why.length < 20) return setFormStatus('awStatusLine', 'Why-this-domain note must be at least 20 characters.', 'error');
         if (portfolio && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(portfolio)) return setFormStatus('awStatusLine', 'Portfolio link must start with https://', 'error');
@@ -3976,7 +3963,6 @@ ${RESPONSE_SIG_WA}`;
             college: college,
             course: course,
             domain: val('awDomain'),
-            start_month: start,
             commitment: val('awCommitment'),
             skills: skills,
             why_text: why,
@@ -6700,7 +6686,6 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       setVal('eaCity', row.city);
       setVal('eaCollege', row.college);
       setVal('eaCourse', row.course);
-      setVal('eaStart', row.start_month);
       setVal('eaSkills', row.skills);
       setVal('eaPortfolio', row.portfolio);
       setVal('eaWhy', row.why_text);
@@ -6734,7 +6719,6 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       var college = $('#eaCollege').value.trim();
       var course = $('#eaCourse').value.trim();
       var domain = $('#eaDomain').value.trim();
-      var start = $('#eaStart').value.trim();
       var commitment = $('#eaCommit').value.trim();
       var skills = $('#eaSkills').value.trim();
       var why = $('#eaWhy').value.trim();
@@ -6746,7 +6730,6 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       if (digits.length < 10 || digits.length > 15) return { error: 'Enter a valid phone number (10–15 digits).' };
       if (city.length < 2 || college.length < 2 || course.length < 2) return { error: 'Enter city, college and course.' };
       if (domain.length < 2) return { error: 'Pick a domain.' };
-      if (start.length < 2) return { error: 'Enter the preferred start month.' };
       if (commitment.length < 2) return { error: 'Pick a daily commitment.' };
       if (!skills) return { error: 'Enter the student’s skills or write "none yet".' };
       if (why.length < 20) return { error: 'Why-this-domain note must be at least 20 characters.' };
@@ -6761,7 +6744,6 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
           college: college,
           course: course,
           domain: domain,
-          start_month: start,
           commitment: commitment,
           skills: skills,
           why_text: why,

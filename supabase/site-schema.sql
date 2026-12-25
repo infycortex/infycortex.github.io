@@ -16,7 +16,6 @@ create table if not exists public.site_applications (
   college text not null check (char_length(college) between 2 and 190),
   course text not null check (char_length(course) between 2 and 160),
   domain text not null check (char_length(domain) between 2 and 60),
-  start_month text not null check (char_length(start_month) between 2 and 40),
   commitment text not null check (char_length(commitment) between 2 and 60),
   skills text not null check (char_length(skills) between 1 and 500),
   why_text text not null check (char_length(why_text) between 20 and 4000),
@@ -605,6 +604,13 @@ alter table public.site_clients
   add column if not exists college text check (college is null or char_length(college) <= 160),
   add column if not exists branch text check (branch is null or char_length(branch) <= 120),
   add column if not exists group_members text check (group_members is null or char_length(group_members) <= 300);
+
+-- 13. Internship applications: remove Preferred Start Month ----------------
+-- Batches start every month and the exact date is confirmed directly, so the
+-- start_month field was removed from the form, admin screens and the app.
+-- Safe to re-run.
+
+alter table public.site_applications drop column if exists start_month;
 
 -- Ask PostgREST to pick up the new tables / columns immediately.
 notify pgrst, 'reload schema';

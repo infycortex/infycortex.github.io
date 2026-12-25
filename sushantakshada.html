@@ -221,8 +221,25 @@
       padding: 16px 18px;
     }
     .stat b { display: block; font-size: 1.6rem; color: var(--navy); line-height: 1.2; }
-    .stat span { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+    .stat > span { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
     .stat-amt { display: block; margin-top: 4px; font-style: normal; font-size: 0.92rem; font-weight: 700; color: var(--navy); opacity: 0.75; }
+    .stat-btn {
+      display: block;
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1.5px solid transparent;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .stat-btn:hover { transform: translateY(-2px); border-color: rgba(37, 99, 235, 0.35); box-shadow: 0 14px 34px rgba(11, 31, 58, 0.14); }
+    .stat-btn:active { transform: translateY(0); }
+    .stat-go { display: flex; align-items: center; gap: 4px; margin-top: 6px; font-style: normal; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); transition: color 0.16s ease; }
+    .stat-go svg { width: 12px; height: 12px; flex: none; }
+    .stat-btn:hover .stat-go, .stat-btn:focus-visible .stat-go { color: var(--blue); }
 
     .toolbar {
       display: flex;
@@ -867,6 +884,49 @@
       .detail-app .info, .detail-app .controls-grid { grid-template-columns: 1fr; }
       .edit-modal-body .form-grid { grid-template-columns: 1fr; }
     }
+
+    /* Count analysis modal (opened by clicking any stat tile) */
+    .stat-modal { align-items: center; }
+    .stat-modal-card { width: min(760px, 100%); height: auto; max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px); }
+    .stat-modal-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px 20px; }
+    .stat-kicker { display: block; margin-bottom: 2px; font-size: 0.68rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--blue); }
+    .stat-loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 46px 10px; color: var(--muted); font-size: 0.9rem; }
+    .stat-spinner { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid #DBE6FB; border-top-color: var(--blue); animation: statSpin 0.8s linear infinite; }
+    @keyframes statSpin { to { transform: rotate(360deg); } }
+    .stat-empty { padding: 34px 14px; text-align: center; color: var(--muted); }
+    .stat-empty b { display: block; color: var(--navy); font-size: 0.96rem; margin-bottom: 4px; }
+    .stat-empty span { font-size: 0.84rem; }
+    .stat-hero { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .stat-donut { flex: none; width: 150px; height: 150px; display: block; }
+    .stat-donut-track { stroke: #E9EEF5; }
+    .stat-donut-total { font-family: 'Sora', 'Segoe UI', sans-serif; font-weight: 700; font-size: 23px; fill: var(--navy); }
+    .stat-donut-sub { font-family: 'Inter', 'Segoe UI', sans-serif; font-size: 8.6px; font-weight: 700; letter-spacing: 0.8px; fill: var(--muted); }
+    .stat-donut-sub.is-long { font-size: 6.9px; letter-spacing: 0.5px; }
+    .stat-legend { flex: 1 1 250px; min-width: 0; display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .stat-legend li { display: flex; align-items: center; gap: 9px; font-size: 0.86rem; color: var(--text); }
+    .stat-dot { flex: none; width: 11px; height: 11px; border-radius: 3px; }
+    .stat-legend .stat-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stat-legend b { color: var(--navy); font-variant-numeric: tabular-nums; }
+    .stat-legend .stat-pct { flex: none; width: 48px; text-align: right; color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+    .stat-legend li.is-zero { opacity: 0.45; }
+    .stat-section { margin-top: 18px; }
+    .stat-sec-title { margin: 0 0 10px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: var(--muted); }
+    .stat-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .stat-bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 4px; font-size: 0.84rem; color: var(--text); }
+    .stat-bar-head b { color: var(--navy); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .stat-bar-head b em { margin-left: 5px; font-style: normal; font-weight: 600; font-size: 0.78rem; color: var(--muted); }
+    .stat-bar-track { height: 9px; border-radius: 99px; background: #E9EEF5; overflow: hidden; }
+    .stat-bar-fill { display: block; height: 100%; border-radius: 99px; min-width: 5px; }
+    .stat-note { margin: 16px 0 0; padding: 11px 13px; border-radius: 11px; background: #F1F6FF; border: 1px solid #DBE6FB; font-size: 0.83rem; color: var(--navy); line-height: 1.5; }
+    .stat-note b { font-weight: 700; }
+    .stat-modal-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .stat-live { display: inline-flex; align-items: center; gap: 6px; font-size: 0.74rem; color: var(--muted); }
+    .stat-live i { width: 7px; height: 7px; border-radius: 50%; background: #16A34A; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16); }
+    .stat-modal-foot .btn { padding: 9px 15px; font-size: 0.84rem; }
+    @media (max-width: 900px) {
+      .stat-modal { padding: 0; align-items: flex-end; }
+      .stat-modal-card { border-radius: 16px 16px 0 0; width: 100%; max-height: 92vh; max-height: 92dvh; }
+    }
   </style>
 </head>
 <body>
@@ -934,10 +994,10 @@
       <!-- Applications -->
       <div id="panelApps">
         <div class="stats">
-          <div class="stat"><span>Total</span><b id="statTotal">0</b></div>
-          <div class="stat"><span>Shortlisted</span><b id="statShortlisted">0</b></div>
-          <div class="stat"><span>Payment pending</span><b id="statUnpaid">0</b><em class="stat-amt" id="statUnpaidAmt">₹0</em></div>
-          <div class="stat"><span>Paid / Active</span><b id="statPaid">0</b><em class="stat-amt" id="statPaidAmt">₹0</em></div>
+          <button type="button" class="stat stat-btn" data-stat="apps:total" aria-haspopup="dialog" title="Open analysis for total applications"><span>Total</span><b id="statTotal">0</b><em class="stat-go" aria-hidden="true">View analysis<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></button>
+          <button type="button" class="stat stat-btn" data-stat="apps:shortlisted" aria-haspopup="dialog" title="Open analysis for shortlisted applications"><span>Shortlisted</span><b id="statShortlisted">0</b><em class="stat-go" aria-hidden="true">View analysis<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></button>
+          <button type="button" class="stat stat-btn" data-stat="apps:paid" aria-haspopup="dialog" title="Open analysis for paid / active applications"><span>Paid / Active</span><b id="statPaid">0</b><em class="stat-amt" id="statPaidAmt">₹0</em><em class="stat-go" aria-hidden="true">View analysis<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></button>
+          <button type="button" class="stat stat-btn" data-stat="apps:unpaid" aria-haspopup="dialog" title="Open analysis for pending payments"><span>Pending</span><b id="statUnpaid">0</b><em class="stat-amt" id="statUnpaidAmt">₹0</em><em class="stat-go" aria-hidden="true">View analysis<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></button>
         </div>
 
         <div class="toolbar">
@@ -1119,10 +1179,10 @@
       <!-- Enquiries -->
       <div id="panelEnquiries" hidden>
         <div class="stats">
-          <div class="stat"><span>Total</span><b id="statEnqTotal">0</b></div>
-          <div class="stat"><span>New</span><b id="statEnqNew">0</b></div>
-          <div class="stat"><span>Replied</span><b id="statEnqReplied">0</b></div>
-          <div class="stat"><span>Closed</span><b id="statEnqClosed">0</b></div>
+          <button type="button" class="stat stat-btn" data-stat="enq:total" aria-haspopup="dialog" title="Open analysis for total enquiries"><span>Total</span><b id="statEnqTotal">0</b><em class="stat-go" aria-hidden="true">View analysis<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></button>
+          <button type="button" class="stat stat-btn" data-stat="enq:new" aria-haspopup="dialog" title="Open analysis for new enquiries"><span>New</span><b id="statEnqNew">0</b><em class="stat-go" aria-hidden="true">View analysis<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></button>
+          <button type="button" class="stat stat-btn" data-stat="enq:replied" aria-haspopup="dialog" title="Open analysis for replied enquiries"><span>Replied</span><b id="statEnqReplied">0</b><em class="stat-go" aria-hidden="true">View analysis<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></button>
+          <button type="button" class="stat stat-btn" data-stat="enq:closed" aria-haspopup="dialog" title="Open analysis for closed enquiries"><span>Closed</span><b id="statEnqClosed">0</b><em class="stat-go" aria-hidden="true">View analysis<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></button>
         </div>
 
         <div class="toolbar">
@@ -1233,10 +1293,10 @@
       <!-- Project Clients -->
       <div id="panelClients" hidden>
         <div class="stats">
-          <div class="stat"><span>Total</span><b id="statClientTotal">0</b></div>
-          <div class="stat"><span>Active</span><b id="statClientActive">0</b></div>
-          <div class="stat"><span>Completed</span><b id="statClientCompleted">0</b><em class="stat-amt" id="statClientCollected">Collected ₹0</em></div>
-          <div class="stat"><span>Pending</span><b id="statClientPending">0</b><em class="stat-amt" id="statClientPendingAmt">₹0</em></div>
+          <button type="button" class="stat stat-btn" data-stat="clients:total" aria-haspopup="dialog" title="Open analysis for total project clients"><span>Total</span><b id="statClientTotal">0</b><em class="stat-go" aria-hidden="true">View analysis<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></button>
+          <button type="button" class="stat stat-btn" data-stat="clients:active" aria-haspopup="dialog" title="Open analysis for active project clients"><span>Active</span><b id="statClientActive">0</b><em class="stat-go" aria-hidden="true">View analysis<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></button>
+          <button type="button" class="stat stat-btn" data-stat="clients:completed" aria-haspopup="dialog" title="Open analysis for completed project clients"><span>Completed</span><b id="statClientCompleted">0</b><em class="stat-amt" id="statClientCollected">Collected ₹0</em><em class="stat-go" aria-hidden="true">View analysis<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></button>
+          <button type="button" class="stat stat-btn" data-stat="clients:pending" aria-haspopup="dialog" title="Open analysis for pending payments"><span>Pending</span><b id="statClientPending">0</b><em class="stat-amt" id="statClientPendingAmt">₹0</em><em class="stat-go" aria-hidden="true">View analysis<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></button>
         </div>
 
         <div class="toolbar">
@@ -2096,6 +2156,20 @@
         </div>
         <p class="status-line" id="ecStatus" role="status"></p>
       </form>
+    </div>
+  </div>
+
+  <!-- Count analysis modal (opened by clicking a stat tile) -->
+  <div class="doc-modal stat-modal" id="statModal" hidden role="dialog" aria-modal="true" aria-labelledby="statModalTitle">
+    <div class="doc-modal-card stat-modal-card">
+      <div class="doc-modal-head">
+        <div>
+          <span class="stat-kicker" id="statModalKicker">Analysis</span>
+          <h2 id="statModalTitle">Count analysis</h2>
+        </div>
+        <button type="button" class="doc-close" id="statModalClose" aria-label="Close analysis window">&times;</button>
+      </div>
+      <div class="stat-modal-body" id="statModalBody" aria-live="polite"></div>
     </div>
   </div>
 
@@ -7681,6 +7755,478 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
       $('#clientExport').addEventListener('click', exportClients);
     }
 
+    /* ---------- Count analysis (click any stat tile) ---------- */
+    var STAT_COLORS = {
+      appsStatus: { new: '#2563EB', shortlisted: '#D97706', active: '#0D9488', completed: '#16A34A', rejected: '#DC2626' },
+      payment: { unpaid: '#D97706', paid: '#16A34A', refunded: '#64748B' },
+      enqStatus: { new: '#2563EB', replied: '#0D9488', closed: '#64748B' },
+      clientStatus: { new: '#2563EB', active: '#0D9488', completed: '#16A34A', cancelled: '#64748B' },
+      domain: { 'Web Development': '#2563EB', 'Software Development': '#7C3AED', 'AI & Machine Learning': '#0D9488', 'IoT & Embedded Systems': '#D97706' },
+      service: { 'Website Development': '#2563EB', 'Software Development': '#7C3AED', 'AI & Machine Learning': '#0D9488', 'IoT & Embedded Systems': '#D97706', 'College Projects': '#DB2777', 'Internship': '#16A34A', 'Other': '#64748B' }
+    };
+    var statState = { open: false, token: 0, lastFocus: null };
+
+    function statFeeFallback() {
+      return state.settings && state.settings.fee_amount != null ? Number(state.settings.fee_amount) : 199;
+    }
+
+    function appFeeOf(row, fallback) {
+      var f = row.fee_amount != null && row.fee_amount !== '' ? Number(row.fee_amount) : NaN;
+      return isFinite(f) && f > 0 ? f : fallback;
+    }
+
+    function statMoney(n) { return fmtMoney(Math.round(Number(n) || 0)); }
+
+    function statPct(part, whole) { return whole ? Math.round((part / whole) * 100) : 0; }
+
+    function statPctText(part, whole) {
+      if (!whole || !part) return '0%';
+      var p = statPct(part, whole);
+      return p === 0 ? '&lt;1%' : p + '%';
+    }
+
+    function countBy(rows, key) {
+      var map = {};
+      rows.forEach(function (r) {
+        var k = r[key] == null ? '' : String(r[key]).trim();
+        map[k] = (map[k] || 0) + 1;
+      });
+      return map;
+    }
+
+    function statTopKey(counts) {
+      var top;
+      Object.keys(counts).forEach(function (k) {
+        if (top === undefined || counts[k] > counts[top]) top = k;
+      });
+      return top;
+    }
+
+    function clientPendingBalance(r) {
+      if (r.status === 'cancelled' || r.budget == null) return 0;
+      var bal = Math.max(0, Number(r.budget) - Number(r.advance || 0));
+      return isFinite(bal) && bal > 0 ? bal : 0;
+    }
+
+    function enqSubsetNote() {
+      return function (c) {
+        var n = c.list.length;
+        if (!n) return '';
+        var counts = countBy(c.list, 'service');
+        var top = statTopKey(counts);
+        var tail = top === undefined ? '' : ' · top service: <b>' + esc(top || 'Not specified') + '</b> (' + counts[top] + ')';
+        return '<b>' + n + ' of ' + c.totalAll + '</b> enquiries (' + statPct(n, c.totalAll) + '%)' + tail + '.';
+      };
+    }
+
+    var STAT_META = {
+      'apps:total': {
+        table: 'site_applications', columns: 'status,payment_status,fee_amount,domain',
+        kicker: 'Internship Applications · Analysis', title: 'Total applications', centerLabel: 'TOTAL',
+        empty: 'No applications yet',
+        donut: { key: 'status', palette: 'appsStatus', canonical: statusNames, showZero: true },
+        bars: { key: 'domain', palette: 'domain', canonical: DOC_DOMAINS, title: 'By domain' },
+        note: function (c) {
+          var n = c.list.length;
+          if (!n) return '';
+          var progressed = 0;
+          c.list.forEach(function (r) { if (r.status === 'shortlisted' || r.status === 'active' || r.status === 'completed') progressed++; });
+          return '<b>' + progressed + ' of ' + n + '</b> applications (' + statPct(progressed, n) + '%) are shortlisted or further along.';
+        },
+        filter: { tab: 'apps', status: '', payment: '', q: '', label: 'all applications' },
+        filterLabel: 'Show all applications'
+      },
+      'apps:shortlisted': {
+        table: 'site_applications', columns: 'status,payment_status,fee_amount,domain',
+        kicker: 'Internship Applications · Analysis', title: 'Shortlisted applications', centerLabel: 'SHORTLISTED',
+        empty: 'No shortlisted applications yet',
+        pick: function (r) { return r.status === 'shortlisted'; },
+        donut: { key: 'payment_status', palette: 'payment', canonical: paymentNames, showZero: true },
+        bars: { key: 'domain', palette: 'domain', canonical: DOC_DOMAINS, title: 'By domain' },
+        note: function (c) {
+          var n = c.list.length;
+          if (!n) return '';
+          var paid = 0, paidAmt = 0, unpaid = 0, unpaidAmt = 0;
+          c.list.forEach(function (r) {
+            var fee = appFeeOf(r, c.feeFallback);
+            if (r.payment_status === 'paid') { paid++; paidAmt += fee; }
+            else if (r.payment_status === 'unpaid') { unpaid++; unpaidAmt += fee; }
+          });
+          var parts = [];
+          if (paid) parts.push('<b>' + statMoney(paidAmt) + '</b> received from ' + paid + ' paid');
+          if (unpaid) parts.push('<b>' + statMoney(unpaidAmt) + '</b> pending from ' + unpaid + ' unpaid');
+          return parts.length ? 'Of ' + n + ' shortlisted applicant' + (n === 1 ? '' : 's') + ': ' + parts.join(' · ') + '.' : '';
+        },
+        filter: { tab: 'apps', status: 'shortlisted', payment: '', q: '', label: 'shortlisted applications' },
+        filterLabel: 'Show shortlisted'
+      },
+      'apps:paid': {
+        table: 'site_applications', columns: 'status,payment_status,fee_amount,domain',
+        kicker: 'Internship Applications · Analysis', title: 'Paid / Active applications', centerLabel: 'PAID',
+        empty: 'No paid applications yet',
+        pick: function (r) { return r.payment_status === 'paid'; },
+        donut: { key: 'status', palette: 'appsStatus', canonical: statusNames, showZero: true },
+        bars: { key: 'domain', palette: 'domain', canonical: DOC_DOMAINS, title: 'By domain' },
+        note: function (c) {
+          var n = c.list.length;
+          if (!n) return '';
+          var amt = 0;
+          c.list.forEach(function (r) { amt += appFeeOf(r, c.feeFallback); });
+          return 'Fee collected: <b>' + statMoney(amt) + '</b> from ' + n + ' paid applicant' + (n === 1 ? '' : 's') + ' (average ' + statMoney(amt / n) + ').';
+        },
+        filter: { tab: 'apps', status: '', payment: 'paid', q: '', label: 'paid / active applications' },
+        filterLabel: 'Show paid / active'
+      },
+      'apps:unpaid': {
+        table: 'site_applications', columns: 'status,payment_status,fee_amount,domain',
+        kicker: 'Internship Applications · Analysis', title: 'Pending payments', centerLabel: 'PENDING',
+        empty: 'No pending payments',
+        pick: function (r) { return r.payment_status === 'unpaid'; },
+        donut: { key: 'status', palette: 'appsStatus', canonical: statusNames, showZero: true },
+        bars: { key: 'domain', palette: 'domain', canonical: DOC_DOMAINS, title: 'By domain' },
+        note: function (c) {
+          var n = c.list.length;
+          if (!n) return '';
+          var amt = 0, shortlisted = 0;
+          c.list.forEach(function (r) { amt += appFeeOf(r, c.feeFallback); if (r.status === 'shortlisted') shortlisted++; });
+          var extra = shortlisted ? ' ' + shortlisted + ' of them ' + (shortlisted === 1 ? 'is' : 'are') + ' already shortlisted.' : '';
+          return 'Fee pending: <b>' + statMoney(amt) + '</b> from ' + n + ' applicant' + (n === 1 ? '' : 's') + '.' + extra;
+        },
+        filter: { tab: 'apps', status: '', payment: 'unpaid', q: '', label: 'pending applications' },
+        filterLabel: 'Show pending'
+      },
+      'enq:total': {
+        table: 'site_enquiries', columns: 'status,service',
+        kicker: 'Enquiries · Analysis', title: 'Total enquiries', centerLabel: 'TOTAL',
+        empty: 'No enquiries yet',
+        donut: { key: 'status', palette: 'enqStatus', canonical: enqStatusNames, showZero: true },
+        bars: { key: 'service', palette: 'service', canonical: ENQ_SERVICES, title: 'By service' },
+        note: function (c) {
+          var n = c.list.length;
+          if (!n) return '';
+          var counts = countBy(c.list, 'service');
+          var top = statTopKey(counts);
+          if (top === undefined) return '';
+          return 'Top service: <b>' + esc(top || 'Not specified') + '</b> — ' + counts[top] + ' of ' + n + ' enquiries (' + statPct(counts[top], n) + '%).';
+        },
+        filter: { tab: 'enq', status: '', q: '', label: 'all enquiries' },
+        filterLabel: 'Show all enquiries'
+      },
+      'enq:new': {
+        table: 'site_enquiries', columns: 'status,service',
+        kicker: 'Enquiries · Analysis', title: 'New enquiries', centerLabel: 'NEW',
+        empty: 'No new enquiries',
+        pick: function (r) { return r.status === 'new'; },
+        donut: { key: 'service', palette: 'service', canonical: ENQ_SERVICES, showZero: false, emptyLabel: 'Not specified' },
+        note: enqSubsetNote(),
+        filter: { tab: 'enq', status: 'new', q: '', label: 'new enquiries' },
+        filterLabel: 'Show new'
+      },
+      'enq:replied': {
+        table: 'site_enquiries', columns: 'status,service',
+        kicker: 'Enquiries · Analysis', title: 'Replied enquiries', centerLabel: 'REPLIED',
+        empty: 'No replied enquiries yet',
+        pick: function (r) { return r.status === 'replied'; },
+        donut: { key: 'service', palette: 'service', canonical: ENQ_SERVICES, showZero: false, emptyLabel: 'Not specified' },
+        note: enqSubsetNote(),
+        filter: { tab: 'enq', status: 'replied', q: '', label: 'replied enquiries' },
+        filterLabel: 'Show replied'
+      },
+      'enq:closed': {
+        table: 'site_enquiries', columns: 'status,service',
+        kicker: 'Enquiries · Analysis', title: 'Closed enquiries', centerLabel: 'CLOSED',
+        empty: 'No closed enquiries yet',
+        pick: function (r) { return r.status === 'closed'; },
+        donut: { key: 'service', palette: 'service', canonical: ENQ_SERVICES, showZero: false, emptyLabel: 'Not specified' },
+        note: enqSubsetNote(),
+        filter: { tab: 'enq', status: 'closed', q: '', label: 'closed enquiries' },
+        filterLabel: 'Show closed'
+      },
+      'clients:total': {
+        table: 'site_clients', columns: 'status,budget,advance,service',
+        kicker: 'Project Clients · Analysis', title: 'Total project clients', centerLabel: 'TOTAL',
+        empty: 'No project clients yet',
+        donut: { key: 'status', palette: 'clientStatus', canonical: clientStatusNames, showZero: true },
+        bars: { key: 'service', palette: 'service', canonical: CLIENT_SERVICES, title: 'By service' },
+        note: function (c) {
+          var n = c.list.length;
+          if (!n) return '';
+          var budget = 0, collected = 0, pending = 0;
+          c.list.forEach(function (r) {
+            if (r.budget != null) budget += Number(r.budget) || 0;
+            if (r.advance != null) collected += Number(r.advance) || 0;
+            pending += clientPendingBalance(r);
+          });
+          return 'Total budget <b>' + statMoney(budget) + '</b> · advance received <b>' + statMoney(collected) + '</b> · pending balance <b>' + statMoney(pending) + '</b>.';
+        },
+        filter: { tab: 'clients', status: '', q: '', label: 'all project clients' },
+        filterLabel: 'Show all clients'
+      },
+      'clients:active': {
+        table: 'site_clients', columns: 'status,budget,advance,service',
+        kicker: 'Project Clients · Analysis', title: 'Active project clients', centerLabel: 'ACTIVE',
+        empty: 'No active projects',
+        pick: function (r) { return r.status === 'active'; },
+        donut: { key: 'service', palette: 'service', canonical: CLIENT_SERVICES, showZero: false, emptyLabel: 'Not specified' },
+        note: function (c) {
+          var n = c.list.length;
+          if (!n) return '';
+          var budget = 0, advance = 0, balance = 0;
+          c.list.forEach(function (r) {
+            budget += Number(r.budget) || 0;
+            advance += Number(r.advance) || 0;
+            balance += clientPendingBalance(r);
+          });
+          return 'Budget <b>' + statMoney(budget) + '</b> · advance received <b>' + statMoney(advance) + '</b> · balance pending <b>' + statMoney(balance) + '</b>.';
+        },
+        filter: { tab: 'clients', status: 'active', q: '', label: 'active project clients' },
+        filterLabel: 'Show active'
+      },
+      'clients:completed': {
+        table: 'site_clients', columns: 'status,budget,advance,service',
+        kicker: 'Project Clients · Analysis', title: 'Completed project clients', centerLabel: 'COMPLETED',
+        empty: 'No completed projects yet',
+        pick: function (r) { return r.status === 'completed'; },
+        donut: { key: 'service', palette: 'service', canonical: CLIENT_SERVICES, showZero: false, emptyLabel: 'Not specified' },
+        note: function (c) {
+          var n = c.list.length;
+          if (!n) return '';
+          var collected = 0;
+          c.list.forEach(function (r) { collected += Number(r.advance) || 0; });
+          return 'Collected <b>' + statMoney(collected) + '</b> from ' + n + ' completed project' + (n === 1 ? '' : 's') + '.';
+        },
+        filter: { tab: 'clients', status: 'completed', q: '', label: 'completed project clients' },
+        filterLabel: 'Show completed'
+      },
+      'clients:pending': {
+        table: 'site_clients', columns: 'status,budget,advance,service',
+        kicker: 'Project Clients · Analysis', title: 'Pending payments', centerLabel: 'PENDING',
+        empty: 'No pending payments',
+        pick: function (r) { return clientPendingBalance(r) > 0; },
+        donut: { key: 'status', palette: 'clientStatus', canonical: clientStatusNames, showZero: false },
+        bars: { key: 'service', palette: 'service', canonical: CLIENT_SERVICES, title: 'By service' },
+        note: function (c) {
+          var n = c.list.length;
+          if (!n) return '';
+          var amt = 0;
+          c.list.forEach(function (r) { amt += clientPendingBalance(r); });
+          return 'Pending balance: <b>' + statMoney(amt) + '</b> across ' + n + ' client' + (n === 1 ? '' : 's') + '. Cancelled clients and projects without a budget are excluded.';
+        },
+        filter: null
+      }
+    };
+
+    function statDonutSeries(counts, def) {
+      var palette = STAT_COLORS[def.palette] || {};
+      var canonical = def.canonical || [];
+      var labelOf = function (k) {
+        if (k === '') return def.emptyLabel || 'Not specified';
+        return statusLabel(k);
+      };
+      var out = [];
+      var seen = {};
+      if (def.showZero) {
+        canonical.forEach(function (k) {
+          seen[k] = true;
+          out.push({ key: k, label: labelOf(k), value: counts[k] || 0, color: palette[k] || '#64748B' });
+        });
+      }
+      var extras = [];
+      Object.keys(counts).forEach(function (k) {
+        if (seen[k] || !counts[k]) return;
+        extras.push({ key: k, label: labelOf(k), value: counts[k], color: palette[k] || '#94A3B8' });
+      });
+      extras.sort(function (a, b) { return b.value - a.value; });
+      return out.concat(extras);
+    }
+
+    function statBarsSeries(list, def) {
+      var counts = countBy(list, def.key);
+      var palette = STAT_COLORS[def.palette] || {};
+      var out = [];
+      var seen = {};
+      (def.canonical || []).forEach(function (k) {
+        seen[k] = true;
+        if (counts[k]) out.push({ key: k, label: k, value: counts[k], color: palette[k] || '#64748B' });
+      });
+      Object.keys(counts).forEach(function (k) {
+        if (seen[k] || !counts[k]) return;
+        out.push({ key: k, label: k || 'Not specified', value: counts[k], color: palette[k] || '#94A3B8' });
+      });
+      out.sort(function (a, b) { return b.value - a.value; });
+      return out;
+    }
+
+    function statDonutHtml(series, total, label) {
+      var r = 42, C = 2 * Math.PI * r;
+      var live = series.filter(function (x) { return x.value > 0; });
+      var offset = 0;
+      var segs = live.map(function (x) {
+        var len = (x.value / total) * C;
+        var gap = live.length > 1 ? Math.min(1.4, len * 0.35) : 0;
+        var draw = Math.max(0.6, len - gap);
+        var seg = '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + x.color + '" stroke-width="16" stroke-dasharray="' + draw.toFixed(2) + ' ' + (C - draw).toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 60 60)"/>';
+        offset += len;
+        return seg;
+      }).join('');
+      return '<svg class="stat-donut" viewBox="0 0 120 120" role="img" aria-label="' + esc(label + ' breakdown') + '">' +
+        '<circle class="stat-donut-track" cx="60" cy="60" r="' + r + '" fill="none" stroke-width="16"/>' +
+        segs +
+        '<text class="stat-donut-total" x="60" y="55" text-anchor="middle" dominant-baseline="middle">' + total.toLocaleString('en-IN') + '</text>' +
+        '<text class="stat-donut-sub' + (label.length > 8 ? ' is-long' : '') + '" x="60" y="74" text-anchor="middle">' + esc(label) + '</text>' +
+        '</svg>';
+    }
+
+    function statLegendHtml(series, total) {
+      return '<ul class="stat-legend">' + series.map(function (x) {
+        return '<li' + (x.value ? '' : ' class="is-zero"') + '>' +
+          '<span class="stat-dot" style="background:' + x.color + '"></span>' +
+          '<span class="stat-name">' + esc(x.label) + '</span>' +
+          '<b>' + x.value.toLocaleString('en-IN') + '</b>' +
+          '<span class="stat-pct">' + statPctText(x.value, total) + '</span>' +
+          '</li>';
+      }).join('') + '</ul>';
+    }
+
+    function statBarsHtml(series) {
+      var max = 0, total = 0;
+      series.forEach(function (x) { if (x.value > max) max = x.value; total += x.value; });
+      if (!max) max = 1;
+      return '<ul class="stat-bars">' + series.map(function (x) {
+        var w = Math.max(4, Math.round((x.value / max) * 100));
+        return '<li>' +
+          '<div class="stat-bar-head"><span>' + esc(x.label) + '</span><b>' + x.value.toLocaleString('en-IN') + '<em>' + statPctText(x.value, total) + '</em></b></div>' +
+          '<div class="stat-bar-track"><span class="stat-bar-fill" style="width:' + w + '%;background:' + x.color + '"></span></div>' +
+          '</li>';
+      }).join('') + '</ul>';
+    }
+
+    async function fetchStatRows(meta) {
+      var pageSize = 1000;
+      var out = [];
+      for (var from = 0; ; from += pageSize) {
+        var res = await sb.from(meta.table).select(meta.columns).order('created_at', { ascending: false }).range(from, from + pageSize - 1);
+        if (res.error) throw res.error;
+        var rows = res.data || [];
+        for (var i = 0; i < rows.length; i++) out.push(rows[i]);
+        if (rows.length < pageSize) break;
+      }
+      return out;
+    }
+
+    function renderStatInsight(meta, allRows) {
+      var body = $('#statModalBody');
+      var list = meta.pick ? allRows.filter(meta.pick) : allRows;
+      var totalAll = allRows.length;
+      var count = list.length;
+      var html = '';
+      if (!count) {
+        html += '<div class="stat-empty"><b>' + esc(meta.empty) + '</b><span>Live data — this chart fills in as records are added.</span></div>';
+      } else {
+        if (meta.donut) {
+          var dCounts = countBy(list, meta.donut.key);
+          var dSeries = statDonutSeries(dCounts, meta.donut);
+          html += '<div class="stat-hero">' + statDonutHtml(dSeries, count, meta.centerLabel) + statLegendHtml(dSeries, count) + '</div>';
+        }
+        if (meta.bars) {
+          var bSeries = statBarsSeries(list, meta.bars);
+          if (bSeries.length) {
+            html += '<div class="stat-section"><h3 class="stat-sec-title">' + esc(meta.bars.title) + '</h3>' + statBarsHtml(bSeries) + '</div>';
+          }
+        }
+        if (meta.note) {
+          var note = meta.note({ list: list, all: allRows, totalAll: totalAll, feeFallback: statFeeFallback() });
+          if (note) html += '<p class="stat-note">' + note + '</p>';
+        }
+      }
+      var liveText = 'Live from Supabase · ' + (meta.pick ? count + ' of ' + totalAll + ' records' : totalAll + ' record' + (totalAll === 1 ? '' : 's'));
+      html += '<div class="stat-modal-foot"><span class="stat-live"><i></i>' + liveText + '</span>' +
+        (meta.filter ? '<button type="button" class="btn" id="statShowList">' + esc(meta.filterLabel) + '</button>' : '') +
+        '</div>';
+      body.innerHTML = html;
+      var showBtn = $('#statShowList');
+      if (showBtn) showBtn.addEventListener('click', function () { applyStatFilter(meta.filter); });
+    }
+
+    function renderStatError(meta, error) {
+      var msg = 'Could not load the latest records. Check your internet connection and try again.';
+      if (meta.table === 'site_clients' && isMissingClientsTable(error)) {
+        msg = 'Project Clients table is not set up yet. Run section 11 of supabase/site-schema.sql once in the Supabase SQL Editor, then reload this page.';
+      }
+      $('#statModalBody').innerHTML = '<div class="stat-empty"><b>Analysis unavailable</b><span>' + esc(msg) + '</span></div>';
+    }
+
+    function openStatModal(key, trigger) {
+      var meta = STAT_META[key];
+      if (!meta) return;
+      statState.open = true;
+      statState.token++;
+      statState.lastFocus = trigger || document.activeElement;
+      $('#statModalKicker').textContent = meta.kicker;
+      $('#statModalTitle').textContent = meta.title;
+      $('#statModalBody').innerHTML = '<div class="stat-loading" role="status"><span class="stat-spinner" aria-hidden="true"></span>Loading live analysis…</div>';
+      $('#statModal').hidden = false;
+      document.body.classList.add('doc-open');
+      setTimeout(function () { try { $('#statModalClose').focus(); } catch (e) { /* ignore */ } }, 30);
+      var token = statState.token;
+      fetchStatRows(meta).then(function (rows) {
+        if (!statState.open || statState.token !== token) return;
+        renderStatInsight(meta, rows);
+      }).catch(function (error) {
+        if (!statState.open || statState.token !== token) return;
+        renderStatError(meta, error);
+      });
+    }
+
+    function closeStatModal() {
+      if (!statState.open) return;
+      statState.open = false;
+      statState.token++;
+      $('#statModal').hidden = true;
+      document.body.classList.remove('doc-open');
+      var back = statState.lastFocus;
+      statState.lastFocus = null;
+      if (back && document.contains(back) && typeof back.focus === 'function') {
+        try { back.focus(); } catch (e) { /* ignore */ }
+      }
+    }
+
+    function applyStatFilter(f) {
+      if (!f) return;
+      closeStatModal();
+      if (f.tab === 'apps') {
+        state.apps.status = f.status; state.apps.payment = f.payment; state.apps.q = f.q || ''; state.apps.page = 1;
+        $('#appFilterStatus').value = f.status;
+        $('#appFilterPayment').value = f.payment;
+        $('#appFilterSearch').value = f.q || '';
+        setTab('apps');
+      } else if (f.tab === 'enq') {
+        state.enq.status = f.status; state.enq.q = f.q || ''; state.enq.page = 1;
+        $('#enqFilterStatus').value = f.status;
+        $('#enqFilterSearch').value = f.q || '';
+        setTab('enquiries');
+      } else if (f.tab === 'clients') {
+        state.clients.status = f.status; state.clients.q = f.q || ''; state.clients.page = 1;
+        $('#clientFilterStatus').value = f.status;
+        $('#clientFilterSearch').value = f.q || '';
+        setTab('clients');
+      }
+      showStatus('List filtered — showing ' + f.label + '.', 'ok');
+    }
+
+    function wireStatTiles() {
+      Array.prototype.forEach.call(document.querySelectorAll('.stat-btn[data-stat]'), function (btn) {
+        btn.addEventListener('click', function () { openStatModal(btn.getAttribute('data-stat'), btn); });
+      });
+      var modal = $('#statModal');
+      if (!modal) return;
+      $('#statModalClose').addEventListener('click', closeStatModal);
+      modal.addEventListener('click', function (event) { if (event.target === modal) closeStatModal(); });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && statState.open) closeStatModal();
+      });
+    }
+
     function wireWalkinClients() {
       var form = $('#clientWalkinForm');
       if (!form) return;
@@ -9364,6 +9910,7 @@ body{background:#fff; color:var(--ink); font-family:'Inter','Segoe UI',Arial,san
     wireWalkinEnq();
     wireClientFilters();
     wireWalkinClients();
+    wireStatTiles();
     Object.keys(SAMPLES).forEach(function (key) { wireSample(SAMPLES[key]); });
     Object.keys(BRAND).forEach(function (key) { wireBrand(BRAND[key]); });
 
